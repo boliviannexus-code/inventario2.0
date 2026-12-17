@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CompanyContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Support\CompanyContext;
 
 class StoreStockDefragmentationRequest extends FormRequest
 {
@@ -32,6 +32,7 @@ class StoreStockDefragmentationRequest extends FormRequest
             'warehouse_id' => ['required', $warehouseRule],
             'presentation_id' => ['required', $presentationRule],
             'package_quantity' => ['required', 'integer', 'min:1'],
+            'destination' => ['nullable', 'in:base,blister'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }

@@ -1,82 +1,188 @@
-<div class="row g-3">
-    <div class="col-md-6">
-        <label class="form-label" for="modal-product-name">Nombre general</label>
-        <input class="form-control @error('name') is-invalid @enderror" id="modal-product-name" name="name"  value="{{ old('name', $product->name ?? '') }}" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" required>
-        <div class="invalid-feedback" data-error-for="name">@error('name'){{ $message }}@enderror</div>
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label" for="modal-product-category">Categoría</label>
-        <select class="form-select @error('category_id') is-invalid @enderror" id="modal-product-category" name="category_id"  data-tom-select required>
-            <option value="">Seleccionar</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id ?? 0) === $category->id)>
-                    {{ $category->display_name }}
-                </option>
-            @endforeach
-        </select>
-        <div class="invalid-feedback" data-error-for="category_id">@error('category_id'){{ $message }}@enderror</div>
-    </div>
-
-<div class="col-md-4">
-    <label class="form-label" for="product_type_id">Tipo de producto</label>
-    <select class="form-select @error('product_type_id') is-invalid @enderror" id="product_type_id" name="product_type_id" data-tom-select>
-        <option value="">Seleccionar</option>
-        @foreach ($types as $type)
-            <option value="{{ $type->id }}" @selected((int) old('product_type_id', isset($product) ? $product->product_type_id : $types->firstWhere('code', 'STANDARD')?->id) === $type->id)>{{ $type->name }}{{ $type->active ? '' : ' (inactivo)' }}</option>
-        @endforeach
-    </select>
-    <div class="invalid-feedback" data-error-for="product_type_id">@error('product_type_id'){{ $message }}@enderror</div>
-</div>
-<div class="col-md-4">
-    <label class="form-label" for="brand_id">Marca comercial</label>
-    <select class="form-select @error('brand_id') is-invalid @enderror" id="brand_id" name="brand_id" data-tom-select data-placeholder="Sin marca">
-        <option value="">Sin marca</option>
-        @foreach ($brands as $brand)
-            <option value="{{ $brand->id }}" @selected((int) old('brand_id', $product->brand_id ?? 0) === $brand->id)>{{ $brand->name }}{{ $brand->active ? '' : ' (inactiva)' }}</option>
-        @endforeach
-    </select>
-    <div class="invalid-feedback" data-error-for="brand_id">@error('brand_id'){{ $message }}@enderror</div>
-</div>
-<div class="col-md-4">
-    <label class="form-label" for="manufacturer_id">Laboratorio</label>
-    <select class="form-select @error('manufacturer_id') is-invalid @enderror" id="manufacturer_id" name="manufacturer_id" data-tom-select data-placeholder="Sin laboratorio">
-        <option value="">Sin laboratorio</option>
-        @foreach ($manufacturers as $manufacturer)
-            <option value="{{ $manufacturer->id }}" @selected((int) old('manufacturer_id', $product->manufacturer_id ?? 0) === $manufacturer->id)>{{ $manufacturer->name }} ({{ $manufacturer->country->name }}){{ $manufacturer->active ? '' : ' (inactivo)' }}</option>
-        @endforeach
-    </select>
-    <div class="invalid-feedback" data-error-for="manufacturer_id">@error('manufacturer_id'){{ $message }}@enderror</div>
-</div>
-    <div class="col-12">
-        <label class="form-label" for="modal-product-image">Imagen principal</label>
-        <input class="form-control @error('image') is-invalid @enderror" id="modal-product-image" name="image"  type="file" accept="image/jpeg,image/png,image/webp">
-        <div class="form-hint">JPG, PNG o WebP. Maximo 2 MB. Se optimiza automaticamente.</div>
-        <div class="invalid-feedback" data-error-for="image">@error('image'){{ $message }}@enderror</div>
-        @if (($product ?? null)?->image_url)
-            <div class="d-flex align-items-center gap-3 mt-2">
-                <img class="product-image-preview" src="{{ $product->image_url }}" alt="{{ $product->name }}">
-                <label class="form-check m-0">
-                    <input class="form-check-input" name="remove_image" type="checkbox" value="1" @checked(old('remove_image'))>
-                    <span class="form-check-label">Quitar imagen actual</span>
-                </label>
+@php
+    $currentCategory = $categories[$product?->category_id ?? 0] ?? null;
+    $selectedParent = old('category_id',$currentCategory['parent'] ?? $product?->category_id);
+    $selectedChild = old('subcategory_id', !empty($currentCategory['parent']) ? $product?->category_id : null);
+    $packs = $variant?->packs->keyBy('kind') ?? collect();
+    $base = $packs->get('base');
+    $unitId = $units->firstWhere('abbreviation','und')?->id;
+    $value = fn($key, $fallback=null) => old("variant.$key", session()->hasOldInput('variant') && in_array($key,['fractional','expiration','batch']) ? false : ($variant?->$key ?? $fallback));
+@endphp
+@if ($errors->any())
+    <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+@endif
+<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $variant?->id }}"
+     data-today="{{ today()->toDateString() }}"
+     data-regulated="{{ (int) (bool) ($variant?->registration || $variant?->valid_until) }}"
+     data-categories="{{ json_encode(array_values($categories)) }}"
+     data-types="{{ $types->keyBy('id')->toJson() }}" data-units="{{ $units->pluck('abbreviation','id')->toJson() }}">
+    <input type="hidden" name="variant[id]" value="{{ old('variant.id',$variant?->id) }}">
+    <input type="hidden" name="variant[new]" value="{{ (int)old('variant.new',$new) }}">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <label class="form-label" for="product_type_id">Tipo de producto</label>
+            <select class="form-select" name="product_type_id" id="product_type_id" data-tom-select required>
+                @foreach ($types as $type)
+                    <option value="{{ $type->id }}" @selected(old('product_type_id',$product?->product_type_id ?? $types->firstWhere('code','STANDARD')?->id)==$type->id)>{{ $type->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <label class="col-md-3"><span class="form-label">Código de barras</span>
+            <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$base?->codes->first()?->code) }}" placeholder="Escanear o escribir" autofocus>
+            <span class="form-hint" id="barcode-status" role="status"></span>
+        </label>
+        <label class="col-md-6"><span class="form-label">Nombre del producto</span>
+            <input class="form-control" name="name" value="{{ old('name',$product?->name) }}" required maxlength="255">
+        </label>
+        @foreach (['category_id'=>['Categoría',$selectedParent],'subcategory_id'=>['Subcategoría',$selectedChild]] as $field=>[$label,$selected])
+            <div class="col-md-3">
+                <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                <div class="d-flex gap-1">
+                    <select id="{{ $field }}" name="{{ $field }}" class="form-select flex-fill w-100" data-selected="{{ $selected }}" data-tom-select @required($field==='category_id')>
+                        <option value="">{{ $field==='category_id' ? 'Seleccionar' : 'Sin subcategoría' }}</option>
+                    </select>
+                    @can('categories.create')
+                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route('categories.store') }}" aria-label="Crear {{ $label }}">+</button>
+                    @endcan
+                </div>
             </div>
-            <div class="invalid-feedback d-block" data-error-for="remove_image">@error('remove_image'){{ $message }}@enderror</div>
+        @endforeach
+        @foreach (['brand'=>['Marca comercial','brands',$brands],'manufacturer'=>['Fabricante o laboratorio','manufacturers',$manufacturers]] as $key=>[$label,$route,$entries])
+            @php($field=$key.'_id')
+            <div class="col-md-3">
+                <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                <div class="d-flex gap-1">
+                    <select id="{{ $field }}" name="{{ $field }}" class="form-select flex-fill w-100" data-tom-select>
+                        <option value="">Seleccionar</option>
+                        @foreach ($entries as $entry)
+                            <option value="{{ $entry->id }}" @selected(old($field,$product?->$field)==$entry->id)>{{ $entry->name }}{{ $key==='manufacturer' ? ' ('.$entry->country?->name.')' : '' }}</option>
+                        @endforeach
+                    </select>
+                    @can($route.'.create')
+                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route($route.'.store') }}" aria-label="Crear {{ $label }}">+</button>
+                    @endcan
+                </div>
+            </div>
+        @endforeach
+        @if ($product)
+            <label class="col-md-4"><span class="form-label">{{ $new ? 'Nueva variante' : 'Nombre de variante' }}</span>
+                <input class="form-control" name="variant[name]" value="{{ $value('name') }}" placeholder="Ej. sabor limón">
+            </label>
         @endif
     </div>
-
-    <div class="col-md-12">
-        <label class="form-label" for="modal-product-description">Descripción</label>
-        <textarea class="form-control @error('description') is-invalid @enderror" id="modal-product-description" name="description"  rows="3" autocomplete="off" data-lpignore="true" data-1p-ignore="true">{{ old('description', $product->description ?? '') }}</textarea>
-        <div class="invalid-feedback" data-error-for="description">@error('description'){{ $message }}@enderror</div>
-    </div>
-
-    <div class="col-12">
-        <input type="hidden" name="active" value="0">
-        <div class="form-check form-switch">
-            <input class="form-check-input" id="modal-product-is-active" name="active" type="checkbox" value="1" @checked(old('active', $product->active ?? true))>
-            <label class="form-check-label" for="modal-product-is-active">Activo</label>
-            <div class="invalid-feedback d-block" data-error-for="active">@error('active'){{ $message }}@enderror</div>
+    @include('products.partials.liname')
+    <fieldset data-medicine hidden class="mt-3">
+        <legend class="h4">Composición del medicamento</legend>
+        <datalist id="ingredients"></datalist>
+        <div id="components">
+            @foreach(old('variant.components',$variant?->components->toArray() ?: [[]]) as $i=>$component)
+                <div class="row g-2 mb-2" data-component>
+                    <label class="col-md-4"><span class="form-label">Principio activo</span>
+                        <input list="ingredients" class="form-control" name="variant[components][{{ $i }}][ingredient]" value="{{ $component['ingredient'] ?? '' }}" data-ingredient>
+                    </label>
+                    <input type="hidden" data-atq name="variant[components][{{ $i }}][atq]" value="{{ $component['atq'] ?? '' }}">
+                    <div class="col-md-3"><label class="form-label">Concentración</label>
+                        <select class="form-select" data-strength data-tom-select name="variant[components][{{ $i }}][concentration_id]">
+                            <option value="">Seleccionar</option>
+                            @foreach($concentrations as $entry)<option value="{{ $entry->id }}" @selected(($component['concentration_id'] ?? null)==$entry->id)>{{ $entry->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Opciones LINAME</label><select class="form-select" data-suggestions><option>Seleccionar combinación</option></select></div>
+                    <div class="col-md-1 align-self-end"><button class="btn btn-outline-secondary" type="button" data-remove aria-label="Quitar componente">×</button></div>
+                </div>
+            @endforeach
         </div>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4"><button class="btn btn-link" type="button" id="add-component">+ Agregar principio activo</button></div>
+            <div class="col-md-4">
+                <label class="form-label">Forma farmacéutica</label>
+                <select class="form-select" name="variant[pharmaceutical_form_id]" data-tom-select>
+                    <option value="">Seleccionar</option>
+                    @foreach($forms as $entry)<option value="{{ $entry->id }}" @selected($value('pharmaceutical_form_id')==$entry->id)>{{ $entry->name }}</option>@endforeach
+                </select>
+            </div>
+            <label class="col-md-4"><span class="form-label">Condición de dispensación</span>
+                <select name="variant[dispensing]" class="form-select">
+                    <option value="">Seleccionar</option>
+                    @foreach(\App\Models\ProductVariant::DISPENSING_OPTIONS as $condition)
+                        <option value="{{ $condition }}" @selected($value('dispensing') === $condition)>{{ $condition }}</option>
+                    @endforeach
+                </select>
+            </label>
+        </div>
+    </fieldset>
+    <fieldset data-registration hidden class="mt-3">
+        <legend class="h4">Registro sanitario (opcional)</legend>
+        <div class="row g-2 align-items-end">
+            <label class="col-md-6"><span class="form-label">Número de registro</span>
+                <input class="form-control" name="variant[registration]" value="{{ $value('registration') }}">
+            </label>
+            <label class="col-md-6"><span class="form-label">Vigencia del registro hasta</span>
+                <input type="date" class="form-control" name="variant[valid_until]" value="{{ $value('valid_until') }}">
+            </label>
+        </div>
+    </fieldset>
+    <h3 class="h4 mt-3">Presentaciones y venta</h3>
+    <div class="row g-2 align-items-end">
+        @foreach(['purchase_id'=>'Unidad de compra','base_id'=>'Unidad base de inventario'] as $key=>$label)
+            @php($selected=$key==='base_id' ? $base : $packs->firstWhere('is_default_purchase',true))
+            <div class="col-md-3" data-inventory>
+                <label class="form-label">{{ $label }}</label>
+                <select name="variant[{{ $key }}]" class="form-select" data-tom-select>
+                    <option value="">Seleccionar</option>
+                    @foreach ($units as $unit)
+                        <option value="{{ $unit->id }}" @selected($value($key,$selected?->measurement_unit_id ?? $unitId)==$unit->id)>{{ $unit->name }} ({{ $unit->abbreviation }})</option>
+                    @endforeach
+                </select>
+            </div>
+        @endforeach
+        <label class="col-md-3"><span class="form-label" id="price-label">Precio de venta</span>
+            <input type="number" min="0" step=".01" class="form-control" name="variant[price]" value="{{ $value('price',$base?->sale_price) }}">
+        </label>
+        <label class="col-md-3 pb-2" id="fraction-toggle"><input type="checkbox" class="form-check-input" name="variant[fractional]" value="1" @checked($value('fractional'))> Permitir venta fraccionada</label>
+        @foreach(['box'=>'Unidades por caja','blister'=>'Unidades por blíster (opcional)','purchase_factor'=>'Unidades base por compra'] as $key=>$label)
+            <label class="col-md-3" data-for="{{ $key }}"><span class="form-label">{{ $label }}</span>
+                <input type="number" min="2" class="form-control" name="variant[{{ $key }}]" value="{{ $value($key,$packs->get($key==='purchase_factor'?'purchase':$key)?->units_per_package) }}">
+            </label>
+        @endforeach
+        @foreach(['box'=>'caja','blister'=>'blíster'] as $key=>$label)
+            <label class="col-md-3" data-for="{{ $key }}_price"><span class="form-label">Precio por {{ $label }}</span>
+                <input type="number" min="0" step=".01" class="form-control" name="variant[{{ $key }}_price]" value="{{ $value($key.'_price',$packs->get($key)?->sale_price) }}">
+            </label>
+        @endforeach
     </div>
+    <fieldset data-inventory class="mt-3">
+        <legend class="h4">Inventario</legend>
+        @foreach (['batch'=>'Controlar lotes','expiration'=>'Controlar vencimientos'] as $key=>$label)
+            <label class="me-3 mb-2"><input class="form-check-input" name="variant[{{ $key }}]" type="checkbox" value="1" @checked($value($key))> {{ $label }}</label>
+        @endforeach
+        @foreach ($branches as $i=>$branch)
+            @php($setting=$variant?->settings->firstWhere('branch_id',$branch->id))
+            <div class="row g-2 align-items-end mb-2">
+                <input type="hidden" name="variant[branches][{{ $i }}][branch_id]" value="{{ $branch->id }}">
+                <div class="col-md-6"><label class="form-label">Ubicación predeterminada · {{ $branch->name }}</label>
+                    <select class="form-select" name="variant[branches][{{ $i }}][warehouse_location_id]" data-tom-select>
+                        <option value="">Sin asignar</option>
+                        @foreach($branch->warehouses as $warehouse)
+                            @foreach($warehouse->locations as $location)
+                                <option value="{{ $location->id }}" @selected(old("variant.branches.$i.warehouse_location_id",$setting?->warehouse_location_id)==$location->id)>{{ $warehouse->name }} · {{ $location->name }}</option>
+                            @endforeach
+                        @endforeach
+                    </select>
+                </div>
+                <label class="col-md-3"><span class="form-label">Stock mínimo</span>
+                    <input class="form-control" type="number" min="0" name="variant[branches][{{ $i }}][minimum]" value="{{ old("variant.branches.$i.minimum",$setting?->minimum) }}">
+                </label>
+            </div>
+        @endforeach
+    </fieldset>
+    <p id="draft-warning" class="text-warning mt-3 mb-0" role="status" hidden></p>
+
 </div>
+<dialog id="quick-create" class="p-4 border shadow rounded" style="max-width:95vw;width:26rem;margin:auto;position:fixed">
+    <h3>Nuevo registro</h3>
+    <input class="form-control mb-2" placeholder="Nombre" maxlength="255">
+    <select class="form-select mb-2" id="quick-country"><option value="">País del laboratorio</option>@foreach($countries as $country)<option value="{{ $country->id }}">{{ $country->name }}</option>@endforeach</select>
+    <div class="form-hint" id="quick-parent"></div>
+    <p class="text-danger" role="alert"></p>
+    <div class="d-flex gap-2"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn btn-primary" data-save>Crear</button></div>
+</dialog>

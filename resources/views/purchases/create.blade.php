@@ -1,126 +1,73 @@
 @extends('layouts.admin')
-
-@section('title', 'Nueva compra | Inventario POS')
-@section('page-title', 'Nueva compra')
-@section('page-subtitle', 'Ingreso de stock por presentaciones')
-
+@section('title', 'Ingreso de mercadería | Inventario POS')
+@section('page-title', $draft ? 'Editar borrador' : 'Ingreso de mercadería')
 @section('content')
-    <form
-        class="purchase-form"
-        method="POST"
-        action="{{ route('purchases.store') }}"
-        data-purchase-form
-        data-reference-previews='@json($referencePreviews)'
-        autocomplete="off"
-        novalidate
-    >
-        @csrf
-
-        <div class="card mb-3">
-            <div class="card-header">
-                <h3 class="card-title">Datos principales</h3>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6 col-xl-3">
-                        <label class="form-label" for="supplier_id">Proveedor</label>
-                        <select class="form-select @error('supplier_id') is-invalid @enderror" id="supplier_id" name="supplier_id" data-tom-select data-placeholder="Seleccionar proveedor">
-                            <option value="">Sin proveedor</option>
-                            @foreach ($suppliers as $supplier)
-                                <option value="{{ $supplier->id }}" @selected(old('supplier_id') == $supplier->id)>
-                                    {{ $supplier->name }}{{ $supplier->company_name ? ' - '.$supplier->company_name : '' }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('supplier_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div class="col-md-6 col-xl-3">
-                        <label class="form-label" for="warehouse_id">Almacen destino</label>
-                        <select class="form-select @error('warehouse_id') is-invalid @enderror" id="warehouse_id" name="warehouse_id" data-tom-select data-placeholder="Seleccionar almacen" required>
-                            <option value="">Seleccionar</option>
-                            @foreach ($warehouses as $warehouse)
-                                <option value="{{ $warehouse->id }}" @selected(old('warehouse_id') == $warehouse->id)>
-                                    {{ $warehouse->branch?->name }} - {{ $warehouse->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('warehouse_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div class="col-md-6 col-xl-2">
-                        <label class="form-label" for="purchase_date">Fecha de compra</label>
-                        <input class="form-control @error('purchase_date') is-invalid @enderror" id="purchase_date" name="purchase_date" type="date" value="{{ old('purchase_date', now()->toDateString()) }}" required>
-                        @error('purchase_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div class="col-md-6 col-xl-4">
-                        <label class="form-label" for="reference_preview">Numero de comprobante</label>
-                        <input class="form-control" id="reference_preview" data-reference-preview type="text" value="Se generara al seleccionar almacen" readonly>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label" for="notes">Observaciones</label>
-                        <textarea class="form-control @error('notes') is-invalid @enderror" id="notes" name="notes" rows="2" placeholder="Notas internas de la compra">{{ old('notes') }}</textarea>
-                        @error('notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card mb-3">
-            <div class="card-header">
-                <h3 class="card-title">Detalle de productos</h3>
-                <div class="card-actions">
-                    <button class="btn btn-outline-primary btn-sm" type="button" data-add-purchase-item>
-                        Agregar producto
-                    </button>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-vcenter purchase-items-table">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Presentacion</th>
-                            <th class="text-end">Calculo unitario</th>
-                            <th class="text-end">Cantidad</th>
-                            <th class="text-end">Precio presentacion</th>
-                            <th class="text-end">Subtotal</th>
-                            <th class="text-end">Accion</th>
-                        </tr>
-                    </thead>
-                    <tbody data-purchase-items>
-                        @foreach (old('items', [[]]) as $index => $item)
-                            @include('purchases.partials.item-row', ['index' => $index, 'item' => $item])
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @error('items')<div class="card-body pt-0"><div class="text-danger small">{{ $message }}</div></div>@enderror
-        </div>
-
-        <div class="purchase-summary">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal</span>
-                        <strong data-purchase-subtotal>0.00</strong>
-                    </div>
-                    <div class="d-flex justify-content-between fs-3">
-                        <span>Total</span>
-                        <strong data-purchase-total>0.00</strong>
-                    </div>
-                </div>
-                <div class="card-footer d-flex justify-content-end gap-2">
-                    <a class="btn btn-outline-secondary" href="{{ route('purchases.index') }}">Cancelar</a>
-                    <button class="btn btn-primary" type="submit">Guardar compra</button>
-                </div>
-            </div>
-        </div>
-    </form>
-
-    <template data-purchase-item-template>
-        @include('purchases.partials.item-row', ['index' => '__INDEX__', 'item' => []])
-    </template>
+@php
+    $initial = $draft?->details->map(function($line){
+        return ['product_id'=>$line->product_id,'presentation_id'=>$line->presentation_id,'package_quantity'=>$line->package_quantity,'unit_price'=>$line->unit_price,'batch_number'=>$line->batch_number,'expires_on'=>$line->month_only ? substr($line->expires_on,0,7) : $line->expires_on,'warehouse_location_id'=>$line->warehouse_location_id];
+    })->all() ?? (request('product_id') ? [request()->only('product_id','presentation_id')] : []);
+@endphp
+@if($errors->any())<div class="alert alert-danger">{{ implode(' · ', $errors->all()) }}</div>@endif
+<form method="POST" action="{{ route('purchases.store') }}" id="entry" data-catalog="{{ route('purchases.catalog') }}" data-today="{{ today('America/La_Paz')->toDateString() }}" data-lines="{{ json_encode(old('items',$initial)) }}">
+@csrf
+<input type="hidden" name="entry_key" value="{{ old('entry_key',$draft?->entry_key ?? Str::uuid()) }}">
+<div class="card mb-3"><div class="card-body row g-2">
+<label class="col-md-3">Tipo de ingreso
+<select name="entry_type" class="form-select" required disabled>
+@foreach(['purchase'=>'Nueva compra','initial'=>'Inventario inicial','adjustment'=>'Ajuste positivo'] as $key=>$label)
+<option value="{{ $key }}" @selected(old('entry_type',$draft?->entry_type)===$key)>{{ $label }}</option>
+@endforeach
+</select>
+<small id="initial-hint" class="text-secondary" hidden>El inventario inicial solo está disponible antes del primer movimiento del almacén.</small></label>
+<label class="col-md-2">Fecha de ingreso<input class="form-control" name="purchase_date" type="date" required value="{{ old('purchase_date',$draft?->purchase_date?->toDateString() ?? today('America/La_Paz')->toDateString()) }}"></label>
+<label class="col-md-4">Sucursal y almacén
+<select class="form-select" name="warehouse_id" required>
+@foreach($warehouses as $w)
+<option value="{{ $w->id }}" @selected(old('warehouse_id',$selected)==$w->id) @disabled($draft && $draft->warehouse_id!==$w->id)>{{ $w->branch?->name }} · {{ $w->name }}</option>
+@endforeach
+</select></label>
+<label class="col-md-3">Documento<input class="form-control" name="document" maxlength="255" value="{{ old('document',$draft?->document) }}"></label>
+<label class="col-md-5">Proveedor<select class="form-select" name="supplier_id" data-selected="{{ old('supplier_id',$draft?->supplier_id) }}" ><option value="">Seleccionar proveedor</option>
+</select>
+@can('suppliers.create')<a href="{{ route('suppliers.create') }}" target="_blank" rel="noopener" id="new-supplier">Nuevo proveedor ↗</a>@endcan
+</label>
+<label class="col-md-7">Observaciones o motivo del ajuste<input class="form-control" name="notes" value="{{ old('notes',$draft?->notes) }}"></label>
+</div></div>
+<div class="card">
+<div class="card-body d-flex gap-2 flex-wrap align-items-center">
+<div class="flex-fill"><select id="entry-search" aria-label="Agregar producto"></select></div>
+@can('products.create')<a class="btn btn-outline-primary" target="_blank" rel="noopener" id="new-product" href="{{ route('products.create') }}">Nuevo producto ↗</a>@endcan
+</div>
+<div class="px-3 text-danger" role="alert" id="entry-error"></div>
+<div class="table-responsive"><table class="table table-vcenter table-sm">
+<thead><tr><th>Producto</th><th>Unidad de compra</th><th>Cantidad</th><th>Costo (Bs)</th><th data-batch>Lote</th><th data-expiry>Vence</th><th>Ubicación</th><th>Subtotal</th><th></th></tr></thead>
+<tbody></tbody></table></div>
+<div class="card-footer d-flex gap-2 align-items-center flex-wrap">
+<strong class="me-auto">Total Bs <output id="entry-total">0.00</output></strong>
+<a class="btn" href="{{ route('purchases.index') }}">Cancelar</a>
+<button class="btn btn-outline-primary" name="action" value="draft" formnovalidate>Guardar borrador</button>
+<button class="btn btn-primary" name="action" value="confirm">Confirmar ingreso</button>
+</div></div>
+</form>
+<template id="entry-row">
+<tr>
+<td><strong></strong><div class="small text-secondary"></div><input type="hidden" data-field="product_id"></td>
+<td><select style="min-width:9rem" data-field="presentation_id" required></select><small></small></td>
+<td><input style="width:5rem" data-field="package_quantity" type="number" min="1" required></td>
+<td><input style="width:7rem" data-field="unit_price" type="number" min="0" step=".01" required></td>
+<td data-batch><input style="width:7rem" data-field="batch_number" maxlength="255"></td>
+<td data-expiry>
+    <input type="date" style="width:11rem" data-field="expires_on" aria-label="Vencimiento">
+    <small class="d-block text-warning" aria-live="polite"></small>
+    <label class="small text-nowrap"><input type="checkbox" data-month-only> Solo mes y año</label>
+</td>
+<td><select style="min-width:7rem" data-field="warehouse_location_id"></select></td>
+<td class="text-end"><output></output></td>
+<td><button type="button" class="btn btn-sm btn-outline-primary">Agregar otro lote</button>
+<button type="button" class="btn btn-sm btn-outline-danger" aria-label="Eliminar línea">×</button></td>
+</tr>
+</template>
+@if($draft)
+<form class="mt-3" method="POST" action="{{ route('purchases.destroy',$draft) }}" onsubmit="return confirm('¿Eliminar el borrador?')">@csrf @method('DELETE')<button class="btn btn-outline-danger">Eliminar borrador</button></form>
+@endif
 @endsection

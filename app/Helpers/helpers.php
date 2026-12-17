@@ -28,6 +28,7 @@ if (! function_exists('permission_module_label')) {
     function permission_module_label(string $module): string
     {
         $labels = [
+            'backups' => 'Respaldos',
             'dashboard' => 'Panel principal',
             'users' => 'Usuarios',
             'roles' => 'Roles',
@@ -62,6 +63,7 @@ if (! function_exists('permission_action_label')) {
             'update' => 'Actualizar',
             'delete' => 'Eliminar',
             'restore' => 'Restaurar',
+            'download' => 'Descargar',
             'change-password' => 'Cambiar contrasena',
             'assign-roles' => 'Asignar roles',
             'assign-permissions' => 'Asignar permisos',

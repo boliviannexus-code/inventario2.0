@@ -36,7 +36,9 @@ class SaleService
             $items = $this->normalizeItems($data['items'], $companyId);
 
             foreach ($items as $item) {
-                $this->ensureStock($item, $warehouseId);
+                if ($item['inventory'] && ! $item['fraction']) {
+                    $this->ensureStock($item, $warehouseId);
+                }
             }
 
             $subtotal = collect($items)->sum('line_subtotal');
@@ -66,6 +68,8 @@ class SaleService
                 'notes' => $data['notes'] ?? null,
             ]);
 
+            // Reserve whole packages before opening any for smaller presentations.
+            usort($items, fn ($a, $b) => $b['units_per_package'] <=> $a['units_per_package']);
             foreach ($items as $item) {
                 $sale->details()->create([
                     'product_id' => $item['product_id'],
@@ -79,7 +83,11 @@ class SaleService
                     'subtotal' => $item['subtotal'],
                 ]);
 
-                InventoryMovement::query()->create([
+                if (! $item['inventory']) {
+                    continue;
+                }
+                $movement = [
+                    'stock_id' => $item['stock_id'],
                     'product_id' => $item['product_id'],
                     'presentation_id' => $item['presentation_id'],
                     'presentation_name' => $item['presentation_name'],
@@ -92,7 +100,12 @@ class SaleService
                     'reference_id' => $sale->id,
                     'reference_type' => 'sale',
                     'notes' => $data['notes'] ?? null,
-                ]);
+                ];
+                if ($item['fraction']) {
+                    FractionalSaleService::sell($item['fraction'], $movement);
+                } else {
+                    StockLedger::issue($movement);
+                }
             }
 
             foreach ($payments as $payment) {
@@ -123,23 +136,10 @@ class SaleService
 
             $notes = trim('Anulacion de venta '.$sale->receipt_number.'. Motivo: '.$reason);
 
-            foreach ($sale->details as $detail) {
-                InventoryMovement::query()->create([
-                    'product_id' => $detail->product_id,
-                    'presentation_id' => $detail->presentation_id,
-                    'presentation_name' => $detail->presentation_name,
-                    'warehouse_id' => $sale->warehouse_id,
-                    'user_id' => $userId,
-                    'type' => InventoryMovementType::AdjustmentIn,
-                    'quantity' => (int) $detail->quantity,
-                    'package_quantity' => (int) $detail->package_quantity,
-                    'units_per_package' => (int) $detail->units_per_package,
-                    'reference_id' => $sale->id,
-                    'reference_type' => 'sale_void',
-                    'notes' => $notes,
-                ]);
+            foreach (InventoryMovement::where('reference_type', 'sale')->where('reference_id', $sale->id)->get() as $movement) {
+                InventoryMovement::create([...$movement->only(['product_id', 'presentation_id', 'presentation_name', 'warehouse_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package', 'reference_id']),
+                    'quantity' => -$movement->quantity, 'package_quantity' => -$movement->package_quantity, 'inventory_value' => bcmul(-1, $movement->inventory_value, 12), 'user_id' => $userId, 'notes' => $notes, 'type' => InventoryMovementType::AdjustmentIn, 'reference_type' => 'sale_void']);
             }
-
             $sale->update([
                 'status' => 'voided',
                 'notes' => trim(($sale->notes ? $sale->notes.' | ' : '').$notes),
@@ -224,7 +224,7 @@ class SaleService
     {
         $productIds = collect($items)->pluck('product_id')->filter()->map(fn ($id): int => (int) $id)->unique();
         $presentationIds = collect($items)->pluck('presentation_id')->filter()->map(fn ($id): int => (int) $id)->unique();
-        $products = Product::query()
+        $products = Product::query()->with(['productType', 'packs.variant'])->withCount('variants')
             ->whereIn('id', $productIds)
             ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
             ->where('active', true)
@@ -248,6 +248,11 @@ class SaleService
                 ]);
             }
 
+            $pack = $product->packs->firstWhere('presentation_id', $presentation->id);
+            if ($product->variants_count && (! $product->productType?->active || ! $pack || ! $pack->is_active || $pack->sale_price <= 0 || $pack->kind === 'purchase' || ! $pack->variant()->sellable()->exists())) {
+                throw ValidationException::withMessages(["items.$index.product_id" => 'Venta bloqueada. Revisa la variante, el precio y la vigencia del registro si se indicó.']);
+            }
+
             $packages = (int) $item['package_quantity'];
             $units = (int) $presentation->units_per_package;
             $unitPrice = round((float) $item['unit_price'], 2);
@@ -255,8 +260,10 @@ class SaleService
             $lineSubtotal = round($packages * $unitPrice, 2);
             $subtotal = max(0, round($lineSubtotal - $discount, 2));
 
-            $key = $product->id.'-'.$presentation->id.'-'.$unitPrice.'-'.$discount;
+            $key = $product->id.'-'.$presentation->id.'-'.$unitPrice.'-'.$discount.'-'.($item['stock_id'] ?? '');
             $normalized[$key] = [
+                'fraction' => $pack?->variant?->fractional && in_array($pack->kind, ['base', 'blister'], true) ? $pack : null,
+                'stock_id' => $item['stock_id'] ?? null, 'inventory' => ! $product->variants_count || ($product->productType->tracks_inventory && $product->productType->code !== 'SERVICE'),
                 'product_id' => $product->id,
                 'presentation_id' => $presentation->id,
                 'presentation_name' => $presentation->name,

@@ -31,6 +31,13 @@
             <div class="invalid-feedback" data-error-for="presentation_id"></div>
         </div>
 
+        @if($product->packs()->where('kind','blister')->exists())
+            <label class="form-label">Separar en</label>
+            <select name="destination" class="form-select mb-3">
+                <option value="base">Unidades individuales</option>
+                <option value="blister">Blísteres completos</option>
+            </select>
+        @endif
         <div class="mb-3">
             <label class="form-label" for="defragment-package-quantity">Cantidad de cajas/empaques</label>
             <input class="form-control" id="defragment-package-quantity" name="package_quantity" type="number" min="1" value="1" data-defragment-quantity required>

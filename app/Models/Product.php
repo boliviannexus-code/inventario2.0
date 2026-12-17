@@ -8,15 +8,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use OwenIt\Auditing\Contracts\Auditable;
 
-class Product extends Model implements HasMedia, Auditable
+class Product extends Model implements Auditable, HasMedia
 {
     public const IMAGE_COLLECTION = 'images';
 
@@ -35,7 +36,17 @@ class Product extends Model implements HasMedia, Auditable
         return ['active' => 'boolean'];
     }
 
-    public function legacyDetail(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function packs(): HasMany
+    {
+        return $this->hasMany(ProductPresentation::class);
+    }
+
+    public function legacyDetail(): HasOne
     {
         return $this->hasOne(LegacyProductDetail::class);
     }

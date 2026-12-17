@@ -4,5473 +4,9383 @@
   "Abacavir",
   "Comprimido",
   "300 mg",
-  "J05AF06"
+  "J05AF06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,89"
+  }
  ],
  [
   "J0550",
   "Abacavir sulfato + Lamivudina",
   "Comprimido dispersable",
   "120 mg +60 mg",
-  "J05AR02"
+  "J05AR02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,63"
+  }
  ],
  [
   "L0209",
   "Abiraterona Acetato",
   "Comprimido",
   "250 mg",
-  "L02BX03"
+  "L02BX03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "90,11"
+  }
  ],
  [
   "A0601",
   "Aceite mineral",
   "Emulsión oral",
   "40%",
-  "A06AG06"
+  "A06AG06",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "58,61"
+  }
  ],
  [
   "A1101",
   "Aceite vitaminado (alimento)",
   "Emulsión oral",
   "Según disponibilidad",
-  "A11CB**"
+  "A11CB**",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "10,45"
+  }
  ],
  [
   "C0301",
   "Acetazolamida",
   "Comprimido",
   "250 mg",
-  "C03**"
+  "C03**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,21"
+  }
  ],
  [
   "V0301",
   "Acetil Cisteina",
   "Inyectable",
   "10%",
-  "V03AB23"
+  "V03AB23",
+  {
+   "restricted": false,
+   "note": "3 mi",
+   "reference_price": "13,39"
+  }
  ],
  [
   "D0603",
   "Aciclovir",
   "Crema dérmica",
   "5%",
-  "D06BB03"
+  "D06BB03",
+  {
+   "restricted": false,
+   "note": "5g",
+   "reference_price": "20,80"
+  }
  ],
  [
   "J0504",
   "Aciclovir",
   "Comprimido",
   "400 mg",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,89"
+  }
  ],
  [
   "J0530",
   "Aciclovir",
   "Suspensión",
   "200 mg/5 mi",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "99,50"
+  }
  ],
  [
   "J0542",
   "Aciclovir",
   "Comprimido",
   "200 mg",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,51"
+  }
  ],
  [
   "J0543",
   "Aciclovir",
   "Comprimido",
   "800 mg",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,28"
+  }
  ],
  [
   "J0544",
   "Aciclovir",
   "Inyectable",
   "250 mg",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "47,50"
+  }
  ],
  [
   "J0545",
   "Aciclovir",
   "Inyectable",
   "500 mg",
-  "J05AB01"
+  "J05AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "93,72"
+  }
  ],
  [
   "S0101",
   "Aciclovir",
   "Crema o Pomada oftálmica",
   "3%",
-  "S01AD03"
+  "S01AD03",
+  {
+   "restricted": false,
+   "note": "5g",
+   "reference_price": "40,57"
+  }
  ],
  [
   "G0101",
   "Ácido acético (Ácido tricloroacético)",
   "Solución tópica",
   "50%",
-  "G01AD02"
+  "G01AD02",
+  {
+   "restricted": false,
+   "note": "5 mi",
+   "reference_price": "74,06"
+  }
  ],
  [
   "B0101",
   "Ácido acetil salicilico",
   "Comprimido",
   "100 mg",
-  "B01AC06"
+  "B01AC06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,50"
+  }
  ],
  [
   "N0201",
   "Ácido acetil salicilico",
   "Comprimido",
   "500 mg",
-  "N02BA01"
+  "N02BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,49"
+  }
  ],
  [
   "M0503",
   "Ácido Alendrónico (Alendronato)",
   "Comprimido",
   "70 mg",
-  "M05BA04"
+  "M05BA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,60"
+  }
  ],
  [
   "B0201",
   "Ácido aminocapróico",
   "Inyectable",
   "2g /10 mi",
-  "B02AA01"
+  "B02AA01",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "60,32"
+  }
  ],
  [
   "A1102",
   "Ácido Ascorbico (Vitamina C)",
   "Inyectable",
   "500 mg/ml (2 mi)",
-  "A11GA01"
+  "A11GA01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "3,06"
+  }
  ],
  [
   "A1103",
   "Ácido Ascórbico (Vitamina C)",
   "Solución oral gotas",
   "Según disponibilidad",
-  "A11GA01"
+  "A11GA01",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "16,74"
+  }
  ],
  [
   "V0318",
   "Acido dimercaptosuccinico",
   "Capsula",
   "200 mg",
-  "V03AX"
+  "V03AX",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "168,90"
+  }
  ],
  [
   "V0317",
   "Acido dimercaptosuccinico",
   "Capsula",
   "100 mg",
-  "V03AX"
+  "V03AX",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "84,45"
+  }
  ],
  [
   "B0301",
   "Ácido fólico",
   "Comprimido",
   "5mg",
-  "B03BB01"
+  "B03BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,50"
+  }
  ],
  [
   "B0310",
   "Ácido Fólico",
   "Comprimido",
   "800 mcg",
-  "B03BB01"
+  "B03BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,64"
+  }
  ],
  [
   "V0812",
   "Ácido Gadotérico",
   "Inyectable",
   "0.5 mmol/ml",
-  "V08CA02"
+  "V08CA02",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "557,35"
+  }
  ],
  [
   "J0101",
   "Ácido nalidixico",
   "Comprimido",
   "500 mg",
-  "J01MB02"
+  "J01MB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,31"
+  }
  ],
  [
   "J0102",
   "Ácido nalidixico",
   "Suspensión",
   "250 mg/5 mi",
-  "J01MB02"
+  "J01MB02",
+  {
+   "restricted": false,
+   "note": "120 mi",
+   "reference_price": "54,30"
+  }
  ],
  [
   "J0103",
   "Ácido nalidixico",
   "Suspensión",
   "125 mg/5 mi",
-  "J01MB02"
+  "J01MB02",
+  {
+   "restricted": false,
+   "note": "120 mi",
+   "reference_price": "20,00"
+  }
  ],
  [
   "J0411",
   "Acido p-aminosalicilico",
   "Polvo para solución oral",
   "4g",
-  "J04AA01"
+  "J04AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,33"
+  }
  ],
  [
   "D0101",
   "Ácido salicilico",
   "Solución tópica",
   "5%",
-  "D01AE12"
+  "D01AE12",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "27,10"
+  }
  ],
  [
   "B0206",
   "Ácido Tranexámico",
   "Inyectable",
   "500 mg",
-  "B02AA02"
+  "B02AA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "31,09"
+  }
  ],
  [
   "B0207",
   "Ácido Tranexámico",
   "Comprimido",
   "500 mg",
-  "B02AA02"
+  "B02AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,00"
+  }
  ],
  [
   "A0501",
   "Ácido Ursodeoxicólico",
   "Cápsula",
   "250 mg",
-  "A05AA02"
+  "A05AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,27"
+  }
  ],
  [
   "N0301",
   "Ácido Valpróico ó Valproato sódico",
   "Jarabe o Solución oral",
   "200 mg/5 mi",
-  "N03AG01"
+  "N03AG01",
+  {
+   "restricted": false,
+   "note": "40 mi",
+   "reference_price": "109,20"
+  }
  ],
  [
   "N0302",
   "Ácido Valpróico ó Valproato sódico",
   "Jarabe o Solución oral",
   "250 mg/5 mi",
-  "N03AG01"
+  "N03AG01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "164,25"
+  }
  ],
  [
   "N0303",
   "Ácido Valpróico ó Valproato sódico",
   "Cápsula o Comprimido",
   "500 mg",
-  "N03AG01"
+  "N03AG01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,16"
+  }
  ],
  [
   "N0322",
   "Ácido Valpróico ó Valproato sódico",
   "Jarabe o Solución oral",
   "200 mg/ml",
-  "N03AG01"
+  "N03AG01",
+  {
+   "restricted": false,
+   "note": "40 mi",
+   "reference_price": "182,20"
+  }
  ],
  [
   "M0504",
   "Ácido Zoledrónico",
   "Inyectable",
   "4mg",
-  "M05BA08"
+  "M05BA08",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "714,42"
+  }
  ],
  [
   "C0101",
   "Adenosina",
   "Inyectable",
   "6 mg/2 mi",
-  "C01EB10"
+  "C01EB10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "85,39"
+  }
  ],
  [
   "B0512",
   "Agentes con gelatina",
   "Solución parenteral de gran volúmen",
   "Según disponibilidad",
-  "B05AA06"
+  "B05AA06",
+  {
+   "restricted": false,
+   "note": "500 mi",
+   "reference_price": "307,46"
+  }
  ],
  [
   "B0501",
   "Agua para Inyección",
   "Inyectable",
   "5 mi",
-  "B05X**"
+  "B05X**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,17"
+  }
  ],
  [
   "P0201",
   "Albendazol",
   "Comprimido",
   "200 mg",
-  "P02CA03"
+  "P02CA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,21"
+  }
  ],
  [
   "P0202",
   "Albendazol",
   "Suspensión",
   "200 mg/5 mi",
-  "P02CA03"
+  "P02CA03",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "11,25"
+  }
  ],
  [
   "B0502",
   "Albúmina humana",
   "Inyectable",
   "20%",
-  "B05AA01"
+  "B05AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "756,00"
+  }
  ],
  [
   "D0801",
   "Alcohol etílico (Etanol)",
   "Solución 11",
   "70% a 95%",
-  "D08AX08"
+  "D08AX08",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "41,21"
+  }
  ],
  [
   "V0602",
   "Alimentos Terapéutico Listo para Uso (ATLU)",
   "Polvo, pasta o Granulado según disponibilidad",
   "Según concentración estándar",
-  "V06DB**"
+  "V06DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,72"
+  }
  ],
  [
   "M0401",
   "Alopurinol",
   "Comprimido",
   "300 mg",
-  "M04AA01"
+  "M04AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,75"
+  }
  ],
  [
   "N0501",
   "Alprazolam",
   "Comprimido ranurado",
   "0,5 mg",
-  "N05BA12"
+  "N05BA12",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,94"
+  }
  ],
  [
   "J0201",
   "Amfotericlna B",
   "Inyectable",
   "50 mg",
-  "J02AA01"
+  "J02AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "250,00"
+  }
  ],
  [
   "J0104",
   "Amikacina",
   "Inyectable",
   "500mg 12 mi",
-  "J01GB06"
+  "J01GB06",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "11,50"
+  }
  ],
  [
   "B0503",
   "Aminoácidos",
   "Solución parenteral de gran volumen",
   "10%",
-  "B05BA01"
+  "B05BA01",
+  {
+   "restricted": false,
+   "note": "500ml",
+   "reference_price": "197,27"
+  }
  ],
  [
   "R0301",
   "Aminofilina",
   "Inyectable",
   "250 mg/10ml",
-  "R03DA05"
+  "R03DA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,12"
+  }
  ],
  [
   "R0302",
   "Aminofilina",
   "Comprimido",
   "200 mg",
-  "R03DA05"
+  "R03DA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,00"
+  }
  ],
  [
   "C0102",
   "Amiodarona (clorhidrato)",
   "Comprimido",
   "200 mg",
-  "C01BD01"
+  "C01BD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,13"
+  }
  ],
  [
   "C0103",
   "Amiodarona (clorhidrato)",
   "Inyectable",
   "50 mg/ml",
-  "C01BD01"
+  "C01BD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,94"
+  }
  ],
  [
   "N0601",
   "Amitriptilina",
   "Comprimido ranurado",
   "25 mg",
-  "N06AA09"
+  "N06AA09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,79"
+  }
  ],
  [
   "C0807",
   "Amlodipina",
   "Comprimido",
   "10 mg",
-  "C08CA01"
+  "C08CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,54"
+  }
  ],
  [
   "J0105",
   "Amoxicilina",
   "Comprimido",
   "ig",
-  "J01CA04"
+  "J01CA04",
+  {
+   "restricted": false,
+   "note": "1 9",
+   "reference_price": "1,71"
+  }
  ],
  [
   "J0106",
   "Amoxicilina",
   "Comprimido",
   "500 mg",
-  "J01CA04"
+  "J01CA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,78"
+  }
  ],
  [
   "J0108",
   "Amoxicilina",
   "Inyectable",
   "ig",
-  "J01CA04"
+  "J01CA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,67"
+  }
  ],
  [
   "J0157",
   "Amoxicilina",
   "Suspensión",
   "500 mg/5 mi",
-  "J01CA04"
+  "J01CA04",
+  {
+   "restricted": false,
+   "note": "60 mi",
+   "reference_price": "17,91"
+  }
  ],
  [
   "J0109",
   "Amoxicilina + inhibidor betalactamasa",
   "Comprimido",
   "500 mg + Según disponibilidad",
-  "J01CR02"
+  "J01CR02",
+  {
+   "restricted": false,
+   "note": "500 Mg/125 Mg",
+   "reference_price": "6,36"
+  }
  ],
  [
   "J0110",
   "Amoxicilina + inhibidor betalactamasa",
   "Suspensión",
   "250 mg + Según disponibilidad",
-  "J01CR02"
+  "J01CR02",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "75,34"
+  }
  ],
  [
   "J0111",
   "Amoxicilina + inhibidor betalactamasa",
   "Inyectable",
   "1 g +Según disponibilidad",
-  "J01CR02"
+  "J01CR02",
+  {
+   "restricted": false,
+   "note": "1 g + 500 Mg",
+   "reference_price": "48,00"
+  }
  ],
  [
   "J0171",
   "Amoxicilina + inhibidor betalactamasa",
   "Comprimido",
   "875 mg + Según disponibilidad",
-  "J01CR02"
+  "J01CR02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,59"
+  }
  ],
  [
   "J0112",
   "Ampicilina",
   "Inyectable",
   "ig",
-  "J01CA01"
+  "J01CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,14"
+  }
  ],
  [
   "L0201",
   "Anastrozol",
   "Comprimido",
   "1 mg",
-  "L02BG03"
+  "L02BG03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,45"
+  }
  ],
  [
   "R0501",
   "Antigripal (Paracetamol + Antihistaminico + Vasoconstrictor con o sin Cafeína)",
   "Comprimido",
   "Según disponibilidad",
-  "R05X**"
+  "R05X**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,75"
+  }
  ],
  [
   "J0601",
   "Antitoxina tetánica",
   "Inyectable",
   "Norma PAI según disponibilidad",
-  "J06AA02"
+  "J06AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "50,24"
+  }
  ],
  [
   "N0515",
   "Aripiprazol",
   "Comprimido",
   "10 mg",
-  "N05AX12"
+  "N05AX12",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "16,14"
+  }
  ],
  [
   "N0516",
   "Aripiprazol",
   "Comprimido",
   "15 mg",
-  "N05AX12"
+  "N05AX12",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "17,69"
+  }
  ],
  [
   "P0123",
   "Artemeter + Lumefantrina",
   "Comprimido",
   "20 mg + 120 mg",
-  "P01BF01"
+  "P01BF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,30"
+  }
  ],
  [
   "P0101",
   "Artes un ato",
   "Comprimido",
   "50 mg",
-  "P01BE03"
+  "P01BE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,67"
+  }
  ],
  [
   "P0124",
   "Artesunato",
   "Inyectable",
   "60 mg",
-  "P01BE03"
+  "P01BE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,31"
+  }
  ],
  [
   "P0121",
   "Artesunato + Mefloquina",
   "Comprimido",
   "25 mg + 55 mg",
-  "P01BE03"
+  "P01BE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,15"
+  }
  ],
  [
   "P0122",
   "Artesunato + Mefloquina",
   "Comprimido",
   "100mg + 220 mg",
-  "P01BE03"
+  "P01BE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,33"
+  }
  ],
  [
   "L0121",
   "Asparaginasa",
   "Inyectable",
   "10.000 Ul",
-  "L01XX02"
+  "L01XX02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1626,25"
+  }
  ],
  [
   "J0531",
   "Atazanavir (sulfato)",
   "Cápsula o Comprimido",
   "300 mg",
-  "J05AE08"
+  "J05AE08",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "7,47"
+  }
  ],
  [
   "J0539",
   "Atazanavir + Ritonavir",
   "Cápsula o Comprimido",
   "300 mg +100mg",
-  "J05AR23"
+  "J05AR23",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,07"
+  }
  ],
  [
   "C0701",
   "Atenolol",
   "Comprimido ranurado",
   "100 mg",
-  "C07AB03"
+  "C07AB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,63"
+  }
  ],
  [
   "C1001",
   "Atorvastatina",
   "Comprimido",
   "10 mg",
-  "C10AA05"
+  "C10AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,01"
+  }
  ],
  [
   "C1005",
   "Atorvastatina",
   "Comprimido",
   "20 mg",
-  "C10AA05"
+  "C10AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,17"
+  }
  ],
  [
   "M0301",
   "Atracurio besilato",
   "Inyectable",
   "10 mg/ml",
-  "M03AC04"
+  "M03AC04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "27,00"
+  }
  ],
  [
   "A0301",
   "Atropina sulfato",
   "Inyectable",
   "1 mg/ml",
-  "A03BA01"
+  "A03BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,63"
+  }
  ],
  [
   "S0102",
   "Atropina sulfato",
   "Solución oftálmica",
   "1%",
-  "S01FA01"
+  "S01FA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "29,60"
+  }
  ],
  [
   "L0401",
   "Azatioprina",
   "Comprimido",
   "50 mg",
-  "L04AX01"
+  "L04AX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,85"
+  }
  ],
  [
   "L0402",
   "Azatioprina",
   "Inyectable",
   "20 mg/ml",
-  "L04AX01"
+  "L04AX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "214,77"
+  }
  ],
  [
   "J0113",
   "Azitromicina",
   "Comprimido",
   "500 mg",
-  "J01FA10"
+  "J01FA10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,19"
+  }
  ],
  [
   "J0162",
   "Azitromicina",
   "Suspensión",
   "200 mg/5 mi",
-  "J01FA10"
+  "J01FA10",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "32,11"
+  }
  ],
  [
   "D0102",
   "Bacitracina + Neomicina sulfato",
   "Crema o Pomada",
   "500UI+5mg/g",
-  "D01AA20"
+  "D01AA20",
+  {
+   "restricted": false,
+   "note": "10 g",
+   "reference_price": "12,93"
+  }
  ],
  [
   "L0409",
   "Basiliximab",
   "Polvo para inyectable",
   "20 mg",
-  "L04AC02"
+  "L04AC02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "16013,62"
+  }
  ],
  [
   "R0303",
   "Beclometasona dipropionato",
   "Aerosol",
   "50 mcg/inhalación",
-  "R03BA01"
+  "R03BA01",
+  {
+   "restricted": false,
+   "note": "200 dósis",
+   "reference_price": "110,65"
+  }
  ],
  [
   "J0418",
   "Bedaquilina",
   "Comprimido",
   "100 mg",
-  "J04AK05"
+  "J04AK05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "53,05"
+  }
  ],
  [
   "J0114",
   "Bencilpenicilina benzatínlca",
   "Inyectable",
   "600.000 Ul",
-  "J01CE08"
+  "J01CE08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,09"
+  }
  ],
  [
   "J0115",
   "Bencilpenicilina benzatínlca",
   "Inyectable",
   "1.200.000 Ul",
-  "J01CE08"
+  "J01CE08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,00"
+  }
  ],
  [
   "J0116",
   "Bencilpenicilina benzatinica",
   "Inyectable",
   "2.400.000 Ul",
-  "J01CE08"
+  "J01CE08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,34"
+  }
  ],
  [
   "J0117",
   "Bencilpenicilina procainica",
   "Inyectable",
   "400.000 Ul",
-  "J01CE09"
+  "J01CE09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,83"
+  }
  ],
  [
   "J0118",
   "Bencilpenicilina procainica",
   "Inyectable",
   "800.000 Ul",
-  "J01CE10"
+  "J01CE10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,84"
+  }
  ],
  [
   "J0119",
   "Bencilpenicilina sódica",
   "Inyectable",
   "1.000.000 Ul",
-  "J01CE01"
+  "J01CE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,40"
+  }
  ],
  [
   "J0120",
   "Bencilpenicilina sódica",
   "Inyectable",
   "30.000.000 Ul",
-  "J01CE01"
+  "J01CE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "35,60"
+  }
  ],
  [
   "P0102",
   "Benznidazol",
   "Comprimido",
   "100 mg",
-  "P01CA02"
+  "P01CA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,54"
+  }
  ],
  [
   "P0125",
   "Benznidazol",
   "Comprimido",
   "12,5 mg",
-  "P01CA02"
+  "P01CA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,07"
+  }
  ],
  [
   "P0128",
   "Benznidazol",
   "Comprimido",
   "50 mg",
-  "P01CA02"
+  "P01CA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,15"
+  }
  ],
  [
   "P0301",
   "Benzoato de bencilo",
   "Solución o Loción",
   "20% o 25%",
-  "P03AX01"
+  "P03AX01",
+  {
+   "restricted": false,
+   "note": "1OO mi",
+   "reference_price": "12,03"
+  }
  ],
  [
   "H0201",
   "Betametasona (fosfato)",
   "Inyectable",
   "4mg",
-  "H02AB01"
+  "H02AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "18,09"
+  }
  ],
  [
   "D0701",
   "Betametasona (valerato)",
   "Crema o Pomada",
   "0,1%",
-  "D07AC01"
+  "D07AC01",
+  {
+   "restricted": false,
+   "note": "15 g",
+   "reference_price": "9,40"
+  }
  ],
  [
   "L0136",
   "Bevacizumab",
   "Inyectable",
   "25 mg/ml",
-  "L01FG01"
+  "L01FG01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4730,45"
+  }
  ],
  [
   "L0212",
   "Bicalutamida",
   "Comprimido",
   "50 mg",
-  "L02BB03"
+  "L02BB03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "8,75"
+  }
  ],
  [
   "A0101",
   "Bicarbonato de sodio",
   "Polvo",
   "20 g",
-  "A01AB11"
+  "A01AB11",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,02"
+  }
  ],
  [
   "B0504",
   "Bicarbonato de sodio",
   "Inyectable",
   "8%",
-  "B05AXA02"
+  "B05AXA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,00"
+  }
  ],
  [
   "B0505",
   "Bicarbonato de sodio p/hemodiálisis",
   "Polvo",
   "Frasco por 720 g",
-  "B05CB04"
+  "B05CB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "189,42"
+  }
  ],
  [
   "N0401",
   "Biperideno clorhidrato",
   "Comprimido",
   "4mg",
-  "N04AA02"
+  "N04AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,64"
+  }
  ],
  [
   "A0602",
   "Bisacodilo",
   "Comprimido",
   "5mg",
-  "A06AB02"
+  "A06AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,97"
+  }
  ],
  [
   "C0706",
   "Bisoprolol",
   "Comprimido",
   "5mg",
-  "C07AB07"
+  "C07AB07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,00"
+  }
  ],
  [
   "L0101",
   "Bleomiclna",
   "Inyectable",
   "15 Ul",
-  "L01DC01"
+  "L01DC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "517,50"
+  }
  ],
  [
   "L0155",
   "Bortezomib",
   "Polvo para inyectable",
   "3,5 mg",
-  "L01XG01"
+  "L01XG01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5000,00"
+  }
  ],
  [
   "G0201",
   "Bromocriptina",
   "Comprimido",
   "2,5 mg",
-  "G02CB01"
+  "G02CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,47"
+  }
  ],
  [
   "R0312",
   "Budesonida",
   "Aerosol",
   "100 mcg",
-  "R03BA02"
+  "R03BA02",
+  {
+   "restricted": false,
+   "note": "20 mi",
+   "reference_price": "129,66"
+  }
  ],
  [
   "N0101",
   "Bupivacaina clorhidrato",
   "Inyectable",
   "0,5%",
-  "N01BB01"
+  "N01BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "18,00"
+  }
  ],
  [
   "N0102",
   "Bupivacaina clorhidrato (pesada)",
   "Inyectable",
   "0,5%",
-  "N01BB01"
+  "N01BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,20"
+  }
  ],
  [
   "N0103",
   "Bupivacaina clorhidrato con Epinefrina sin conservante",
   "Inyectable",
   "0,5% 1:200.000",
-  "N01BB51"
+  "N01BB51",
+  {
+   "restricted": false,
+   "note": "20 mi",
+   "reference_price": "52,00"
+  }
  ],
  [
   "L0102",
   "Busulfano",
   "Comprimido",
   "2mg",
-  "L01AB01"
+  "L01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,39"
+  }
  ],
  [
   "A0302",
   "Butilbromuro de Hioscina (Butilescopolamina)",
   "Comprimido",
   "10 mg",
-  "A03BB01"
+  "A03BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,10"
+  }
  ],
  [
   "A0303",
   "Butilbromuro de Hioscina (Butilescopolamina)",
   "Solución oral gotas",
   "0,1%",
-  "A03BB01"
+  "A03BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "25,40"
+  }
  ],
  [
   "A0304",
   "Butilbromuro de Hioscina (Butilescopolamina)",
   "Inyectable",
   "20 mg/ml",
-  "A03BB01"
+  "A03BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,46"
+  }
  ],
  [
   "G0211",
   "Cabergolina",
   "Comprimido",
   "0,5 mg",
-  "G02CB03"
+  "G02CB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "64,49"
+  }
  ],
  [
   "N0609",
   "Cafeína Citrato",
   "Inyectable",
   "20 mg/ml",
-  "N06BC01"
+  "N06BC01",
+  {
+   "restricted": false,
+   "note": "3 mi",
+   "reference_price": "120,00"
+  }
  ],
  [
   "A1201",
   "Calcio (carbonato o citrato)",
   "Comprimido",
   "500 mg (ión calcio)",
-  "A12AA04"
+  "A12AA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,39"
+  }
  ],
  [
   "A1202",
   "Calcio + Vitamina D",
   "Comprimido o Cápsula",
   "500 mg (ión calcio); Seqún disponibilidad",
-  "A12AX”"
+  "A12AX”",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,66"
+  }
  ],
  [
   "L0103",
   "Capecitabine",
   "Comprimido",
   "500 mg",
-  "L01BC06"
+  "L01BC06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "20,31"
+  }
  ],
  [
   "J0412",
   "Capreomicina",
   "Inyectable",
   "ig",
-  "J04AB30"
+  "J04AB30",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "41,48"
+  }
  ],
  [
   "N0304",
   "Carbamazepina",
   "Comprimido",
   "200 mg",
-  "N03AF01"
+  "N03AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,13"
+  }
  ],
  [
   "H0105",
   "Carbetocina",
   "Inyectable",
   "100 mcg/ml",
-  "H01BB03"
+  "H01BB03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "408,41"
+  }
  ],
  [
   "A0701",
   "Carbón medicinal activado",
   "Polvo",
   "Según disponibilidad",
-  "A07BA01"
+  "A07BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,77"
+  }
  ],
  [
   "L0104",
   "Carboplatino",
   "Inyectable",
   "450 mg",
-  "L01XA02"
+  "L01XA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "805,00"
+  }
  ],
  [
   "L0132",
   "Carboplatino",
   "Inyectable",
   "150 mg",
-  "L01XA02"
+  "L01XA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "519,00"
+  }
  ],
  [
   "C0704",
   "Carvedilol",
   "Comprimido",
   "6,25 mg",
-  "C07AG02"
+  "C07AG02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,51"
+  }
  ],
  [
   "C0705",
   "Carvedilol",
   "Comprimido",
   "12,5 mg",
-  "C07AG02"
+  "C07AG02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,08"
+  }
  ],
  [
   "J0121",
   "Cefazolina",
   "Inyectable",
   "1 g",
-  "J01DE04"
+  "J01DE04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "18,00"
+  }
  ],
  [
   "J0174",
   "Cefepima",
   "Inyectable",
   "ig",
-  "J01DE01"
+  "J01DE01",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "120,00"
+  }
  ],
  [
   "J0158",
   "Cefixima",
   "Comprimido o Cápsula",
   "400 mg",
-  "J01DD08"
+  "J01DD08",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "7,38"
+  }
  ],
  [
   "J0163",
   "Cefixima",
   "Suspensión",
   "100 mg/5ml",
-  "J01DD08"
+  "J01DD08",
+  {
+   "restricted": false,
+   "note": "50 mi",
+   "reference_price": "38,58"
+  }
  ],
  [
   "J0122",
   "Cefotaxima",
   "Inyectable",
   "ig",
-  "J01DD01"
+  "J01DD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,44"
+  }
  ],
  [
   "J0123",
   "Cefradina",
   "Cápsula o Comprimido",
   "500 mg",
-  "J01DB09"
+  "J01DB09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,23"
+  }
  ],
  [
   "J0124",
   "Cefradlna",
   "Suspensión",
   "250 mg/5 mi",
-  "J01DB09"
+  "J01DB09",
+  {
+   "restricted": false,
+   "note": "60 mi",
+   "reference_price": "21,00"
+  }
  ],
  [
   "J0125",
   "Ceftazidima",
   "Inyectable",
   "ig",
-  "J01DD02"
+  "J01DD02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "13,00"
+  }
  ],
  [
   "J0126",
   "Ceftriaxona",
   "Inyectable",
   "ig",
-  "J01DD04"
+  "J01DD04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,99"
+  }
  ],
  [
   "R0607",
   "Cetirizina",
   "Cápsula o Comprimido",
   "10 mg",
-  "R06AE07"
+  "R06AE07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1.11"
+  }
  ],
  [
   "R0608",
   "Cetirizina",
   "Jarabe",
   "5 mg/5 mi",
-  "R06AE07"
+  "R06AE07",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "24,30"
+  }
  ],
  [
   "A1104",
   "Cianocobalamina (Vitamina B12)",
   "Inyectable",
   "1 mg/ml",
-  "A11EA**"
+  "A11EA**",
+  {
+   "restricted": false,
+   "note": "1ml",
+   "reference_price": "4,89"
+  }
  ],
  [
   "L0105",
   "Ciclofosfamida",
   "Inyectable",
   "500 mg",
-  "L01AA01"
+  "L01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "164,59"
+  }
  ],
  [
   "L0106",
   "Ciclofosfamida",
   "Inyectable",
   "ig",
-  "L01AA01"
+  "L01AA01",
+  {
+   "restricted": false,
+   "note": "50 mi",
+   "reference_price": "414,00"
+  }
  ],
  [
   "L0107",
   "Ciclofosfamida",
   "Comprimido",
   "50 mg",
-  "L01AA01"
+  "L01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,59"
+  }
  ],
  [
   "J0401",
   "Cicloserina",
   "Cápsula",
   "250 mg",
-  "J04AB01"
+  "J04AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,99"
+  }
  ],
  [
   "L0403",
   "Ciclosporina",
   "Solución oral",
   "100 mg/ml",
-  "L04AD01"
+  "L04AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1928,87"
+  }
  ],
  [
   "L0404",
   "Ciclosporina",
   "Cápsula blanda",
   "100 mg",
-  "L04AD01"
+  "L04AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "27,14"
+  }
  ],
  [
   "L0405",
   "Ciclosporina",
   "Cápsula blanda",
   "25 mg",
-  "L04AD01"
+  "L04AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,76"
+  }
  ],
  [
   "L0406",
   "Ciclosporina",
   "Cápsula blanda",
   "50 mg",
-  "L04AD01"
+  "L04AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "17,45"
+  }
  ],
  [
   "S0103",
   "Ciclosporina",
   "Solución oftálmica",
   "0,1%",
-  "S01XA18"
+  "S01XA18",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "285,00"
+  }
  ],
  [
   "J0127",
   "Ciprofloxacina",
   "Comprimido",
   "500 mg",
-  "J01MA02"
+  "J01MA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1.17"
+  }
  ],
  [
   "J0128",
   "Ciprofloxacina",
   "Inyectable",
   "200 mg",
-  "J01MA02"
+  "J01MA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,64"
+  }
  ],
  [
   "J0161",
   "Ciprofloxacina",
   "Comprimido",
   "250 mg",
-  "J01MA02"
+  "J01MA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,11"
+  }
  ],
  [
   "S0104",
   "Ciprofloxacina",
   "Solución oftálmica",
   "0,3%",
-  "S01AE03"
+  "S01AE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "59,33"
+  }
  ],
  [
   "L0202",
   "Ciproterona (acetato)",
   "Comprimido",
   "50 mg",
-  "L02AX**"
+  "L02AX**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,00"
+  }
  ],
  [
   "G0301",
   "Ciproterona acetato + Estradiol valerato",
   "Comprimido",
   "2 mg +1 mg",
-  "G03HA01"
+  "G03HA01",
+  {
+   "restricted": false,
+   "note": "Por ciclo",
+   "reference_price": "126,00"
+  }
  ],
  [
   "G0302",
   "Ciproterona acetato + Estradiol valerato",
   "Comprimido",
   "2mg+0,035 mg",
-  "G03HA01"
+  "G03HA01",
+  {
+   "restricted": false,
+   "note": "Por ciclo",
+   "reference_price": "120,00"
+  }
  ],
  [
   "L0108",
   "Cisplatino",
   "Inyectable",
   "10 mg",
-  "L01XA01"
+  "L01XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "75,60"
+  }
  ],
  [
   "L0109",
   "Cisplatino",
   "Inyectable",
   "50 mg",
-  "L01XA01"
+  "L01XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "202,82"
+  }
  ],
  [
   "L0110",
   "Citarabina",
   "Inyectable",
   "100 mg",
-  "L01BC01"
+  "L01BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "112,23"
+  }
  ],
  [
   "L0111",
   "Citarabina",
   "Inyectable",
   "500 mg",
-  "L01BC01"
+  "L01BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "281,35"
+  }
  ],
  [
   "J0129",
   "Claritromicina",
   "Comprimido",
   "500 mg",
-  "J01FA09"
+  "J01FA09",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5,92"
+  }
  ],
  [
   "J0130",
   "Claritromicina",
   "Suspensión",
   "250 mg/5 mi",
-  "J01FA09"
+  "J01FA09",
+  {
+   "restricted": true,
+   "note": "80 mi",
+   "reference_price": "138,38"
+  }
  ],
  [
   "J0131",
   "Clindamicina",
   "Suspensión o Jarabe",
   "75 mg/5 mi",
-  "J01FF01"
+  "J01FF01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "145,25"
+  }
  ],
  [
   "J0156",
   "Clindamicina",
   "Cápsula o Comprimido",
   "300 mg",
-  "J01FF01"
+  "J01FF01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "13,57"
+  }
  ],
  [
   "J0164",
   "Clindamicina",
   "Inyectable",
   "600 mg",
-  "J01FF01"
+  "J01FF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "17,20"
+  }
  ],
  [
   "D0702",
   "Clobetasol",
   "Crema o Pomada",
   "0,05%",
-  "D07AD01"
+  "D07AD01",
+  {
+   "restricted": false,
+   "note": "25 g",
+   "reference_price": "23,13"
+  }
  ],
  [
   "D0703",
   "Clobetasol",
   "Solución",
   "0,05%",
-  "D07AD01"
+  "D07AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "56,90"
+  }
  ],
  [
   "J0402",
   "Clofazimina",
   "Cápsula",
   "50 mg",
-  "J04BA01"
+  "J04BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,69"
+  }
  ],
  [
   "J0415",
   "Clofazimina",
   "Cápsula",
   "100 mg",
-  "J04BA01"
+  "J04BA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "10,94"
+  }
  ],
  [
   "G0303",
   "Clomifeno citrato",
   "Comprimido",
   "50 mg",
-  "G03GB02"
+  "G03GB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,77"
+  }
  ],
  [
   "N0602",
   "Clomipramina",
   "Comprimido",
   "75 mg",
-  "N06AA04"
+  "N06AA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,00"
+  }
  ],
  [
   "N0603",
   "Ctomipramina (clorhidrato)",
   "Inyectable",
   "25 mg/2 mi",
-  "N06AA04"
+  "N06AA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "15,21"
+  }
  ],
  [
   "N0306",
   "Clonazepam",
   "Comprimido ranurado",
   "2mg",
-  "N03AE01"
+  "N03AE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,58"
+  }
  ],
  [
   "N0312",
   "Clonazepam",
   "Solución oral",
   "2,5 mg/ml",
-  "N03AE01"
+  "N03AE01",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "130,50"
+  }
  ],
  [
   "B0106",
   "Clopidogrel",
   "Comprimido",
   "75 mg",
-  "B01AC04"
+  "B01AC04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5,09"
+  }
  ],
  [
   "J0132",
   "Cloranfenicol",
   "Cápsula",
   "500 mg",
-  "J01BA01"
+  "J01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,37"
+  }
  ],
  [
   "S0105",
   "Cloranfenicol",
   "Solución oftálmica",
   "0,5%",
-  "S01AA01"
+  "S01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,46"
+  }
  ],
  [
   "S0106",
   "Cloranfenicol",
   "Ungüento oftálmico",
   "1%",
-  "S01AA01"
+  "S01AA01",
+  {
+   "restricted": false,
+   "note": "5g",
+   "reference_price": "24,62"
+  }
  ],
  [
   "J0133",
   "Cloranfenicol succlnato sódico",
   "Inyectable",
   "1 9",
-  "J01BA01"
+  "J01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,49"
+  }
  ],
  [
   "R0601",
   "Clorfenamina (Clorfeniramina)",
   "Comprimido",
   "4mg",
-  "R06AB04"
+  "R06AB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,45"
+  }
  ],
  [
   "R0602",
   "Clorfenamina (Clorfeniramina)",
   "Jarabe",
   "2 mg/5 mi",
-  "R06AB04"
+  "R06AB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,20"
+  }
  ],
  [
   "R0603",
   "Clorfenamina (Clorfeniramina)",
   "Inyectable",
   "10 mg/ml",
-  "R06AB04"
+  "R06AB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,15"
+  }
  ],
  [
   "D0802",
   "Clorhexidina gluconato",
   "Solución",
   "Según disponibilidad",
-  "D08AC02"
+  "D08AC02",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "146,53"
+  }
  ],
  [
   "P0103",
   "Cloroquina fosfato",
   "Comprimido",
   "250 mg (150 mg base)",
-  "P01BA01"
+  "P01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,58"
+  }
  ],
  [
   "N0502",
   "Clorpromazina",
   "Comprimido",
   "100 mg",
-  "N05AA01"
+  "N05AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,95"
+  }
  ],
  [
   "N0503",
   "Clorpromazina",
   "Inyectable",
   "12,5 mg/ml",
-  "N05AA01"
+  "N05AA01",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "3,81"
+  }
  ],
  [
   "A1203",
   "Cloruro de potasio",
   "Solución oral",
   "1,3 mEq/ml",
-  "A12BA01"
+  "A12BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "29,67"
+  }
  ],
  [
   "B0506",
   "Cloruro de potasio",
   "Inyectable",
   "20%",
-  "B05XA01"
+  "B05XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,56"
+  }
  ],
  [
   "B0507",
   "Cloruro de sodio",
   "Inyectable",
   "20%",
-  "B05CB01"
+  "B05CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,53"
+  }
  ],
  [
   "D0103",
   "Clotrimazol",
   "Crema o Pomada",
   "1%",
-  "D01AC01"
+  "D01AC01",
+  {
+   "restricted": false,
+   "note": "20 g",
+   "reference_price": "13,37"
+  }
  ],
  [
   "G0102",
   "Clotrimazol",
   "Óvulo",
   "100 mg",
-  "G01AF02"
+  "G01AF02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,28"
+  }
  ],
  [
   "G0103",
   "Clotrimazol",
   "Crema vaginal",
   "1%",
-  "G01AF02"
+  "G01AF02",
+  {
+   "restricted": false,
+   "note": "30 g",
+   "reference_price": "16,80"
+  }
  ],
  [
   "J0134",
   "Cloxacilina",
   "Inyectable",
   "500 mg",
-  "J01CF02"
+  "J01CF02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,25"
+  }
  ],
  [
   "J0136",
   "Cloxacilina",
   "Inyectable",
   "1 g",
-  "J01CF02"
+  "J01CF02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,45"
+  }
  ],
  [
   "N0202",
   "Codeína",
   "Comprimido",
   "30 mg",
-  "R05DA04"
+  "R05DA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,79"
+  }
  ],
  [
   "R0502",
   "Codeína",
   "Jarabe",
   "10 mg/5 mi",
-  "R05DA04"
+  "R05DA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "49,55"
+  }
  ],
  [
   "M0402",
   "Colchicina",
   "Comprimido",
   "0,5 mg",
-  "M04AC01"
+  "M04AC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,87"
+  }
  ],
  [
   "A1105",
   "Colecalciferol (Vitamina D3)",
   "Comprimido o Cápsula blanda",
   "0,25 mcg",
-  "A11CC05"
+  "A11CC05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,72"
+  }
  ],
  [
   "J0167",
   "Colistina",
   "Inyectable",
   "100 mg",
-  "J01XB01"
+  "J01XB01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "128,83"
+  }
  ],
  [
   "A1106",
   "Complejo B(B1 + B6 + B12)",
   "Comprimido",
   "Según concentración estándar",
-  "A11DB**"
+  "A11DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,38"
+  }
  ],
  [
   "A1107",
   "Complejo B(B1 + B6 + B12)",
   "Inyectable",
   "Según concentración estándar",
-  "A11DB**"
+  "A11DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,10"
+  }
  ],
  [
   "A1108",
   "Complejo de vitaminas y minerales (Uso pediatría) CMV",
   "Polvo para solución oral",
   "Según disponibilidad",
-  "A11JC**"
+  "A11JC**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "395,00"
+  }
  ],
  [
   "V0605",
   "Complemento nutricional",
   "Polvo",
   "Según concentración estándar",
-  "V06DB**"
+  "V06DB**",
+  {
+   "restricted": false,
+   "note": "850 g",
+   "reference_price": "275,50"
+  }
  ],
  [
   "V0604",
   "Complemento nutricional (Carmelo)",
   "Polvo",
   "Según concentración estándar",
-  "V06DB\""
+  "V06DB\"",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "97,93"
+  }
  ],
  [
   "V0606",
   "Complemento nutricional (Diabético)",
   "Polvo",
   "Según concentración estándar",
-  "V06DB**"
+  "V06DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "160,00"
+  }
  ],
  [
   "V0607",
   "Complemento nutricional (Nutrí Mama con Cañahua, probiótico y Omega-3)",
   "Polvo",
   "Según concentración estándar",
-  "V06DB**"
+  "V06DB**",
+  {
+   "restricted": false,
+   "note": "800 g",
+   "reference_price": "101,23"
+  }
  ],
  [
   "V0603",
   "Complemento nutricional (Nutribebé)",
   "Polvo",
   "Según concentración estándar",
-  "V06DA"
+  "V06DA",
+  {
+   "restricted": false,
+   "note": "750 g",
+   "reference_price": "47,25"
+  }
  ],
  [
   "V0801",
   "Contraste iodado",
   "Inyectable",
   "Según disponibilidad (10 mi)",
-  "V08AB**"
+  "V08AB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "352,00"
+  }
  ],
  [
   "V0802",
   "Contraste iodado",
   "Inyectable",
   "Según disponibilidad (50 mi)",
-  "V08AB**"
+  "V08AB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "352,00"
+  }
  ],
  [
   "V0803",
   "Contraste iodado",
   "Inyectable",
   "Según disponibilidad (100 mío 200 mi)",
-  "V08AB**"
+  "V08AB**",
+  {
+   "restricted": false,
+   "note": "1OO mi",
+   "reference_price": "660,00"
+  }
  ],
  [
   "C0501",
   "Corticoide + anestésico",
   "Supositorio",
   "Según disponibilidad",
-  "C05AX03"
+  "C05AX03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,93"
+  }
  ],
  [
   "C0502",
   "Corticoide ♦ anestésico",
   "Crema o Pomada",
   "Según disponibilidad",
-  "C05AX03"
+  "C05AX03",
+  {
+   "restricted": false,
+   "note": "30 g",
+   "reference_price": "100,00"
+  }
  ],
  [
   "S0124",
   "Corticoide + antiinfeccioso de acción tópica",
   "Solución oftálmica",
   "Según disponibilidad",
-  "S01CA01"
+  "S01CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "31,43"
+  }
  ],
  [
   "S0125",
   "Corticoide + antiinfeccioso de acción tópica",
   "Ungüento oftálmico",
   "Según disponibilidad",
-  "S01CA01"
+  "S01CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "48,69"
+  }
  ],
  [
   "H0101",
   "Corticotrofina (ACTH)",
   "Inyectable",
   "25 Ul o 40 Ul",
-  "H01AA01"
+  "H01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "109,47"
+  }
  ],
  [
   "J0137",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Comprimido",
   "800 mg + 160 mg",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,37"
+  }
  ],
  [
   "J0138",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Suspensión",
   "200 mg+40 mg/5 mi",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "1OO mi",
+   "reference_price": "18,40"
+  }
  ],
  [
   "J0139",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Comprimido",
   "100 mg+20 mg",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,45"
+  }
  ],
  [
   "J0140",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Comprimido",
   "400 mg + 80 mg",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,89"
+  }
  ],
  [
   "J0160",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Inyectable",
   "400 mg + 80 mg/5 mi",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "39,94"
+  }
  ],
  [
   "J0165",
   "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
   "Suspensión",
   "400 mg + 80 mg/5 mi",
-  "J01EE01"
+  "J01EE01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "34,04"
+  }
  ],
  [
   "L0112",
   "Dacarbazina",
   "Inyectable",
   "200 mg",
-  "L01AX04"
+  "L01AX04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "518,00"
+  }
  ],
  [
   "J0540",
   "Daclatasvir",
   "Cápsula o Comprimido",
   "60 mg",
-  "J05AP07"
+  "J05AP07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "471,51"
+  }
  ],
  [
   "L0113",
   "Dactinomicina",
   "Inyectable",
   "0,5 mg/ml",
-  "L01DA01"
+  "L01DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "500,00"
+  }
  ],
  [
   "J0403",
   "Dapsona",
   "Comprimido",
   "100 mg",
-  "J04BA02"
+  "J04BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,78"
+  }
  ],
  [
   "J0416",
   "Dapsona",
   "Comprimido",
   "50 mg",
-  "J04BA02"
+  "J04BA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "2,55"
+  }
  ],
  [
   "J0532",
   "Darunavir",
   "Comprimido",
   "600 mg",
-  "J05AE10"
+  "J05AE10",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "61,47"
+  }
  ],
  [
   "L0144",
   "Dasatinib",
   "Comprimido",
   "20 mg",
-  "L01EA02"
+  "L01EA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "41,67"
+  }
  ],
  [
   "L0145",
   "Dasatinib",
   "Comprimido",
   "50 mg",
-  "L01EA02"
+  "L01EA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "196,63"
+  }
  ],
  [
   "L0146",
   "Dasatinib",
   "Comprimido",
   "70 mg",
-  "L01EA02"
+  "L01EA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "209,73"
+  }
  ],
  [
   "L0147",
   "Dasatinib",
   "Comprimido",
   "100 mg",
-  "L01EA02"
+  "L01EA02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "286,50"
+  }
  ],
  [
   "L0137",
   "Daunorrubicina",
   "Inyectable",
   "20 mg",
-  "L01DB02"
+  "L01DB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "580,20"
+  }
  ],
  [
   "V0302",
   "Deferoxamina mesilato",
   "Inyectable",
   "500 mg",
-  "V03AC01"
+  "V03AC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "111,55"
+  }
  ],
  [
   "J0419",
   "Delamanid",
   "Comprimido",
   "100 mg",
-  "J04AK06"
+  "J04AK06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "106,00"
+  }
  ],
  [
   "H0102",
   "Desmopresina acetato",
   "Solución nasal",
   "0,1 mg/ml",
-  "H01BA02"
+  "H01BA02",
+  {
+   "restricted": false,
+   "note": "5 mi",
+   "reference_price": "560,19"
+  }
  ],
  [
   "H0202",
   "Dexametasona",
   "Comprimido",
   "4mg",
-  "H02AB02"
+  "H02AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,03"
+  }
  ],
  [
   "H0203",
   "Dexametasona",
   "Comprimido",
   "0,5 mg",
-  "H02AB02"
+  "H02AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,58"
+  }
  ],
  [
   "H0204",
   "Dexametasona",
   "Inyectable",
   "4 mg/ml",
-  "H02AB02"
+  "H02AB02",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "4,03"
+  }
  ],
  [
   "S0109",
   "Dexametasona",
   "Solución oftálmica",
   "0,1%",
-  "S01BA01"
+  "S01BA01",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "17,59"
+  }
  ],
  [
   "S0110",
   "Dexametasona",
   "Ungüento o Pomada oftálmica",
   "0,1%",
-  "S01BA01"
+  "S01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "35,07"
+  }
  ],
  [
   "N0519",
   "Dexmedetomidina",
   "Inyectable",
   "100 mcg/ml",
-  "N05CM18"
+  "N05CM18",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "150,00"
+  }
  ],
  [
   "B0508",
   "Dextrán 70",
   "Solución parenteral de gran volúmen",
   "6%",
-  "B05AA05"
+  "B05AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "67,20"
+  }
  ],
  [
   "R0503",
   "Dextrometorfano bromhidrato",
   "Jarabe",
   "10 mg/5 mi",
-  "R05DA09"
+  "R05DA09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,20"
+  }
  ],
  [
   "N0504",
   "Diazepam",
   "Comprimido ranurado",
   "10 mg",
-  "N05BA01"
+  "N05BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,06"
+  }
  ],
  [
   "N0505",
   "Diazepam",
   "Inyectable",
   "10 mg",
-  "N05BA01"
+  "N05BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,75"
+  }
  ],
  [
   "N0506",
   "Diazepam",
   "Comprimido ranurado",
   "5mg",
-  "N05BA01"
+  "N05BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,60"
+  }
  ],
  [
   "M0101",
   "Diclofenaco Sódico",
   "Pomada o Gel",
   "1%",
-  "M01AB05"
+  "M01AB05",
+  {
+   "restricted": false,
+   "note": "30g",
+   "reference_price": "20,50"
+  }
  ],
  [
   "M0102",
   "Diclofenaco Sódico",
   "Comprimido",
   "50 mg",
-  "M01AB05"
+  "M01AB05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,29"
+  }
  ],
  [
   "M0103",
   "Diclofenaco Sódico",
   "Inyectable",
   "75 mg",
-  "M01AB05"
+  "M01AB05",
+  {
+   "restricted": false,
+   "note": "3 mi",
+   "reference_price": "3,30"
+  }
  ],
  [
   "S0111",
   "Diclofenaco Sódico",
   "Solución oftálmica",
   "0,1%",
-  "S01BC03"
+  "S01BC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "29,96"
+  }
  ],
  [
   "J0141",
   "Dicloxacilina sódica",
   "Cápsula",
   "500 mg",
-  "J01CF01"
+  "J01CF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,17"
+  }
  ],
  [
   "J0142",
   "Dicloxacilina sódica",
   "Suspensión",
   "250 mg/5 mi",
-  "J01CF01"
+  "J01CF01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "16,77"
+  }
  ],
  [
   "C0105",
   "Digoxina",
   "Inyectable",
   "0,25 mg/ml",
-  "C01AA05"
+  "C01AA05",
+  {
+   "restricted": false,
+   "note": "2ml",
+   "reference_price": "7,70"
+  }
  ],
  [
   "C0106",
   "Digoxina",
   "Comprimido ranurado",
   "0,25 mg",
-  "C01AA05"
+  "C01AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,01"
+  }
  ],
  [
   "N0701",
   "Dimenhidrinato",
   "Comprimido",
   "50 mg",
-  "N07**"
+  "N07**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,13"
+  }
  ],
  [
   "N0702",
   "Dimenhidrinato",
   "Supositorio",
   "50 mg",
-  "N07**"
+  "N07**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,12"
+  }
  ],
  [
   "N0703",
   "Dimenhidrinato",
   "Inyectable",
   "50 mg/ml",
-  "N07**"
+  "N07**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,91"
+  }
  ],
  [
   "V0303",
   "Dimercaprol (B.A.L.)",
   "Inyectable",
   "100 mg/ml",
-  "V03AB09"
+  "V03AB09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "758,01"
+  }
  ],
  [
   "C0107",
   "Dinitrato de ¡sosorbida (Isosorbide dinitrato)",
   "Comprimido sublingual",
   "5mg",
-  "C01DA08"
+  "C01DA08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,35"
+  }
  ],
  [
   "C0108",
   "Dobutamina clorhidrato",
   "Inyectable",
   "250 mg",
-  "C01CA07"
+  "C01CA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "41,30"
+  }
  ],
  [
   "L0138",
   "Docetaxel",
   "Inyectable",
   "40 mg/ml (2ml)",
-  "L01CD02"
+  "L01CD02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "794,00"
+  }
  ],
  [
   "J0551",
   "Dolutegravir",
   "Comprimido dispersable",
   "10 mg",
-  "J05AJ03"
+  "J05AJ03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,33"
+  }
  ],
  [
   "J0552",
   "Dolutegravir",
   "Comprimido recubierto",
   "50 mg",
-  "J05AJ03"
+  "J05AJ03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,32"
+  }
  ],
  [
   "J0553",
   "Dolutegravir + Lamivudine + Tenofovir",
   "Comprimido",
   "50mg + 300 mg + 300 mg",
-  "J05AR27"
+  "J05AR27",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,72"
+  }
  ],
  [
   "A0306",
   "Domperidona",
   "Comprimido",
   "10 mg",
-  "A03FA03"
+  "A03FA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,62"
+  }
  ],
  [
   "C0109",
   "Dopamina clorhidrato",
   "Inyectable",
   "200 mg",
-  "C01CA04"
+  "C01CA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,00"
+  }
  ],
  [
   "S0112",
   "Dorzolamida",
   "Solución oftálmica",
   "2%",
-  "S01EC03"
+  "S01EC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "141,05"
+  }
  ],
  [
   "J0144",
   "Doxiciclina",
   "Cápsula o Comprimido",
   "100 mg",
-  "J01AA02"
+  "J01AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,35"
+  }
  ],
  [
   "L0148",
   "Doxorrubicina liposomal pegilada",
   "Inyectable",
   "20 mg/10 mi",
-  "L01DB01"
+  "L01DB01",
+  {
+   "restricted": true,
+   "note": "10 mi",
+   "reference_price": "718,13"
+  }
  ],
  [
   "L0114",
   "Doxorubicina clorhidrato (Adriamicina clorh.)",
   "Inyectable",
   "10 mg",
-  "L01DB01"
+  "L01DB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "120,00"
+  }
  ],
  [
   "L0115",
   "Doxorubicina clorhidrato (Adriamicina clorh.)",
   "Inyectable",
   "50 mg",
-  "L01DB01"
+  "L01DB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "226,68"
+  }
  ],
  [
   "N0608",
   "Duloxetina",
   "Cápsula",
   "30 mg",
-  "N06AX21"
+  "N06AX21",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "11,04"
+  }
  ],
  [
   "V0304",
   "Edetato sódico de calcio (EDTA)",
   "Inyectable",
   "20%",
-  "V03AB03"
+  "V03AB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "122,63"
+  }
  ],
  [
   "B0509",
   "Emulsión de lípidos",
   "Emulsión inyectable",
   "Según disponibilidad",
-  "B05BA02"
+  "B05BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "192,67"
+  }
  ],
  [
   "C0901",
   "Enalapril maleato",
   "Comprimido ranurado",
   "10 mg",
-  "C09AA02"
+  "C09AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,53"
+  }
  ],
  [
   "L0211",
   "Enzalutamida",
   "Cápsula",
   "40 mg",
-  "L02BB04"
+  "L02BB04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "190,00"
+  }
  ],
  [
   "A0901",
   "Enzimas pancreáticas (Lipasa, Proteasa y Amilasa en combinación)",
   "Comprimido",
   "Según disponibilidad",
-  "A09AA02"
+  "A09AA02",
+  {
+   "restricted": false,
+   "note": "150 Mg",
+   "reference_price": "2,18"
+  }
  ],
  [
   "C0110",
   "Epinefrina (Adrenalina)",
   "Inyectable",
   "1 mg/ml",
-  "C01CA24"
+  "C01CA24",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,58"
+  }
  ],
  [
   "G0203",
   "Ergometrina maleato",
   "Comprimido",
   "0,2 mg",
-  "G02AB03"
+  "G02AB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,39"
+  }
  ],
  [
   "G0204",
   "Ergometrina maleato",
   "Inyectable",
   "0,2 mg/ml",
-  "G02AB03"
+  "G02AB03",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "13,06"
+  }
  ],
  [
   "N0203",
   "Ergotamina tartrato + Cafeína",
   "Comprimido",
   "1 mg + 100 mg",
-  "N02CA72"
+  "N02CA72",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,29"
+  }
  ],
  [
   "D1001",
   "Eritromicina",
   "Loción",
   "2% a 4%",
-  "D10AF02"
+  "D10AF02",
+  {
+   "restricted": false,
+   "note": "3 mi",
+   "reference_price": "56,63"
+  }
  ],
  [
   "J0145",
   "Eritromicina (estearato)",
   "Cápsula o Comprimido",
   "500 mg",
-  "J01FA01"
+  "J01FA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,35"
+  }
  ],
  [
   "J0146",
   "Eritromicina (etilsuccinato)",
   "Suspensión",
   "250 mg/5 mi",
-  "J01FA01"
+  "J01FA01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "35,00"
+  }
  ],
  [
   "B0302",
   "Eritropoyetina",
   "Inyectable",
   "10.000 Ul",
-  "B03XA01"
+  "B03XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "112,35"
+  }
  ],
  [
   "B0303",
   "Eritropoyetina",
   "Inyectable",
   "2.000 Ul",
-  "B03XA01"
+  "B03XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "32,99"
+  }
  ],
  [
   "B0311",
   "Eritropoyetina",
   "Inyectable",
   "4000 Ul",
-  "B03XA01"
+  "B03XA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "114,00"
+  }
  ],
  [
   "L0159",
   "Erlotinib",
   "Comprimido",
   "150 mg",
-  "L01EB02"
+  "L01EB02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "207,13"
+  }
  ],
  [
   "J0147",
   "Espiramicina",
   "Comprimido",
   "500 mg",
-  "J01FA02"
+  "J01FA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,58"
+  }
  ],
  [
   "C0302",
   "Espironolactona",
   "Comprimido",
   "100 mg",
-  "C03DA01"
+  "C03DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,52"
+  }
  ],
  [
   "C0303",
   "Espironolactona",
   "Comprimido",
   "25 mg",
-  "C03DA01"
+  "C03DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,96"
+  }
  ],
  [
   "G0304",
   "Estradiol + Noretisterona acetato",
   "Comprimido",
   "2mg +1mg",
-  "G03FB05"
+  "G03FB05",
+  {
+   "restricted": false,
+   "note": "Por ciclo",
+   "reference_price": "146,50"
+  }
  ],
  [
   "G0305",
   "Es|rádiol valerianato + Norgestrel",
   "Comprimido",
   "2 mg + 0,5 mg",
-  "G03FA10"
+  "G03FA10",
+  {
+   "restricted": false,
+   "note": "por ciclo",
+   "reference_price": "95,09"
+  }
  ],
  [
   "G0306",
   "Estradiol valerianato + Prasterona enantato",
   "Inyectable",
   "4 mg + 200 mg/ml",
-  "G03EA03"
+  "G03EA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "113,36"
+  }
  ],
  [
   "J0404",
   "Estreptomicina sulfato",
   "Inyectable",
   "ig",
-  "J04AM**"
+  "J04AM**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,13"
+  }
  ],
  [
   "B0102",
   "Estreptoquinasa",
   "Inyectable",
   "1.500.000 Ul",
-  "B01AD01"
+  "B01AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1074,35"
+  }
  ],
  [
   "G0307",
   "Estrógenos conjugados",
   "Comprimido",
   "0,625 mg",
-  "G03CA57"
+  "G03CA57",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,56"
+  }
  ],
  [
   "G0308",
   "Estrógenos conjugados",
   "Comprimido",
   "1,25 mg",
-  "G03CA57"
+  "G03CA57",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,05"
+  }
  ],
  [
   "G0309",
   "Estrógenos conjugados",
   "Crema vaginal",
   "0,625 mg",
-  "G03CA57"
+  "G03CA57",
+  {
+   "restricted": false,
+   "note": "43 g",
+   "reference_price": "181,30"
+  }
  ],
  [
   "J0405",
   "Etambutol",
   "Comprimido",
   "400 mg",
-  "J04AK02"
+  "J04AK02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,29"
+  }
  ],
  [
   "J0424",
   "Etambutol",
   "Comprimido dispersable",
   "100 mg",
-  "J04AK02"
+  "J04AK02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1,36"
+  }
  ],
  [
   "J0425",
   "Etambutol + Isoniazida + Pirazinamida + Rifampicina",
   "Comprimido",
   "275 mg +75 mg +400 mg +150 mg",
-  "J04AK02"
+  "J04AK02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1,13"
+  }
  ],
  [
   "B0203",
   "Etamsilato",
   "Inyectable",
   "250 mg/2 mi",
-  "B02BX01"
+  "B02BX01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "43,60"
+  }
  ],
  [
   "D0803",
   "Eter alifático dietilam ino etanol",
   "Solución 11",
   "Según disponibilidad",
-  "D08AC**"
+  "D08AC**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "614,92"
+  }
  ],
  [
   "C0113",
   "Etilefrina",
   "Inyectable",
   "10 mg/ml",
-  "C01CA01"
+  "C01CA01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "25,00"
+  }
  ],
  [
   "J0406",
   "Etionamida",
   "Comprimido",
   "250 mg",
-  "J04AD03"
+  "J04AD03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,73"
+  }
  ],
  [
   "L0116",
   "Etopósido",
   "Inyectable",
   "100 mg/5 mi",
-  "L01CB01"
+  "L01CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "137,00"
+  }
  ],
  [
   "B0205",
   "Factor IX de la coagulación",
   "Inyectable",
   "500 Ul",
-  "B02BD04"
+  "B02BD04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "3960,00"
+  }
  ],
  [
   "B0204",
   "Factor VIII de la coagulación",
   "Inyectable",
   "500 Ul",
-  "B02BD02"
+  "B02BD02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "3800,00"
+  }
  ],
  [
   "J0549",
   "Favipiravir",
   "Comprimido recubierto",
   "200 mg",
-  "J05AX27"
+  "J05AX27",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "42,92"
+  }
  ],
  [
   "N0307",
   "Fenitoína",
   "Inyectable",
   "50 mg/ml",
-  "N03AB02"
+  "N03AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "13,25"
+  }
  ],
  [
   "N0308",
   "Fenitoína",
   "Cápsula o Comprimido",
   "100 mg",
-  "N03AB02"
+  "N03AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,14"
+  }
  ],
  [
   "N0309",
   "Fenobarbital",
   "Comprimido",
   "100 mg",
-  "N03AA02"
+  "N03AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,62"
+  }
  ],
  [
   "N0310",
   "Fenobarbital",
   "Gotas",
   "20 mg/ml",
-  "N03AA02"
+  "N03AA02",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "56,24"
+  }
  ],
  [
   "N0311",
   "Fenobarbital",
   "Inyectable",
   "100 mg/ml",
-  "N03AA02"
+  "N03AA02",
+  {
+   "restricted": false,
+   "note": "5 mi",
+   "reference_price": "37,80"
+  }
  ],
  [
   "C1004",
   "Fenofibrato",
   "Cápsula o Comprimido",
   "200 mg",
-  "C10AB05"
+  "C10AB05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,00"
+  }
  ],
  [
   "N0105",
   "Fentanilo con conservante",
   "Inyectable",
   "0,05 mg/ml",
-  "N01AH01"
+  "N01AH01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "41,80"
+  }
  ],
  [
   "N0106",
   "Fentanllo sin conservante",
   "Inyectable",
   "0,05 mg/ml",
-  "N01AH01"
+  "N01AH01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,20"
+  }
  ],
  [
   "A0604",
   "Fibra natural",
   "Polvo o granulado",
   "Según disponibilidad",
-  "A06AC07"
+  "A06AC07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,26"
+  }
  ],
  [
   "B0208",
   "Fibrinógeno humano",
   "Inyectable",
   "ig",
-  "B02BB01"
+  "B02BB01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "10788,00"
+  }
  ],
  [
   "L0301",
   "Filgrastrim",
   "Inyectable",
   "300 mcg/ml",
-  "L03AA02"
+  "L03AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "218,03"
+  }
  ],
  [
   "G0401",
   "Finasterida",
   "Comprimido",
   "5mg",
-  "G04CB01"
+  "G04CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,75"
+  }
  ],
  [
   "L0418",
   "Fingolimod",
   "Cápsula",
   "0,5 mg",
-  "L04AE01"
+  "L04AE01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "148,50"
+  }
  ],
  [
   "B0202",
   "Fitomenadiona (Vitamina K1)",
   "Inyectable",
   "10 mg/ml",
-  "B02BA01"
+  "B02BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,87"
+  }
  ],
  [
   "J0202",
   "Fluconazol",
   "Inyectable",
   "200 mg",
-  "J02AC01"
+  "J02AC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "28,56"
+  }
  ],
  [
   "J0208",
   "Fluconazol",
   "Comprimido o Cápsula",
   "150 mg",
-  "J02AC01"
+  "J02AC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,90"
+  }
  ],
  [
   "L0162",
   "Fludarabina",
   "Inyectable",
   "50 mg",
-  "L01BB05"
+  "L01BB05",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1965,60"
+  }
  ],
  [
   "V0305",
   "Flumazenil",
   "Inyectable",
   "0,5 mg/5 mi",
-  "V03AB25"
+  "V03AB25",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "190,00"
+  }
  ],
  [
   "N0708",
   "Flunarizina",
   "Comprimido",
   "10 mg",
-  "N07CA03"
+  "N07CA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,13"
+  }
  ],
  [
   "S0113",
   "Fluoresceina",
   "Inyectable",
   "10%",
-  "S01JA01"
+  "S01JA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "82,59"
+  }
  ],
  [
   "S0114",
   "Fluoresceina (sal sódica)",
   "Solución oftálmica",
   "0,25%",
-  "S01JA01"
+  "S01JA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "46,32"
+  }
  ],
  [
   "L0117",
   "Fluorouracilo",
   "Inyectable",
   "500 mg/10ml",
-  "L01BC02"
+  "L01BC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "59,00"
+  }
  ],
  [
   "A0102",
   "Fluoruro de sodio",
   "Gel o Pasta",
   "Según Programa",
-  "A01AA01"
+  "A01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "25,00"
+  }
  ],
  [
   "A1204",
   "Fluoruro de sodio",
   "Solución oral gotas",
   "0,2%",
-  "A01AA01"
+  "A01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,22"
+  }
  ],
  [
   "N0604",
   "Fluoxetina",
   "Cápsula o Comprimido",
   "20 mg",
-  "N06AB03"
+  "N06AB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,31"
+  }
  ],
  [
   "L0203",
   "Flutamida",
   "Comprimido",
   "250 mg",
-  "L02BB01"
+  "L02BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,55"
+  }
  ],
  [
   "D0804",
   "Formaldehido",
   "Solución",
   "40% p/v",
-  "D08AC**"
+  "D08AC**",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "27,50"
+  }
  ],
  [
   "V0608",
   "Formula Infantil",
   "Polvo",
   "Según disponibilidad",
-  "V06DF"
+  "V06DF",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "236,00"
+  }
  ],
  [
   "C0304",
   "Furosemida",
   "Comprimido ranurado",
   "40 mg",
-  "C03CA01"
+  "C03CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,62"
+  }
  ],
  [
   "C0305",
   "Furosemida",
   "Inyectable",
   "10 mg/ml",
-  "C03CA01"
+  "C03CA01",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "1,80"
+  }
  ],
  [
   "V0811",
   "Gadobutrol",
   "Inyectable",
   "604,72mg/ml",
-  "V08CA09"
+  "V08CA09",
+  {
+   "restricted": false,
+   "note": "7.5 mi",
+   "reference_price": "495,00"
+  }
  ],
  [
   "V0804",
   "Gadodiamida",
   "Inyectable",
   "287 mg/ml",
-  "V08CA03"
+  "V08CA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "473,67"
+  }
  ],
  [
   "V0805",
   "Gadopentato de dimeglumina",
   "Inyectable",
   "469 mg/ml",
-  "V08CA01"
+  "V08CA01",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "450,00"
+  }
  ],
  [
   "V0810",
   "Gadoversetamida",
   "Inyectable",
   "0.5mmol / mi",
-  "V08CA06"
+  "V08CA06",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "450,00"
+  }
  ],
  [
   "L0118",
   "Gemcitabina",
   "Inyectable",
   "ig",
-  "L01BC05"
+  "L01BC05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "600,00"
+  }
  ],
  [
   "L0133",
   "Gemcitabina",
   "Inyectable",
   "200 mg",
-  "L01BC05"
+  "L01BC05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "271,63"
+  }
  ],
  [
   "C1002",
   "Gemfibrozilo",
   "Comprimido",
   "600 mg",
-  "C10AB04"
+  "C10AB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,24"
+  }
  ],
  [
   "S0115",
   "Gentamicina",
   "Ungüento oftálmico",
   "0,3%",
-  "S01AA11"
+  "S01AA11",
+  {
+   "restricted": false,
+   "note": "5g",
+   "reference_price": "37,53"
+  }
  ],
  [
   "S0116",
   "Gentamicina",
   "Solución oftálmica",
   "0,3%",
-  "S01AA11"
+  "S01AA11",
+  {
+   "restricted": false,
+   "note": "5 mi",
+   "reference_price": "11,59"
+  }
  ],
  [
   "J0148",
   "Gentamicina sulfato",
   "Inyectable",
   "20 mg",
-  "J01GB03"
+  "J01GB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,60"
+  }
  ],
  [
   "J0149",
   "Gentamicina sulfato",
   "Inyectable",
   "80 mg",
-  "J01GB03"
+  "J01GB03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,15"
+  }
  ],
  [
   "A1001",
   "Glibenclamida",
   "Comprimido",
   "5mg",
-  "A10BB01"
+  "A10BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,31"
+  }
  ],
  [
   "S0201",
   "Glicerina + carbonato de sodio",
   "Gotas óticas",
   "Según disponibilidad",
-  "S02DA30"
+  "S02DA30",
+  {
+   "restricted": false,
+   "note": "3g/100ml",
+   "reference_price": "25,33"
+  }
  ],
  [
   "D0201",
   "Glicerol (Glicerina bidestilada)",
   "Solución 11",
   "Según disponibilidad",
-  "D02AX**"
+  "D02AX**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "106,83"
+  }
  ],
  [
   "A0605",
   "Glicerol (Glicerina)",
   "Supositorio",
   "2 g a 4 g (adulto)",
-  "A06AX01"
+  "A06AX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,01"
+  }
  ],
  [
   "A0606",
   "Glicerol (Glicerina)",
   "Supositorio",
   "1 g a 1,80 g (infantil)",
-  "A06AX01"
+  "A06AX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,15"
+  }
  ],
  [
   "L0411",
   "Globulina Anti-timocito",
   "Inyectable",
   "250 mg/5ml",
-  "L04AA04"
+  "L04AA04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "2813,46"
+  }
  ],
  [
   "L0419",
   "Globulina Anti-timocito (conejo)",
   "Inyectable",
   "25 mg",
-  "L04AA04"
+  "L04AA04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,00"
+  }
  ],
  [
   "B0510",
   "Gluconato Cálcico (Calcio Gluconato)",
   "Inyectable",
   "10%",
-  "B05XA19"
+  "B05XA19",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,17"
+  }
  ],
  [
   "G0310",
   "Gonadotrofina coriónica",
   "Inyectable",
   "5.000 Ul/ml",
-  "G03GA01"
+  "G03GA01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "241,81"
+  }
  ],
  [
   "J0204",
   "Griseofulvlna",
   "Comprimido",
   "500 mg",
-  "J02AX\""
+  "J02AX\"",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,60"
+  }
  ],
  [
   "J0205",
   "Griseofulvina",
   "Suspensión",
   "125 mg/5 mi",
-  "J02AX**"
+  "J02AX**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "23,12"
+  }
  ],
  [
   "N0507",
   "Haloperidol",
   "Solución oral",
   "2 mg/ml",
-  "N05AD01"
+  "N05AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "74,28"
+  }
  ],
  [
   "N0508",
   "Haloperidol",
   "Comprimido",
   "5mg",
-  "N05AD01"
+  "N05AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,78"
+  }
  ],
  [
   "N0517",
   "Haloperidol",
   "Inyectable",
   "5 mg/ml",
-  "N05AD01"
+  "N05AD01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "42,51"
+  }
  ],
  [
   "N0509",
   "Haloperidol decanoato",
   "Inyectable",
   "50 mg/ml",
-  "N05AD01"
+  "N05AD01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "79,50"
+  }
  ],
  [
   "N0107",
   "Halotano",
   "Solución",
   "0,01% de timol",
-  "N01AB01"
+  "N01AB01",
+  {
+   "restricted": false,
+   "note": "250 mi",
+   "reference_price": "450,00"
+  }
  ],
  [
   "B0103",
   "Heparina de bajo peso molecular",
   "Inyectable",
   "Según disponibilidad",
-  "B01AB**"
+  "B01AB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "89,24"
+  }
  ],
  [
   "B0104",
   "Heparina sódica",
   "Inyectable",
   "5.000 Ul/ml",
-  "B01AB01"
+  "B01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "57,20"
+  }
  ],
  [
   "C0203",
   "Hidralazina clorhidrato",
   "Inyectable",
   "20 mg/ml",
-  "C02DB02"
+  "C02DB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "79,00"
+  }
  ],
  [
   "C0207",
   "Hidralazina clorhidrato",
   "Comprimido",
   "25 mg",
-  "C02DB02"
+  "C02DB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,79"
+  }
  ],
  [
   "C0306",
   "Hidroclorotiazida",
   "Comprimido ranurado",
   "50 mg",
-  "C03AA03"
+  "C03AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,57"
+  }
  ],
  [
   "C0307",
   "Hidroclorotiazida + Amilorida",
   "Comprimido",
   "50 mg + 5 mg",
-  "C03AX01"
+  "C03AX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,23"
+  }
  ],
  [
   "D0704",
   "Hidrocortisona acetato",
   "Crema o Pomada",
   "1%",
-  "D07AA02"
+  "D07AA02",
+  {
+   "restricted": false,
+   "note": "10 g",
+   "reference_price": "18,27"
+  }
  ],
  [
   "H0205",
   "Hidrocortisona succinato sódico",
   "Inyectable",
   "100 mg",
-  "H02AB09"
+  "H02AB09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,07"
+  }
  ],
  [
   "H0206",
   "Hidrocortisona succinato sódico",
   "Inyectable",
   "250 mg",
-  "H02AB09"
+  "H02AB09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "45,87"
+  }
  ],
  [
   "D1101",
   "Hidroquinona",
   "Loción",
   "4% o 5%",
-  "D11AX11"
+  "D11AX11",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "51,67"
+  }
  ],
  [
   "D1102",
   "Hidroquinona",
   "Crema a Pomada",
   "4% o 5 %",
-  "D11AX11"
+  "D11AX11",
+  {
+   "restricted": false,
+   "note": "30 g",
+   "reference_price": "37,06"
+  }
  ],
  [
   "P0127",
   "Hidroxicloroquina sulfato",
   "Comprimido",
   "200 mg",
-  "P01BA02"
+  "P01BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,79"
+  }
  ],
  [
   "A0201",
   "Hidróxido de aluminio y magnesio",
   "Suspensión",
   "1:1",
-  "A02AD01"
+  "A02AD01",
+  {
+   "restricted": false,
+   "note": "120 mi",
+   "reference_price": "20,07"
+  }
  ],
  [
   "L0119",
   "Hidroxlurea",
   "Cápsula",
   "500 mg",
-  "L01XX05"
+  "L01XX05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,90"
+  }
  ],
  [
   "B0304",
   "Hierro",
   "Inyectable",
   "100 mg-IMolV",
-  "B03AC"
+  "B03AC",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "53,84"
+  }
  ],
  [
   "B0312",
   "Hierro (como bisglicina quelato)",
   "Suspensión",
   "30 mg/5 mL",
-  "B03AA01"
+  "B03AA01",
+  {
+   "restricted": false,
+   "note": "120 mi",
+   "reference_price": "115,12"
+  }
  ],
  [
   "D0805",
   "Hipoclorito de sodio",
   "Solución",
   "8%",
-  "D08AX07"
+  "D08AX07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,71"
+  }
  ],
  [
   "C0114",
   "Ibuprofeno",
   "Inyectable",
   "5 mg/ml",
-  "C01EB16"
+  "C01EB16",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "34,65"
+  }
  ],
  [
   "M0104",
   "Ibuprofeno",
   "Suspensión",
   "100 mg/5 mi",
-  "M01AE01"
+  "M01AE01",
+  {
+   "restricted": false,
+   "note": "100ml",
+   "reference_price": "14,58"
+  }
  ],
  [
   "M0105",
   "Ibuprofeno",
   "Comprimido",
   "400 mg",
-  "M01AE01"
+  "M01AE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,69"
+  }
  ],
  [
   "L0120",
   "Ifosfamida",
   "Inyectable",
   "ig",
-  "L01AA06"
+  "L01AA06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "131,33"
+  }
  ],
  [
   "L0149",
   "Imatinib",
   "Comprimido",
   "100 mg",
-  "L01EA01"
+  "L01EA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "26,25"
+  }
  ],
  [
   "L0150",
   "Imatinib",
   "Comprimido",
   "400 mg",
-  "L01EA01"
+  "L01EA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "238,00"
+  }
  ],
  [
   "J0150",
   "Imipenem + Cilastatina",
   "Inyectable",
   "500 mg + 500 mg",
-  "J01DH51"
+  "J01DH51",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "82,80"
+  }
  ],
  [
   "N0605",
   "Imipramina clorhidrato",
   "Comprimido",
   "25 mg",
-  "N06AA02"
+  "N06AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,91"
+  }
  ],
  [
   "M0106",
   "Indometacina",
   "Cápsula o Comprimido",
   "25 mg",
-  "M01AB01"
+  "M01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,51"
+  }
  ],
  [
   "M0107",
   "Indometacina",
   "Supositorio",
   "100 mg",
-  "M01AB01"
+  "M01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,68"
+  }
  ],
  [
   "J0602",
   "Inmunoglobulina anti D (RH +)",
   "Inyectable",
   "0,1 mg/ml a 0,2 mg/ml",
-  "J06BB01"
+  "J06BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2600,00"
+  }
  ],
  [
   "J0603",
   "Inmunoglobulina humana normal",
   "Inyectable",
   "5 g IV",
-  "J06BA02"
+  "J06BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4507,00"
+  }
  ],
  [
   "A1005",
   "Insulina Glargina",
   "Inyectable",
   "100 U.l/ml",
-  "A10AE04"
+  "A10AE04",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "411,02"
+  }
  ],
  [
   "A1006",
   "Insulina Glulisina",
   "Inyectable",
   "100 U.l/ml",
-  "A10AB06"
+  "A10AB06",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "419,09"
+  }
  ],
  [
   "A1002",
   "Insulina recombinante humana NPH",
   "Inyectable",
   "100 Ul/ml",
-  "A10AC01"
+  "A10AC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "130,00"
+  }
  ],
  [
   "A1003",
   "Insulina zinc cristalina recombinante humana",
   "Inyectable",
   "100 Ul/ml",
-  "A10AC01"
+  "A10AC01",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "107,23"
+  }
  ],
  [
   "L0302",
   "Inferieron alfa 2 b recombinante",
   "Inyectable",
   "10.000.000 Ul con diluyente (1 mi)",
-  "L03AB05"
+  "L03AB05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "195,31"
+  }
  ],
  [
   "L0303",
   "Inferieron alia 2 b recombinante",
   "Inyectable",
   "3.000.000 Ul con diluyente (1 mi)",
-  "L03AB05"
+  "L03AB05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "90,00"
+  }
  ],
  [
   "L0304",
   "Inferieron beta",
   "Inyectable",
   "0,3 mg",
-  "L03AB07"
+  "L03AB07",
+  {
+   "restricted": false,
+   "note": "11",
+   "reference_price": "558,34"
+  }
  ],
  [
   "D0806",
   "lodo (Yodo)",
   "Solución hidroalcohólica",
   "2%",
-  "D08AG03"
+  "D08AG03",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "125,00"
+  }
  ],
  [
   "D0807",
   "lodo povidona (Yodopovidona)",
   "Crema o Pomada",
   "10% (500 g)",
-  "D08AG02"
+  "D08AG02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "186,15"
+  }
  ],
  [
   "D0808",
   "lodo povidona (Yodopovidona)",
   "Solución",
   "10%",
-  "D08AG02"
+  "D08AG02",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "96,00"
+  }
  ],
  [
   "R0309",
   "Ipratropio bromuro",
   "Aerosol",
   "20 mcg/dosis",
-  "R03BB01"
+  "R03BB01",
+  {
+   "restricted": false,
+   "note": "200 dosis",
+   "reference_price": "153,71"
+  }
  ],
  [
   "L0140",
   "Irinotecan",
   "Inyectable",
   "100 mg/5 mi",
-  "L01CE02"
+  "L01CE02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "874,00"
+  }
  ],
  [
   "J0426",
   "Isoniazida",
   "Comprimido dispersable",
   "100 mg",
-  "J04AC01"
+  "J04AC01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,67"
+  }
  ],
  [
   "J0407",
   "Isoniazlda (INH)",
   "Comprimido",
   "100 mg",
-  "J04AC01"
+  "J04AC01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,13"
+  }
  ],
  [
   "C0111",
   "Isosorbida Mononitrato",
   "Comprimido",
   "20 mg",
-  "C01DA14"
+  "C01DA14",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,00"
+  }
  ],
  [
   "P0213",
   "Ivermectina",
   "Comprimido",
   "3mg",
-  "P02CF01"
+  "P02CF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,45"
+  }
  ],
  [
   "P0214",
   "Ivermectina",
   "Comprimido",
   "6mg",
-  "P02CF01"
+  "P02CF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,50"
+  }
  ],
  [
   "J0413",
   "Kanamicina",
   "Inyectable",
   "ig",
-  "J01GB04"
+  "J01GB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "16,79"
+  }
  ],
  [
   "N0108",
   "Ketamina (Cetamlna)",
   "Inyectable",
   "50 mg/ml",
-  "N01AX03"
+  "N01AX03",
+  {
+   "restricted": false,
+   "note": "5 mi",
+   "reference_price": "69,00"
+  }
  ],
  [
   "M0110",
   "Ketoprofeno",
   "Inyectable",
   "100 mg",
-  "M01AE03"
+  "M01AE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "29,69"
+  }
  ],
  [
   "M0109",
   "Ketorolaco",
   "Inyectable",
   "30 mg/ml",
-  "M01AB15"
+  "M01AB15",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "10,90"
+  }
  ],
  [
   "R0604",
   "Ketotifeno",
   "Comprimido",
   "1 mg",
-  "R06AX17"
+  "R06AX17",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,16"
+  }
  ],
  [
   "S0117",
   "Ketotiíeno",
   "Solución oftálmica",
   "0,25 mg/ml",
-  "S01GX08"
+  "S01GX08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "262,00"
+  }
  ],
  [
   "C0707",
   "Labetalol",
   "Inyectable",
   "20 mg",
-  "C07AG01"
+  "C07AG01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "70,00"
+  }
  ],
  [
   "A0607",
   "Lactulosa",
   "Solución oral",
   "65% a 67%",
-  "A06AD11"
+  "A06AD11",
+  {
+   "restricted": false,
+   "note": "65%",
+   "reference_price": "58,28"
+  }
  ],
  [
   "S0118",
   "Lágrimas artificiales",
   "Solución oftálmica",
   "0,3% o1%",
-  "S01XA20"
+  "S01XA20",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "34,97"
+  }
  ],
  [
   "S0126",
   "Lágrimas artificiales",
   "Gel",
   "0,3% o1%",
-  "S01XA20"
+  "S01XA20",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "149,45"
+  }
  ],
  [
   "J0515",
   "Lamivudina",
   "Comprimido",
   "150 mg",
-  "J05AF05"
+  "J05AF05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,39"
+  }
  ],
  [
   "J0516",
   "Lamivudina",
   "Jarabe o Solución oral",
   "10 mg/ml",
-  "J05AF05"
+  "J05AF05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,41"
+  }
  ],
  [
   "N0315",
   "Lamotrigina",
   "Comprimido",
   "25 mg",
-  "N03AX09"
+  "N03AX09",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "15,13"
+  }
  ],
  [
   "N0316",
   "Lamotrigina",
   "Comprimido",
   "50 mg",
-  "N03AX09"
+  "N03AX09",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "12,57"
+  }
  ],
  [
   "N0317",
   "Lamotrigina",
   "Comprimido",
   "100 mg",
-  "N03AX09"
+  "N03AX09",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "20,70"
+  }
  ],
  [
   "N0318",
   "Lamotrigina",
   "Comprimido",
   "200 mg",
-  "N03AX09"
+  "N03AX09",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "17,76"
+  }
  ],
  [
   "S0127",
   "Latanoprost",
   "Solución oftálmica",
   "50 mcg/ml",
-  "S01EE01"
+  "S01EE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "129,93"
+  }
  ],
  [
   "J0546",
   "Ledipasvir + Sofosbuvir",
   "Comprimido",
   "90 mg +400 mg",
-  "J05AP51"
+  "J05AP51",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "966,65"
+  }
  ],
  [
   "L0412",
   "Leflunomida",
   "Comprimido",
   "20 mg",
-  "L04AK01"
+  "L04AK01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "14,36"
+  }
  ],
  [
   "L0413",
   "Leflunomlda",
   "Comprimido",
   "100 mg",
-  "L04AK01"
+  "L04AK01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "50,00"
+  }
  ],
  [
   "L0414",
   "Lenalidomida",
   "Cápsula",
   "5mg",
-  "L04AX04"
+  "L04AX04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "297,00"
+  }
  ],
  [
   "L0415",
   "Lenalidomida",
   "Cápsula",
   "10 mg",
-  "L04AX04"
+  "L04AX04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "357,52"
+  }
  ],
  [
   "L0416",
   "Lenalidomida",
   "Cápsula",
   "15mg",
-  "L04AX04"
+  "L04AX04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "494,00"
+  }
  ],
  [
   "L0417",
   "Lenalidomida",
   "Cápsula",
   "25 mg",
-  "L04AX04"
+  "L04AX04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "500,00"
+  }
  ],
  [
   "L0204",
   "Letrozol",
   "Comprimido",
   "2,5 mg",
-  "L02BG04"
+  "L02BG04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,02"
+  }
  ],
  [
   "V0307",
   "Leucovorina",
   "Inyectable",
   "50 mg",
-  "V03AF03"
+  "V03AF03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "140,54"
+  }
  ],
  [
   "V0314",
   "Leucovorina (Folinato de calcio)",
   "Comprimido",
   "15mg",
-  "V03AF03"
+  "V03AF03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "36,33"
+  }
  ],
  [
   "L0210",
   "Leuprolide",
   "Inyectable",
   "7,5 mg",
-  "L02AE02"
+  "L02AE02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "2768,22"
+  }
  ],
  [
   "N0402",
   "Levodopa + Carbidopa",
   "Comprimido",
   "250 mg + 25 mg",
-  "N04BA02"
+  "N04BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,65"
+  }
  ],
  [
   "J0166",
   "Levofloxacina",
   "Comprimido",
   "500 mg",
-  "J01MA12"
+  "J01MA12",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5,79"
+  }
  ],
  [
   "J0168",
   "Levofloxacina",
   "Inyectable",
   "500 mg",
-  "J01MA12"
+  "J01MA12",
+  {
+   "restricted": true,
+   "note": "100 mi",
+   "reference_price": "46,00"
+  }
  ],
  [
   "G0311",
   "Levonorgestrel",
   "Comprimido",
   "0,75 mg",
-  "G03AD01"
+  "G03AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "13,86"
+  }
  ],
  [
   "G0319",
   "Levonorgestrel",
   "Implante subdérmico",
   "150 mg",
-  "G03AC03"
+  "G03AC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "260,00"
+  }
  ],
  [
   "G0320",
   "Levonorgestrel",
   "Comprimido",
   "1,5 mg",
-  "G03AD01"
+  "G03AD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "15,28"
+  }
  ],
  [
   "G0312",
   "Levonorgestrel + Etinilestradiol",
   "Comprimido",
   "0,150 mg +0,03 mg",
-  "G03FB09"
+  "G03FB09",
+  {
+   "restricted": false,
+   "note": "Por ciclo",
+   "reference_price": "8,95"
+  }
  ],
  [
   "H0303",
   "Levotiroxina sódica",
   "Comprimido",
   "0,05 mg",
-  "H03AA01"
+  "H03AA01",
+  {
+   "restricted": false,
+   "note": "50 MCg",
+   "reference_price": "0,69"
+  }
  ],
  [
   "H0301",
   "Levotiroxina sódica",
   "Comprimido ranurado",
   "0,1 mg",
-  "H03AA01"
+  "H03AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,90"
+  }
  ],
  [
   "D0401",
   "Lidocaina",
   "Gel o Jalea",
   "2%",
-  "D04AB01"
+  "D04AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "53,16"
+  }
  ],
  [
   "N0109",
   "Lidocaina",
   "Cartucho dental",
   "2%",
-  "N01BB52"
+  "N01BB52",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,15"
+  }
  ],
  [
   "D0402",
   "Lidocaina clorhidrato",
   "Solución para atomización",
   "10%",
-  "D04AB01"
+  "D04AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "195,00"
+  }
  ],
  [
   "N0110",
   "Lidocaina clorhidrato + Epinefrina",
   "Inyectable",
   "2% 1:200.000",
-  "N01BB52"
+  "N01BB52",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "51,00"
+  }
  ],
  [
   "N0111",
   "Lidocaina clorhidrato + Epinefrina",
   "Cartucho dental",
   "2% 1:200.000",
-  "N01BB52"
+  "N01BB52",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,38"
+  }
  ],
  [
   "N0112",
   "Lidocaina clorhidrato sin conservante",
   "Inyectable",
   "2%",
-  "N01BB52"
+  "N01BB52",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,37"
+  }
  ],
  [
   "J0170",
   "Linezolid",
   "Comprimido",
   "600 mg",
-  "J01XX08"
+  "J01XX08",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "15,29"
+  }
  ],
  [
   "N0510",
   "Litio carbonato",
   "Comprimido",
   "300 mg",
-  "N05AN01"
+  "N05AN01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,44"
+  }
  ],
  [
   "A0702",
   "Loperamida",
   "Cápsula o Comprimido",
   "2mg",
-  "A07DA03"
+  "A07DA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,33"
+  }
  ],
  [
   "C0902",
   "Losartán",
   "Comprimido",
   "50 mg",
-  "C09CA01"
+  "C09CA01",
+  {
+   "restricted": false,
+   "note": "50 Mg",
+   "reference_price": "1,27"
+  }
  ],
  [
   "C0903",
   "Losartán + hidroclorotiazlda",
   "Comprimido",
   "50 mg + 12.5 mg",
-  "C09DA01"
+  "C09DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,26"
+  }
  ],
  [
   "C0904",
   "Losartán + hidroclorotiazlda",
   "Comprimido",
   "100 mg+25 mg",
-  "C09DA01"
+  "C09DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "15,20"
+  }
  ],
  [
   "P0203",
   "Mebendazol",
   "Comprimido",
   "100 mg",
-  "P02CA01"
+  "P02CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,47"
+  }
  ],
  [
   "P0204",
   "Mebendazol",
   "Suspensión",
   "100 mg/5 mi",
-  "P02CA01"
+  "P02CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,27"
+  }
  ],
  [
   "P0205",
   "Mebendazol",
   "Comprimido",
   "500 mg",
-  "P02CA01"
+  "P02CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,89"
+  }
  ],
  [
   "G0313",
   "Medroxiprogesterona acetato",
   "Inyectable",
   "150 mg/ml",
-  "G03AC06"
+  "G03AC06",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "22,56"
+  }
  ],
  [
   "G0314",
   "Medroxiprogesterona acetato",
   "Comprimido",
   "10 mg",
-  "G03DA06"
+  "G03DA06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,32"
+  }
  ],
  [
   "G0321",
   "Medroxiprogesterona acetato",
   "Inyectable",
   "104mg/0,65 mi",
-  "G03AC06"
+  "G03AC06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,49"
+  }
  ],
  [
   "P0104",
   "Mefloquina (clorhidrato)",
   "Comprimido",
   "250 mg",
-  "P01BC02"
+  "P01BC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,99"
+  }
  ],
  [
   "P0105",
   "Meglumina antimoniato",
   "Inyectable",
   "1,5 g/5 mi",
-  "P01CB01"
+  "P01CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "67,58"
+  }
  ],
  [
   "V0806",
   "Meglumina diatrizoato",
   "Inyectable",
   "70% 0 76% (20 mi)",
-  "V08AA01"
+  "V08AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "145,97"
+  }
  ],
  [
   "V0807",
   "Meglumina diatrizoato",
   "Inyectable",
   "70% o 76% (50 mi)",
-  "V08AA01"
+  "V08AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "198,00"
+  }
  ],
  [
   "L0122",
   "Melfalán",
   "Comprimido",
   "2mg",
-  "L01AA03"
+  "L01AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "23,00"
+  }
  ],
  [
   "L0163",
   "Melfalán",
   "Inyectable",
   "50 mg",
-  "L01AA03"
+  "L01AA03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,00"
+  }
  ],
  [
   "M0111",
   "Meloxicam",
   "Comprimido",
   "15 mg",
-  "M01AC06"
+  "M01AC06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,52"
+  }
  ],
  [
   "L0123",
   "Mercaptopurina",
   "Comprimido ranurado",
   "50 mg",
-  "L01BB02"
+  "L01BB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,88"
+  }
  ],
  [
   "J0169",
   "Meropenem",
   "Inyectable",
   "500 mg",
-  "J01DH02"
+  "J01DH02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "106,51"
+  }
  ],
  [
   "A0707",
   "Mesalazina",
   "Comprimido",
   "500 mg",
-  "A07EC02"
+  "A07EC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "18,95"
+  }
  ],
  [
   "A0708",
   "Mesalazina",
   "Supositorio",
   "ig",
-  "A07EC02"
+  "A07EC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "57,39"
+  }
  ],
  [
   "V0308",
   "Mesna (Mercapto etilsulfonato sódico)",
   "Inyectable",
   "400 mg",
-  "V03AF01"
+  "V03AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "100,79"
+  }
  ],
  [
   "N0204",
   "Metadona",
   "Comprimido",
   "5mg",
-  "N07BC02"
+  "N07BC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,50"
+  }
  ],
  [
   "N0205",
   "Metamizol (Dipirona)",
   "Inyectable",
   "1 g",
-  "N02BB02"
+  "N02BB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,56"
+  }
  ],
  [
   "A1004",
   "Metformina",
   "Comprimido",
   "850 mg",
-  "A10BA02"
+  "A10BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,69"
+  }
  ],
  [
   "A1007",
   "Metformina",
   "Comprimido",
   "500 mg",
-  "A10BA02"
+  "A10BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,28"
+  }
  ],
  [
   "C0204",
   "Metildopa (Alfametildopa)",
   "Comprimido",
   "500 mg",
-  "C02AB02"
+  "C02AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,30"
+  }
  ],
  [
   "N0606",
   "Metilfenidato",
   "Comprimido",
   "10 mg",
-  "N06BA04"
+  "N06BA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "16,45"
+  }
  ],
  [
   "H0207",
   "Metilprednisolona succinato sódico",
   "Inyectable",
   "500 mg",
-  "H02AB04"
+  "H02AB04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "193,50"
+  }
  ],
  [
   "A0307",
   "Metoclopramida",
   "Comprimido",
   "10 mg",
-  "A03FA01"
+  "A03FA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,44"
+  }
  ],
  [
   "A0308",
   "Metoclopramida",
   "Inyectable",
   "10mg/2ml",
-  "A03FA01"
+  "A03FA01",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "3,53"
+  }
  ],
  [
   "A0309",
   "Metoclopramida",
   "Solución oral gotas",
   "0,35% o 0,5%",
-  "A03FA01"
+  "A03FA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "23,64"
+  }
  ],
  [
   "L0124",
   "Metotrexato",
   "Inyectable",
   "50 mg",
-  "L01BA01"
+  "L01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "128,88"
+  }
  ],
  [
   "L0125",
   "Metotrexato",
   "Inyectable",
   "500 mg",
-  "L01BA01"
+  "L01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "244,86"
+  }
  ],
  [
   "L0126",
   "Metotrexato",
   "Comprimido",
   "2,5 mg",
-  "L01BA01"
+  "L01BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,52"
+  }
  ],
  [
   "G0104",
   "Metronidazol",
   "Óvulo",
   "500 mg",
-  "G01AF01"
+  "G01AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,28"
+  }
  ],
  [
   "P0106",
   "Metronidazol",
   "Suspensión",
   "250 mg/5 mi",
-  "P01AB01"
+  "P01AB01",
+  {
+   "restricted": false,
+   "note": "100 mi",
+   "reference_price": "27,00"
+  }
  ],
  [
   "P0107",
   "Metronidazol",
   "Inyectable",
   "500 mg",
-  "P01AB01"
+  "P01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,68"
+  }
  ],
  [
   "P0108",
   "Metronidazol",
   "Suspensión",
   "125 mg/5 mi",
-  "P01AB01"
+  "P01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,20"
+  }
  ],
  [
   "P0109",
   "Metronidazol",
   "Comprimido",
   "500 mg",
-  "P01AB01"
+  "P01AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,78"
+  }
  ],
  [
   "L0407",
   "Micofenolato de mofetilo",
   "Comprimido",
   "500 mg",
-  "L04AA06"
+  "L04AA06",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5,47"
+  }
  ],
  [
   "B0305",
   "Micronutrientes (Vit. C + Vit A + Fe + Zn + Ac. Fólico) (Chispitas nutricionales)",
   "Polvo",
   "Según concentración estándar",
-  "B03AE10"
+  "B03AE10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,46"
+  }
  ],
  [
   "N0511",
   "Midazolam",
   "Inyectable",
   "15 mg/3 mi",
-  "N05CD08"
+  "N05CD08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "20,50"
+  }
  ],
  [
   "G0210",
   "Mifepristona",
   "Comprimido",
   "200 mg",
-  "G03XB01"
+  "G03XB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "255,00"
+  }
  ],
  [
   "C0116",
   "Milrinona",
   "Inyectable",
   "1 mg/ml",
-  "C01CE02"
+  "C01CE02",
+  {
+   "restricted": true,
+   "note": "12 mi",
+   "reference_price": "232,24"
+  }
  ],
  [
   "J0173",
   "Minociclina",
   "Comprimido",
   "100 mg",
-  "J01AA08"
+  "J01AA08",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "12,71"
+  }
  ],
  [
   "A0206",
   "Misoprostol",
   "Comprimido",
   "200 mcg",
-  "A02BB01"
+  "A02BB01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "9,11"
+  }
  ],
  [
   "G0208",
   "Misoprostol",
   "Comprimido vaginal",
   "25 mcg",
-  "G02AD06"
+  "G02AD06",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "5,90"
+  }
  ],
  [
   "L0127",
   "Mitomicina",
   "Inyectable",
   "20 mg",
-  "L01DC03"
+  "L01DC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "721,05"
+  }
  ],
  [
   "M0302",
   "Mivacuronio",
   "Inyectable",
   "2 mg/ml",
-  "M03AC10"
+  "M03AC10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "118,83"
+  }
  ],
  [
   "R0313",
   "Montelukast",
   "Comprimido o Cápsula",
   "10 mg",
-  "R03DC03"
+  "R03DC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,84"
+  }
  ],
  [
   "R0314",
   "Montelukast",
   "Comprimido",
   "5mg",
-  "R03DC03"
+  "R03DC03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,70"
+  }
  ],
  [
   "N0206",
   "Morfina",
   "Cápsula o Comprimido",
   "10 mg",
-  "N02AA01"
+  "N02AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,50"
+  }
  ],
  [
   "N0207",
   "Morfina (con y sin conservante)",
   "Inyectable",
   "10 mg/ml",
-  "N02AA01"
+  "N02AA01",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "21,96"
+  }
  ],
  [
   "J0172",
   "Moxifloxacina",
   "Comprimido",
   "400 mg",
-  "J01MA14"
+  "J01MA14",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "3,45"
+  }
  ],
  [
   "A1109",
   "Multivitaminas",
   "Comprimido",
   "Según concentración estándar",
-  "A11AA03"
+  "A11AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,82"
+  }
  ],
  [
   "A1110",
   "Multivitaminas",
   "Jarabe",
   "Según concentración estándar",
-  "A11AA03"
+  "A11AA03",
+  {
+   "restricted": false,
+   "note": "1OO mi",
+   "reference_price": "23,02"
+  }
  ],
  [
   "A1120",
   "Multivitaminas",
   "Polvo liofilizado",
   "Según disponibilidad",
-  "A11AA03"
+  "A11AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "50,00"
+  }
  ],
  [
   "V0315",
   "N-acetilcisteina",
   "Polvo para solución oral",
   "200 mg",
-  "V03AB23"
+  "V03AB23",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "8,50"
+  }
  ],
  [
   "V0316",
   "N-acetilcisteina",
   "Polvo para solución oral",
   "600 mg",
-  "V03AB23"
+  "V03AB23",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "11,10"
+  }
  ],
  [
   "S0119",
   "Nafazolina clorhidrato",
   "Solución oftálmica",
   "0,1%",
-  "S01GA01"
+  "S01GA01",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "23,66"
+  }
  ],
  [
   "V0309",
   "Naloxona",
   "Inyectable",
   "0,4 mg/ml",
-  "V03AB15"
+  "V03AB15",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "63,00"
+  }
  ],
  [
   "N0216",
   "Naratriptan",
   "Comprimido",
   "2,5 mg",
-  "N02CC02"
+  "N02CC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,50"
+  }
  ],
  [
   "N0705",
   "Neostigmina",
   "Inyectable",
   "0,5 mg/ml",
-  "N07AA01"
+  "N07AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,00"
+  }
  ],
  [
   "J0521",
   "Neviraplna",
   "Suspensión",
   "10 mg/ml",
-  "J05AG01"
+  "J05AG01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "20,75"
+  }
  ],
  [
   "P0206",
   "Niclosamida",
   "Comprimido",
   "500 mg",
-  "P02DA01"
+  "P02DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,58"
+  }
  ],
  [
   "C0808",
   "Nifedipino",
   "Comprimido o Cápsula",
   "10 mg",
-  "C08CA05"
+  "C08CA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,51"
+  }
  ],
  [
   "P0110",
   "Nlfurtimox",
   "Comprimido",
   "120 mg",
-  "P01CC01"
+  "P01CC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "17,05"
+  }
  ],
  [
   "P0129",
   "Nifurtimox",
   "Comprimido",
   "30 mg",
-  "P01CC01"
+  "P01CC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,60"
+  }
  ],
  [
   "P0130",
   "Nifurtimox",
   "Comprimido",
   "250 mg",
-  "P01CC01"
+  "P01CC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,02"
+  }
  ],
  [
   "C0802",
   "Nimodipina",
   "Comprimido",
   "30 mg",
-  "C08CA06"
+  "C08CA06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,01"
+  }
  ],
  [
   "C0803",
   "Nimodipina",
   "Inyectable",
   "0,2 mg/ml",
-  "C08CA06"
+  "C08CA06",
+  {
+   "restricted": false,
+   "note": "50 mi",
+   "reference_price": "172,53"
+  }
  ],
  [
   "L0154",
   "Nimotuzumab",
   "Inyectable",
   "50 mg",
-  "L01XC99"
+  "L01XC99",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "68,97"
+  }
  ],
  [
   "A0703",
   "Nistatina",
   "Comprimido",
   "500.000 Ul",
-  "A07AA02"
+  "A07AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,97"
+  }
  ],
  [
   "A0704",
   "Nistatina",
   "Suspensión",
   "500.000 UI/5 mi",
-  "A07AA02"
+  "A07AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "32,65"
+  }
  ],
  [
   "D0104",
   "Nistatina",
   "Crema o Pomada",
   "100.000 Ul/g",
-  "D01AA01"
+  "D01AA01",
+  {
+   "restricted": false,
+   "note": "10 g",
+   "reference_price": "21,94"
+  }
  ],
  [
   "G0105",
   "Nistatina",
   "Óvulo",
   "100.000 Ul",
-  "G01AA01"
+  "G01AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,15"
+  }
  ],
  [
   "P0111",
   "Nitazoxanida",
   "Comprimido",
   "500 mg",
-  "P01AX11"
+  "P01AX11",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,35"
+  }
  ],
  [
   "P0126",
   "Nitazoxanida",
   "Jarabe",
   "100 mg/5 mi",
-  "P01AX11"
+  "P01AX11",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "41,06"
+  }
  ],
  [
   "D0809",
   "Nitrofural (Nitrofurazona)",
   "Crema o Pomada",
   "0,2% (450 g)",
-  "D08AF01"
+  "D08AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "255,67"
+  }
  ],
  [
   "J0151",
   "Nitrofurantoina",
   "Comprimido",
   "100 mg",
-  "J01XE01"
+  "J01XE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,09"
+  }
  ],
  [
   "J0152",
   "Nitrofurantoína",
   "Suspensión",
   "25 mg/5 mi",
-  "J01XE01"
+  "J01XE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "27,48"
+  }
  ],
  [
   "C0112",
   "Nitroglicerina (Trlnitrato de glicerol)",
   "Inyectable",
   "5 mg/ml",
-  "C01DA02"
+  "C01DA02",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "61,72"
+  }
  ],
  [
   "C0205",
   "Nitroprusiato de sodio",
   "Inyectable",
   "25 mg/ml",
-  "C02DD01"
+  "C02DD01",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "200,00"
+  }
  ],
  [
   "C0115",
   "Noradrenalina",
   "Inyectable",
   "1 mg/ml",
-  "C01CA03"
+  "C01CA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "28,80"
+  }
  ],
  [
   "G0315",
   "Noretisterona",
   "Comprimido",
   "5mg",
-  "G03DC02"
+  "G03DC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,06"
+  }
  ],
  [
   "G0316",
   "Norgestrel + Etinilestradiol",
   "Comprimido",
   "0,3 mg + 0,03 mg ó 0,5 mq +0,05 mq",
-  "G03FB01"
+  "G03FB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,32"
+  }
  ],
  [
   "J0153",
   "Ofloxacina",
   "Comprimido",
   "400 mg",
-  "J01MA01"
+  "J01MA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,82"
+  }
  ],
  [
   "J0159",
   "Ofloxacina",
   "Comprimido",
   "200 mg",
-  "J01MA01"
+  "J01MA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,71"
+  }
  ],
  [
   "B0511",
   "Oligoelementos para nutrición parenteral",
   "Solución parenteral de gran volúmen",
   "Según disponibilidad",
-  "B05BA10"
+  "B05BA10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "45,83"
+  }
  ],
  [
   "A0202",
   "Omeprazol",
   "Cápsula",
   "20 mg",
-  "A02BC01"
+  "A02BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,66"
+  }
  ],
  [
   "A0205",
   "Omeprazol",
   "Inyectable",
   "40 mg/ml",
-  "A02BC01"
+  "A02BC01",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "19,47"
+  }
  ],
  [
   "A0401",
   "Ondansetrón",
   "Inyectable",
   "8mg",
-  "A04AA01"
+  "A04AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "15,61"
+  }
  ],
  [
   "A0402",
   "Ondansetrón",
   "Comprimido",
   "8mg",
-  "A04AA01"
+  "A04AA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,74"
+  }
  ],
  [
   "J0536",
   "Oseltamivir",
   "Cápsula",
   "75 mg",
-  "J05AH02"
+  "J05AH02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "23,75"
+  }
  ],
  [
   "J0547",
   "Oseltamivir",
   "Suspensión",
   "30 mg/5 mi",
-  "J05AH02"
+  "J05AH02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "208,00"
+  }
  ],
  [
   "J0548",
   "Oseltamivir",
   "Suspensión",
   "12 mg/ml",
-  "J05AH02"
+  "J05AH02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "13,53"
+  }
  ],
  [
   "L0134",
   "Oxaliplatino",
   "Inyectable",
   "50 mg",
-  "L01XA03"
+  "L01XA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "228,24"
+  }
  ],
  [
   "L0135",
   "Oxaliplatino",
   "Inyectable",
   "100 mg",
-  "L01XA03"
+  "L01XA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "342,66"
+  }
  ],
  [
   "D0202",
   "Oxido de Zinc con o sin aceite",
   "Pasta o Pomada",
   "Según disponibilidad",
-  "D02AB"
+  "D02AB",
+  {
+   "restricted": false,
+   "note": "30 g",
+   "reference_price": "16,25"
+  }
  ],
  [
   "V0310",
   "Oxigeno",
   "Gas",
   "93%-99%",
-  "V03AN01"
+  "V03AN01",
+  {
+   "restricted": false,
+   "note": "m3",
+   "reference_price": "15,00"
+  }
  ],
  [
   "G0209",
   "Oxitocina",
   "Inyectable",
   "5 Ul/ml o 10 Ul/ml",
-  "H01BB02"
+  "H01BB02",
+  {
+   "restricted": false,
+   "note": "10 Ul/ml",
+   "reference_price": "2,75"
+  }
  ],
  [
   "L0128",
   "Paclitaxel",
   "Inyectable",
   "30 mg/5 mi",
-  "L01CD01"
+  "L01CD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "220,90"
+  }
  ],
  [
   "L0160",
   "Paclitaxel",
   "Inyectable",
   "300 mg/50 mi",
-  "L01CD01"
+  "L01CD01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1034,00"
+  }
  ],
  [
   "N0208",
   "Paracetamol (Acetaminofeno)",
   "Comprimido",
   "500 mg",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,33"
+  }
  ],
  [
   "N0209",
   "Paracetamol (Acetaminofeno)",
   "Jarabe",
   "120 mg/5 mío 125 mg/5 mi",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,10"
+  }
  ],
  [
   "N0210",
   "Paracetamol (Acetaminofeno)",
   "Gotas",
   "100 mg/ml",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "8,77"
+  }
  ],
  [
   "N0211",
   "Paracetamol (Acetaminofeno)",
   "Supositorio",
   "100 mg",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,76"
+  }
  ],
  [
   "N0212",
   "Paracetamol (Acetaminofeno)",
   "Comprimido",
   "100 mg",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,30"
+  }
  ],
  [
   "N0218",
   "Paracetamol (Acetaminofeno)",
   "Inyectable",
   "1 gr",
-  "N02BE01"
+  "N02BE01",
+  {
+   "restricted": false,
+   "note": "1000Mg/100ml",
+   "reference_price": "94,50"
+  }
  ],
  [
   "L0157",
   "Pazopanib",
   "Comprimido",
   "200 mg",
-  "L01EX03"
+  "L01EX03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "278,83"
+  }
  ],
  [
   "L0161",
   "Pegaspargasa",
   "Plegable Frasco Vial",
   "750 mg/ml",
-  "L01XX24"
+  "L01XX24",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "9500,00"
+  }
  ],
  [
   "M0108",
   "Penicilamina",
   "Comprimido",
   "250 mg",
-  "M01CC01"
+  "M01CC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "13,04"
+  }
  ],
  [
   "P0112",
   "Pentamidina",
   "Inyectable",
   "200 mg",
-  "P01CX01"
+  "P01CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "503,59"
+  }
  ],
  [
   "P0113",
   "Pentamidina",
   "Inyectable",
   "300 mg",
-  "P01CX01"
+  "P01CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "816,69"
+  }
  ],
  [
   "P0302",
   "Permetrina",
   "Loción",
   "1%",
-  "P03AC04"
+  "P03AC04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "28,43"
+  }
  ],
  [
   "P0303",
   "Permetrina",
   "Crema o Pomada",
   "5%",
-  "P03AC04"
+  "P03AC04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "61,23"
+  }
  ],
  [
   "D1002",
   "Peróxido de Benzoilo",
   "Loción",
   "5%",
-  "D10AE01"
+  "D10AE01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "85,11"
+  }
  ],
  [
   "D1003",
   "Peróxido de Benzoilo",
   "Crema, Pomada o Gel",
   "5%",
-  "D10AE01"
+  "D10AE01",
+  {
+   "restricted": false,
+   "note": "90 g",
+   "reference_price": "64,80"
+  }
  ],
  [
   "D0810",
   "Peróxido de hidrógeno (Agua oxigenada)",
   "Solución",
   "2% o 3%",
-  "D08AX01"
+  "D08AX01",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "16,39"
+  }
  ],
  [
   "L0158",
   "Pertuzumab",
   "Inyectable",
   "420 mg/14 mi",
-  "L01FD02"
+  "L01FD02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "29238,05"
+  }
  ],
  [
   "N0213",
   "Petidina (Meperidina)",
   "Inyectable",
   "100 mg",
-  "N02AB02"
+  "N02AB02",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "69,93"
+  }
  ],
  [
   "J0175",
   "Piperacilina + Tazobactam",
   "Inyectable",
   "4 g/500 mg",
-  "J01CR05"
+  "J01CR05",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "111,92"
+  }
  ],
  [
   "P0207",
   "Pirantel pamoato",
   "Comprimido",
   "250 mg",
-  "P02CC01"
+  "P02CC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,00"
+  }
  ],
  [
   "P0208",
   "Pirante! pamoato",
   "Suspensión",
   "250 mg/5 mi",
-  "P02CC01"
+  "P02CC01",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "20,98"
+  }
  ],
  [
   "J0408",
   "Pirazinamida",
   "Comprimido",
   "500 mg",
-  "J04AK01"
+  "J04AK01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,29"
+  }
  ],
  [
   "J0427",
   "Pirazinamida",
   "Comprimido dispersadle",
   "150 mg",
-  "J04AK01"
+  "J04AK01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,63"
+  }
  ],
  [
   "N0706",
   "Piridostigmina",
   "Comprimido",
   "60 mg",
-  "N07AA02"
+  "N07AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,50"
+  }
  ],
  [
   "A1111",
   "Piridoxina clorhidrato (Vitamina B6)",
   "Comprimido",
   "300 mg",
-  "A11HA02"
+  "A11HA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,20"
+  }
  ],
  [
   "A1112",
   "Piridoxina clorhidrato (Vitamina B6)",
   "Inyectable",
   "300 mg",
-  "A11HA02"
+  "A11HA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "5,10"
+  }
  ],
  [
   "P0114",
   "Pirimetamina",
   "Comprimido",
   "25 mg",
-  "P01BD01"
+  "P01BD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,21"
+  }
  ],
  [
   "P0209",
   "Prazicuantel",
   "Comprimido",
   "600 mg",
-  "P02BA01"
+  "P02BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,60"
+  }
  ],
  [
   "H0208",
   "Prednisona",
   "Comprimido",
   "5mg",
-  "H02AB07"
+  "H02AB07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,74"
+  }
  ],
  [
   "H0209",
   "Prednisona",
   "Comprimido ranurado",
   "20 mg",
-  "H02AB07"
+  "H02AB07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,40"
+  }
  ],
  [
   "H0210",
   "Prednisona",
   "Suspensión",
   "1 mg/ml",
-  "H02AB07"
+  "H02AB07",
+  {
+   "restricted": false,
+   "note": "1OO mi",
+   "reference_price": "53,71"
+  }
  ],
  [
   "N0319",
   "Pregabalina",
   "Comprimido o Cápsula",
   "50 mg",
-  "N02BF02"
+  "N02BF02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "6,54"
+  }
  ],
  [
   "N0320",
   "Pregabalina",
   "Comprimido o Cápsula",
   "75 mg",
-  "N02BF02"
+  "N02BF02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "12,91"
+  }
  ],
  [
   "N0321",
   "Pregabalina",
   "Comprimido o Cápsula",
   "150 mg",
-  "N02BF02"
+  "N02BF02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "19,57"
+  }
  ],
  [
   "P0115",
   "Primaquina (base)",
   "Comprimido",
   "15 mg",
-  "P01BA03"
+  "P01BA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,16"
+  }
  ],
  [
   "P0116",
   "Primaquina (base)",
   "Suspensión",
   "15 mg/5 mi",
-  "P01BA03"
+  "P01BA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "31,59"
+  }
  ],
  [
   "P0120",
   "Primaquina (base)",
   "Comprimido",
   "5mg",
-  "P01BA03"
+  "P01BA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,12"
+  }
  ],
  [
   "G0322",
   "Progesterona",
   "Cápsula",
   "200 mg",
-  "G03DA04"
+  "G03DA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,77"
+  }
  ],
  [
   "H0302",
   "Propiltiouracllo",
   "Comprimido",
   "50 mg",
-  "H03BA02"
+  "H03BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,96"
+  }
  ],
  [
   "A0310",
   "Propinoxato",
   "Comprimido",
   "10 mg",
-  "A03AC**"
+  "A03AC**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,76"
+  }
  ],
  [
   "A0311",
   "Propinoxato",
   "Inyectable",
   "5 mg/ml",
-  "A03AC”"
+  "A03AC”",
+  {
+   "restricted": false,
+   "note": "2 mi",
+   "reference_price": "8,59"
+  }
  ],
  [
   "N0113",
   "Propofol",
   "Inyectable",
   "10 mg/ml",
-  "N01AX10"
+  "N01AX10",
+  {
+   "restricted": false,
+   "note": "20 mi",
+   "reference_price": "74,32"
+  }
  ],
  [
   "C0702",
   "Propranolol",
   "Comprimido",
   "40 mg",
-  "C07AA05"
+  "C07AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,52"
+  }
  ],
  [
   "C0703",
   "Propranolol",
   "Inyectable",
   "1 mg/ml",
-  "C07AA05"
+  "C07AA05",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "37,66"
+  }
  ],
  [
   "V0313",
   "Protamina Sulfato",
   "Inyectable",
   "10 mg/ml",
-  "V03AB14"
+  "V03AB14",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "157,50"
+  }
  ],
  [
   "V0601",
   "Proteínas para alimentación enteral (alimento)",
   "Polvo",
   "Según disponibilidad",
-  "V06DB**"
+  "V06DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "154,20"
+  }
  ],
  [
   "S0120",
   "Proximetacaina (Proparacaina)",
   "Solución oftálmica",
   "0,5%",
-  "S01HA04"
+  "S01HA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "172,93"
+  }
  ],
  [
   "N0518",
   "Quetiapina",
   "Comprimido",
   "100 mg",
-  "N05AH04"
+  "N05AH04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "10,42"
+  }
  ],
  [
   "P0117",
   "Quinina (bisulfato o sulfato)",
   "Comprimido",
   "300 mg",
-  "P01BC01"
+  "P01BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,83"
+  }
  ],
  [
   "P0118",
   "Quinina (diclorhidrato)",
   "Inyectable",
   "600 mg",
-  "P01BC01"
+  "P01BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "27,51"
+  }
  ],
  [
   "N0116",
   "Remifentanilo",
   "Inyectable",
   "5mg",
-  "N01AH06"
+  "N01AH06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "190,00"
+  }
  ],
  [
   "□0601",
   "Resina de Podofilo (Podofilina)",
   "Solución tópica",
   "10% o 25%",
-  "D06BB04"
+  "D06BB04",
+  {
+   "restricted": false,
+   "note": "25%15ml",
+   "reference_price": "35,00"
+  }
  ],
  [
   "D1004",
   "Resorcinol",
   "Crema o Pomada",
   "10%",
-  "D10AX02"
+  "D10AX02",
+  {
+   "restricted": false,
+   "note": "10 g",
+   "reference_price": "22,67"
+  }
  ],
  [
   "A1113",
   "Retino! (Vitamina A)",
   "Cápsula o Perla",
   "10.000 Ul",
-  "A11CA01"
+  "A11CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,21"
+  }
  ],
  [
   "A1114",
   "Retinol (Vitamina A)",
   "Cápsula o Perla",
   "25.000 Ul",
-  "A11CA01"
+  "A11CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,89"
+  }
  ],
  [
   "A1115",
   "Retinol (Vitamina A)",
   "Cápsula o Perla",
   "100.000 Ul",
-  "A11CA01"
+  "A11CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,46"
+  }
  ],
  [
   "A1116",
   "Retinol (Vitamina A)",
   "Cápsula o Perla",
   "200.000 Ul",
-  "A11CA01"
+  "A11CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,45"
+  }
  ],
  [
   "J0409",
   "Rifampicina",
   "Suspensión",
   "100 mg/5 mi",
-  "J04AB02"
+  "J04AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "28,60"
+  }
  ],
  [
   "J0410",
   "Rifampicina",
   "Cápsula o Comprimido",
   "300 mg",
-  "J04AB02"
+  "J04AB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,73"
+  }
  ],
  [
   "J0417",
   "Rifampicina",
   "Cápsula o Comprimido",
   "150 mg",
-  "J04AB02"
+  "J04AB02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1,25"
+  }
  ],
  [
   "J0428",
   "Rifampicina",
   "Solución oral",
   "20 mg/ml",
-  "J04AB02"
+  "J04AB02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "48,30"
+  }
  ],
  [
   "J0429",
   "Rifampicina + Isioniazlda",
   "Comprimido dispersadle",
   "75 mg + 50 mg",
-  "J04AM02"
+  "J04AM02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,36"
+  }
  ],
  [
   "J0414",
   "Rifampicina + Isoniazida (INH)",
   "Comprimido",
   "300 mg + 150 mg",
-  "J04AM02"
+  "J04AM02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,24"
+  }
  ],
  [
   "J0422",
   "Rifampicina, Clofazimina, Dapsona",
   "Comprimido",
   "300 mg +50 mg +50 mq",
-  "J04BA51"
+  "J04BA51",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "13,40"
+  }
  ],
  [
   "J0423",
   "Rifampicina, Clofazimina, Dapsona",
   "Comprimido",
   "300 mg + 100 mg + 100 mq",
-  "J04BA51"
+  "J04BA51",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "22,22"
+  }
  ],
  [
   "J0420",
   "Rifampicina, Dapsona",
   "Comprimido",
   "300 mg +50 mg",
-  "J04BA50"
+  "J04BA50",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "2,00"
+  }
  ],
  [
   "J0421",
   "Rifampicina, Dapsona",
   "Comprimido",
   "300 mg + 100 mg",
-  "J04BA50"
+  "J04BA50",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "1,99"
+  }
  ],
  [
   "N0512",
   "Risperidona",
   "Comprimido",
   "3mg",
-  "N05AX08"
+  "N05AX08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,98"
+  }
  ],
  [
   "J0522",
   "Ritonavir",
   "Cápsula blanda",
   "100 mg",
-  "J05AE03"
+  "J05AE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "17,86"
+  }
  ],
  [
   "L0141",
   "Rituximab",
   "Inyectable",
   "500 mg/50 mi",
-  "L01FA01"
+  "L01FA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "9393,85"
+  }
  ],
  [
   "L0156",
   "Rituximab",
   "Inyectable",
   "100 mg/10ml",
-  "L01FA01"
+  "L01FA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "4500,00"
+  }
  ],
  [
   "B0107",
   "Rivaroxabán",
   "Comprimido",
   "10 mg",
-  "B01AF01"
+  "B01AF01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "21,24"
+  }
  ],
  [
   "M0303",
   "Rocuronio bromuro",
   "Inyectable",
   "10 mg/ml",
-  "M03AC09"
+  "M03AC09",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "79,70"
+  }
  ],
  [
   "C1003",
   "Rosuvastatina",
   "Comprimido",
   "20 mg",
-  "C10AA07"
+  "C10AA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,02"
+  }
  ],
  [
   "R0304",
   "Salbutamol",
   "Solución para nebulización",
   "5 mg/ml",
-  "R03AC02"
+  "R03AC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "66,43"
+  }
  ],
  [
   "R0305",
   "Salbutamol",
   "Comprimido",
   "4mg",
-  "R03CC02"
+  "R03CC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,93"
+  }
  ],
  [
   "R0306",
   "Salbutamol",
   "Aerosol",
   "0,1 mg/inhalacíón",
-  "R03AC02"
+  "R03AC02",
+  {
+   "restricted": false,
+   "note": "200 dósis",
+   "reference_price": "27,20"
+  }
  ],
  [
   "A0706",
   "Sales de rehidratación oral (SRO) baja osmolaridad",
   "Sobres",
   "Según concentración estándar",
-  "A07CA**"
+  "A07CA**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,72"
+  }
  ],
  [
   "R0311",
   "Salmeterol + Fluticasona",
   "Aerosol",
   "25 mcg+125 mcg",
-  "R03AK06"
+  "R03AK06",
+  {
+   "restricted": false,
+   "note": "120dósis",
+   "reference_price": "207,18"
+  }
  ],
  [
   "N0114",
   "Sevoflurano (Trifluorometil etil)",
   "Solución",
   "250 mi",
-  "N01AB08"
+  "N01AB08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1930,00"
+  }
  ],
  [
   "C0208",
   "Sildenafilo",
   "Comprimido",
   "50 mg",
-  "G04BE03"
+  "G04BE03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,72"
+  }
  ],
  [
   "A0312",
   "Simeticona",
   "Suspensión",
   "3% o 4%",
-  "A03AX13"
+  "A03AX13",
+  {
+   "restricted": false,
+   "note": "30ml",
+   "reference_price": "22,35"
+  }
  ],
  [
   "A0313",
   "Simeticona",
   "Comprimido",
   "100 mg",
-  "A03AX13"
+  "A03AX13",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,30"
+  }
  ],
  [
   "J0541",
   "Sofosbuvir",
   "Comprimido",
   "400 mg",
-  "J05AP08"
+  "J05AP08",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "380,51"
+  }
  ],
  [
   "B0513",
   "Solución Acida",
   "Solución",
   "Según disponibilidad",
-  "B05Z**"
+  "B05Z**",
+  {
+   "restricted": false,
+   "note": "10 L",
+   "reference_price": "122,94"
+  }
  ],
  [
   "B0514",
   "Solución Básica",
   "Solución",
   "Según disponibilidad",
-  "B05Z**"
+  "B05Z**",
+  {
+   "restricted": false,
+   "note": "10L",
+   "reference_price": "123,75"
+  }
  ],
  [
   "B0515",
   "Solución de glucosa",
   "Solución parenteral de gran volumen",
   "5% (500 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,61"
+  }
  ],
  [
   "B0516",
   "Solución de glucosa",
   "Solución parenteral de gran volumen",
   "5% (1.000 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,83"
+  }
  ],
  [
   "B0517",
   "Solución de glucosa",
   "Solución parenteral de gran volumen",
   "10% (500 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,40"
+  }
  ],
  [
   "B0518",
   "Solución de glucosa",
   "Solución parenteral de gran volumen",
   "10% (1.000 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "13,44"
+  }
  ],
  [
   "B0519",
   "Solución de glucosa",
   "Solución parenteral de gran volumen",
   "50% (500 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "23,35"
+  }
  ],
  [
   "B0520",
   "Solución de glucosa",
   "Inyectable",
   "50% (20 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,76"
+  }
  ],
  [
   "B0536",
   "Solución de glucosa",
   "Solución parenteral",
   "10% (250 mi)",
-  "B05CX01"
+  "B05CX01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "16,70"
+  }
  ],
  [
   "B0521",
   "Solución de Manitol",
   "Solución parenteral de gran volumen",
   "20% (500 mi)",
-  "B05CX04"
+  "B05CX04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "23,90"
+  }
  ],
  [
   "V0701",
   "Solución de preservación de órganos sólidos HTK",
   "Solución",
   "Según disponibilidad",
-  "V07AB"
+  "V07AB",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "3904,00"
+  }
  ],
  [
   "B0522",
   "Solución Fisiológica",
   "Solución parenteral de gran volumen",
   "0,9% (500 mi)",
-  "B05CB01"
+  "B05CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,03"
+  }
  ],
  [
   "B0523",
   "Solución Fisiológica",
   "Solución parenteral de gran volumen",
   "0,9% (1.000 mi)",
-  "B05CB01"
+  "B05CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,44"
+  }
  ],
  [
   "B0534",
   "Solución Fisiológica",
   "Solución parenteral",
   "0,9% (150 mi)",
-  "B05CB01"
+  "B05CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,61"
+  }
  ],
  [
   "B0537",
   "Solución Fisiológica",
   "Solución parenteral",
   "0,9% (100 mi)",
-  "B05CB01"
+  "B05CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,05"
+  }
  ],
  [
   "S0121",
   "Solución Fisiológica",
   "Solución nasal",
   "0,9% (15 a 30 mi)",
-  "S01X\""
+  "S01X\"",
+  {
+   "restricted": false,
+   "note": "15 mi",
+   "reference_price": "30,47"
+  }
  ],
  [
   "B0524",
   "Solución glucosada clorurada",
   "Solución parenteral de gran volumen",
   "500 mi",
-  "B05CB10"
+  "B05CB10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,03"
+  }
  ],
  [
   "B0525",
   "Solución glucosada clorurada",
   "Solución parenteral de gran volumen",
   "1.000 mi",
-  "B05CB10"
+  "B05CB10",
+  {
+   "restricted": false,
+   "note": "1.000 mi",
+   "reference_price": "13,44"
+  }
  ],
  [
   "B0535",
   "Solución para diálisis intraperitoneal (de acuerdo a composición apropiada)",
   "Solución parenteral",
   "Según disponibilidad",
-  "B05D**"
+  "B05D**",
+  {
+   "restricted": true,
+   "note": "123.24BS (2000 mi) 155,68Bs (6000 mi)",
+   "reference_price": "155,68"
+  }
  ],
  [
   "B0526",
   "Solución para diálisis peritoneal I",
   "Solución parenteral de gran volumen",
   "1.000 mi",
-  "B05DB**"
+  "B05DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "20,04"
+  }
  ],
  [
   "B0527",
   "Solución para diálisis peritoneal II",
   "Solución parenteral de gran volumen",
   "1.000 mi",
-  "B05DB**"
+  "B05DB**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "18,43"
+  }
  ],
  [
   "B0529",
   "Solución ringer lactato",
   "Solución parenteral de gran volumen",
   "500 mi",
-  "B05BB01"
+  "B05BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,03"
+  }
  ],
  [
   "B0530",
   "Solución ringer lactato",
   "Solución parenteral de gran volumen",
   "1.000 mi",
-  "B05BB01"
+  "B05BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "16,03"
+  }
  ],
  [
   "B0531",
   "Solución ringer normal",
   "Solución parenteral de gran volumen",
   "500 mi",
-  "B05BB01"
+  "B05BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,80"
+  }
  ],
  [
   "B0532",
   "Solución ringer normal",
   "Solución parenteral de gran volumen",
   "1.000 mi",
-  "B05BB01"
+  "B05BB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "14,27"
+  }
  ],
  [
   "H0104",
   "Somatropina",
   "Inyectable",
   "4UI (1,33 mg)",
-  "H01AC01"
+  "H01AC01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "0,00"
+  }
  ],
  [
   "A0207",
   "Sucralfato",
   "Suspensión",
   "1g/5 mi",
-  "A02BX02"
+  "A02BX02",
+  {
+   "restricted": false,
+   "note": "200 mi",
+   "reference_price": "150,00"
+  }
  ],
  [
   "J0610",
   "Suero Antiescorpionico",
   "Inyectable",
   "Según disponibilidad",
-  "J06B**"
+  "J06B**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "224,00"
+  }
  ],
  [
   "J0606",
   "Suero Antilatrodectus",
   "Inyectable",
   "Según disponibilidad",
-  "J06****"
+  "J06****",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "160,00"
+  }
  ],
  [
   "J0607",
   "Suero Antiofídico Botróplco Crotálico",
   "Inyectable",
   "Según disponibilidad",
-  "J06AA03"
+  "J06AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "211,00"
+  }
  ],
  [
   "J0608",
   "Suero Antiofídico Botrópico Laquésico",
   "Inyectable",
   "Según disponibilidad",
-  "J06AA03"
+  "J06AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "211,00"
+  }
  ],
  [
   "J0609",
   "Suero Antirrábico (heterólogo)",
   "Inyectable",
   "Según disponibilidad",
-  "J06AA06"
+  "J06AA06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "138,00"
+  }
  ],
  [
   "D0602",
   "Sulfadiazina de plata",
   "Crema o Pomada",
   "1%",
-  "D06BA01"
+  "D06BA01",
+  {
+   "restricted": false,
+   "note": "60 g Bs 48.10. 500 g Bs 202",
+   "reference_price": "48,10"
+  }
  ],
  [
   "P0119",
   "Sulfadoxina + Pirimetamina",
   "Comprimido",
   "500 mg + 25 mg",
-  "P01BD51"
+  "P01BD51",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,32"
+  }
  ],
  [
   "V0808",
   "Sulfato de Bario",
   "Suspensión",
   "Según disponibilidad",
-  "V08BA02"
+  "V08BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "235,00"
+  }
  ],
  [
   "V0809",
   "Sulfato de Bario",
   "Polvo para enema",
   "Según disponibilidad",
-  "V08BA02"
+  "V08BA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "280,75"
+  }
  ],
  [
   "A0608",
   "Sulfato de Magnesio",
   "Granulado",
   "20 g a 30 g",
-  "A06AD04"
+  "A06AD04",
+  {
+   "restricted": false,
+   "note": "30 g",
+   "reference_price": "2,13"
+  }
  ],
  [
   "B0533",
   "Sulfato de Magnesio",
   "Inyectable",
   "10%",
-  "B05XA05"
+  "B05XA05",
+  {
+   "restricted": false,
+   "note": "10 mi",
+   "reference_price": "5,24"
+  }
  ],
  [
   "B0306",
   "Sulfato ferroso",
   "Comprimido",
   "200 mg",
-  "B03AA07"
+  "B03AA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,37"
+  }
  ],
  [
   "B0307",
   "Sulfato ferroso",
   "Solución oral",
   "125 mg/ml",
-  "B03AA07"
+  "B03AA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "12,86"
+  }
  ],
  [
   "B0308",
   "Sulfato ferroso + Ac. Fólico + Vitamina C",
   "Comprimido",
   "200 mg+0,5 mg + 150 mq",
-  "B03AE10"
+  "B03AE10",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,45"
+  }
  ],
  [
   "B0309",
   "Sulfato ferroso + Ac. Fólico + Vitamina C",
   "Solución oral",
   "125 mg +0,25 mg +30 mq",
-  "B03AE10"
+  "B03AE10",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "8,26"
+  }
  ],
  [
   "R0701",
   "Surfactante pulmonar",
   "Inyectable",
   "25 a 35 mg/ml",
-  "R07AA02"
+  "R07AA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2886,02"
+  }
  ],
  [
   "M0304",
   "Suxametonio (Succinil colina)",
   "Inyectable",
   "500 mg",
-  "M03AB01"
+  "M03AB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "95,00"
+  }
  ],
  [
   "L0410",
   "Tacrolimus",
   "Cápsula",
   "1 mg",
-  "L04AD02"
+  "L04AD02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "10,09"
+  }
  ],
  [
   "L0408",
   "Talidomida",
   "Comprimido",
   "100 mg",
-  "L04AX02"
+  "L04AX02",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "16,13"
+  }
  ],
  [
   "L0205",
   "Tamoxifeno",
   "Comprimido",
   "20 mg",
-  "L02BA01"
+  "L02BA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,32"
+  }
  ],
  [
   "C0905",
   "Telmisartán",
   "Comprimido",
   "40 mg",
-  "C09CA07"
+  "C09CA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,18"
+  }
  ],
  [
   "C0906",
   "Telmisartán",
   "Comprimido",
   "80 mg",
-  "C09CA07"
+  "C09CA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "6,91"
+  }
  ],
  [
   "C0907",
   "Telmisartán + hidroclorotiazlda",
   "Comprimido",
   "40 mg + 12.5 mg",
-  "C09DA07"
+  "C09DA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "7,85"
+  }
  ],
  [
   "C0908",
   "Telmisartan + hidroclorotiazida",
   "Comprimido",
   "80 mg + 12.5 mg",
-  "C09DA07"
+  "C09DA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,20"
+  }
  ],
  [
   "C0909",
   "Telmisartan + hidroclorotiazida",
   "Comprimido",
   "80 mg + 25 mg",
-  "C09DA07"
+  "C09DA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,14"
+  }
  ],
  [
   "L0151",
   "Temozolomlda",
   "Cápsula",
   "20 mg",
-  "L01AX03"
+  "L01AX03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "217,80"
+  }
  ],
  [
   "L0152",
   "Temozolomida",
   "Cápsula",
   "100 mg",
-  "L01AX03"
+  "L01AX03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "295,00"
+  }
  ],
  [
   "L0153",
   "Temozolomlda",
   "Cápsula",
   "250 mg",
-  "L01AX03"
+  "L01AX03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "858,00"
+  }
  ],
  [
   "B0108",
   "Tenecteplasa",
   "Polvo para inyectable",
   "50 mg",
-  "B01AD11"
+  "B01AD11",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "6626,77"
+  }
  ],
  [
   "J0554",
   "Tenofovir disoproxil fumarate + Lamivudine",
   "Comprimido recubierto",
   "300 mg + 300 mg",
-  "J05AR12"
+  "J05AR12",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,66"
+  }
  ],
  [
   "J0528",
   "Tenofovir disoproxilo",
   "Comprimido",
   "245 mg (Equiv. a 300 mq como fumarato)",
-  "J05AF07"
+  "J05AF07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,36"
+  }
  ],
  [
   "R0308",
   "Teofillna",
   "Comprimido",
   "300 mg",
-  "R03DA04"
+  "R03DA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,31"
+  }
  ],
  [
   "D0108",
   "Terbinafina",
   "Comprimido",
   "250 mg",
-  "D01AE15"
+  "D01AE15",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,75"
+  }
  ],
  [
   "H0103",
   "Terlipresina",
   "Inyectable",
   "1 mg",
-  "H01BA04"
+  "H01BA04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "875,16"
+  }
  ],
  [
   "G0318",
   "Testosterona undecanoato",
   "Inyectable",
   "1.000 mg",
-  "G03BA03"
+  "G03BA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1520,65"
+  }
  ],
  [
   "J0154",
   "Tetraciclina",
   "Cápsula o Comprimido",
   "500 mg",
-  "J01AA07"
+  "J01AA07",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,30"
+  }
  ],
  [
   "D0105",
   "Tiabendazol",
   "Crema o Pomada",
   "5%",
-  "D01AC06"
+  "D01AC06",
+  {
+   "restricted": false,
+   "note": "20 g",
+   "reference_price": "15,37"
+  }
  ],
  [
   "P0210",
   "Tiabendazol",
   "Comprimido",
   "500 mg",
-  "P02CA02"
+  "P02CA02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,10"
+  }
  ],
  [
   "P0211",
   "Tiabendazol",
   "Suspensión",
   "500 mg/5 mi",
-  "P02CA02"
+  "P02CA02",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "24,00"
+  }
  ],
  [
   "H0304",
   "Tiamazol (Metimazol)",
   "Comprimido",
   "20 mg",
-  "H03BB02"
+  "H03BB02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,62"
+  }
  ],
  [
   "A1117",
   "Tiamina (Vitamina B1)",
   "Comprimido",
   "300 mg",
-  "A11DA01"
+  "A11DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,91"
+  }
  ],
  [
   "A1118",
   "Tiamina (Vitamina B1)",
   "Inyectable",
   "100 mg/ml",
-  "A11DA01"
+  "A11DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,04"
+  }
  ],
  [
   "S0122",
   "Timolol maleato",
   "Solución oftálmica",
   "0,5%",
-  "S01ED01"
+  "S01ED01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "54,14"
+  }
  ],
  [
   "N0115",
   "Tiopental sódico",
   "Inyectable",
   "1 g",
-  "N01AF03"
+  "N01AF03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "36,85"
+  }
  ],
  [
   "N0513",
   "Tioridazina",
   "Suspensión",
   "100 mg/5 mi",
-  "N05AC02"
+  "N05AC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "33,71"
+  }
  ],
  [
   "N0514",
   "Tioridazina",
   "Comprimido",
   "100 mg",
-  "N05AC02"
+  "N05AC02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,20"
+  }
  ],
  [
   "A1119",
   "Tocoferol (Vitamina E)",
   "Cápsula blanda",
   "1.000 Ul",
-  "A11HA03"
+  "A11HA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "3,34"
+  }
  ],
  [
   "J0701",
   "Toxoide tetánico adsorbido",
   "Inyectable",
   "120 Ul/ml",
-  "J07AM01"
+  "J07AM01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "42,00"
+  }
  ],
  [
   "N0215",
   "Tramadol",
   "Comprimido",
   "50 mg",
-  "N02AX02"
+  "N02AX02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4,77"
+  }
  ],
  [
   "N0214",
   "Tramado!",
   "Inyectable",
   "100 mg/2ml",
-  "N02AX02"
+  "N02AX02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,50"
+  }
  ],
  [
   "N0217",
   "Tramadol",
   "Solución para gotas orales",
   "100 mg/ml",
-  "N02AX02"
+  "N02AX02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "124,85"
+  }
  ],
  [
   "L0142",
   "Trastuzumab",
   "Inyectable",
   "440 mg",
-  "L01FD01"
+  "L01FD01",
+  {
+   "restricted": true,
+   "note": "20 mi",
+   "reference_price": "9000,00"
+  }
  ],
  [
   "L0143",
   "Trastuzumab",
   "Inyectable",
   "600 mg",
-  "L01FD01"
+  "L01FD01",
+  {
+   "restricted": true,
+   "note": "5 mi",
+   "reference_price": "23310,40"
+  }
  ],
  [
   "P0212",
   "Triclabendazol",
   "Comprimido",
   "250 mg",
-  "P02BX04"
+  "P02BX04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "343,15"
+  }
  ],
  [
   "L0207",
   "Triptorelina",
   "Inyectable",
   "11,25 mg",
-  "L02AE04"
+  "L02AE04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "4759,18"
+  }
  ],
  [
   "L0208",
   "Triptorelina",
   "Inyectable",
   "22,5 mg",
-  "L02AE04"
+  "L02AE04",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "9380,20"
+  }
  ],
  [
   "D0301",
   "Trolamina",
   "Emulsión dérmica",
   "0,67%",
-  "D03AX12"
+  "D03AX12",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "183,00"
+  }
  ],
  [
   "S0123",
   "Tropicamida",
   "Solución oftálmica",
   "1%",
-  "S01FA06"
+  "S01FA06",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "86,33"
+  }
  ],
  [
   "D0203",
   "Ungüento dérmico eucalipto mentol",
   "Ungüento o crema",
   "Según disponibilidad",
-  "D02AX**"
+  "D02AX**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,09"
+  }
  ],
  [
   "J0702",
   "Vacuna antiamarílica",
   "Inyectable",
   "Norma PAI (20 dosis)",
-  "J07BL01"
+  "J07BL01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "10,14"
+  }
  ],
  [
   "J0703",
   "Vacuna antiamarílica",
   "Inyectable",
   "Norma PAI (10 dosis)",
-  "J07BL01"
+  "J07BL01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "9,89"
+  }
  ],
  [
   "J0704",
   "Vacuna antiamarílica",
   "Inyectable",
   "Norma PAI (5 dosis)",
-  "J07BL01"
+  "J07BL01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "8,75"
+  }
  ],
  [
   "J0705",
   "Vacuna antihepatitis B",
   "Inyectable",
   "Norma PAI",
-  "J07BC01"
+  "J07BC01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,96"
+  }
  ],
  [
   "J0722",
   "Vacuna antineumococo (13valente)",
   "Inyectable",
   "Norma PAI (Unidosis)",
-  "J07AL02"
+  "J07AL02",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "99,00"
+  }
  ],
  [
   "J0723",
   "Vacuna antipoliomielítica bivalente",
   "Solución oral",
   "Norma PAI",
-  "J07BF04"
+  "J07BF04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,13"
+  }
  ],
  [
   "J0724",
   "Vacuna antipoliomielítica inactivada",
   "Inyectable",
   "Norma PAI",
-  "J07BF03"
+  "J07BF03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "17,22"
+  }
  ],
  [
   "J0718",
   "Vacuna Antirotavirica",
   "Solución oral",
   "Norma PAI Multidosis",
-  "J07BH01"
+  "J07BH01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "66,53"
+  }
  ],
  [
   "J0719",
   "Vacuna Antirotavirica",
   "Solución oral",
   "Norma PAI (Unidosis)",
-  "J07BH01"
+  "J07BH01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "58,93"
+  }
  ],
  [
   "J0708",
   "Vacuna Antirrábica",
   "Inyectable",
   "1 Ul/ml",
-  "J07BG01"
+  "J07BG01",
+  {
+   "restricted": false,
+   "note": "10 dósis",
+   "reference_price": "70,00"
+  }
  ],
  [
   "J0725",
   "Vacuna Antirrábica de uso Humano (Cultivo Celular)",
   "Inyectable",
   "2,5U.I./0,5 mi",
-  "J07BG01"
+  "J07BG01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "382,50"
+  }
  ],
  [
   "J0711",
   "Vacuna BCG",
   "Inyectable",
   "Norma PAI",
-  "J07AN01"
+  "J07AN01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,31"
+  }
  ],
  [
   "J0727",
   "Vacuna contra COVID-19",
   "Inyectable",
   "Norma PAI",
-  "J07BN"
+  "J07BN",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,00"
+  }
  ],
  [
   "J0721",
   "Vacuna contra Influenza (Adulto)",
   "Inyectable",
   "Norma PAI (10 dosis)",
-  "J07BB"
+  "J07BB",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "25,38"
+  }
  ],
  [
   "J0720",
   "Vacuna contra Influenza (Pediátrica)",
   "Inyectable",
   "Norma PAI (10 dosis)",
-  "J07BB"
+  "J07BB",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,80"
+  }
  ],
  [
   "J0726",
   "Vacuna cuadrivalente recombinante contra el Virus del Papiloma Humano",
   "Inyectable",
   "Norma PAI",
-  "J07BM01"
+  "J07BM01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "40,79"
+  }
  ],
  [
   "J0712",
   "Vacuna doble dT (difteria, Tétanos)",
   "Inyectable",
   "Norma PAI",
-  "J07AM51"
+  "J07AM51",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,00"
+  }
  ],
  [
   "J0713",
   "Vacuna pentavalente (DPT + Hep. B + H. Influenzae B)",
   "Inyectable",
   "Norma PAI",
-  "J07X**"
+  "J07X**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "19,04"
+  }
  ],
  [
   "J0714",
   "Vacuna SR (Sarampión, Rubéola)",
   "Inyectable",
   "Norma PAI",
-  "J07BD53"
+  "J07BD53",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "20,40"
+  }
  ],
  [
   "J0715",
   "Vacuna SRP (Sarampión, Rubéola; Paperas)",
   "Inyectable",
   "Norma PAI Multidosis",
-  "J07BD01"
+  "J07BD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "11,66"
+  }
  ],
  [
   "J0716",
   "Vacuna SRP (Sarampión, Rubéola; Paperas)",
   "Inyectable",
   "Norma PAI (Unidosis)",
-  "J07BD01"
+  "J07BD01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "21,48"
+  }
  ],
  [
   "J0717",
   "Vacuna Triple DPT (Difteria, Pertusis, Tétanos)",
   "Inyectable",
   "Norma PAI",
-  "J07X**"
+  "J07X**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "2,03"
+  }
  ],
  [
   "J0529",
   "Valganciclovir",
   "Comprimido",
   "450 mg",
-  "J05AB14"
+  "J05AB14",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "300,48"
+  }
  ],
  [
   "J0155",
   "Vancomicina",
   "Inyectable",
   "500 mg",
-  "J01XA01"
+  "J01XA01",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "29,79"
+  }
  ],
  [
   "D0204",
   "Vaselina liquida",
   "Solución 11",
   "Según disponibilidad",
-  "D02AC”"
+  "D02AC”",
+  {
+   "restricted": false,
+   "note": "1 L",
+   "reference_price": "75,00"
+  }
  ],
  [
   "D0205",
   "Vaselina sólida",
   "Pasta 1 kg",
   "Según disponibilidad",
-  "D02AC**"
+  "D02AC**",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "60,00"
+  }
  ],
  [
   "C0804",
   "Verapamilo",
   "Comprimido",
   "80 mg",
-  "C08DA01"
+  "C08DA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,60"
+  }
  ],
  [
   "L0139",
   "Vinblastina",
   "Inyectable",
   "10 mg",
-  "L01CA01"
+  "L01CA01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "464,55"
+  }
  ],
  [
   "L0130",
   "Vincristina",
   "Inyectable",
   "1 mg/ml",
-  "L01CA02"
+  "L01CA02",
+  {
+   "restricted": false,
+   "note": "1 mi",
+   "reference_price": "115,96"
+  }
  ],
  [
   "L0131",
   "Vinorelbina",
   "Inyectable",
   "50 mg",
-  "L01CA04"
+  "L01CA04",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1553,00"
+  }
  ],
  [
   "D0107",
   "Violeta de genciana (Cloruro de metilrosanllina)",
   "Solución",
   "1%",
-  "D01AE02"
+  "D01AE02",
+  {
+   "restricted": false,
+   "note": "30 mi",
+   "reference_price": "4,66"
+  }
  ],
  [
   "J0209",
   "Voriconazol",
   "Polvo para inyectable",
   "200 mg",
-  "J02AC03"
+  "J02AC03",
+  {
+   "restricted": true,
+   "note": "",
+   "reference_price": "780,00"
+  }
  ],
  [
   "B0105",
   "Warfarina",
   "Comprimido ranurado",
   "5mg",
-  "B01AA03"
+  "B01AA03",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,95"
+  }
  ],
  [
   "J0524",
   "Zidovudina",
   "Inyectable",
   "10 mg/ml",
-  "J05AF01"
+  "J05AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "88,33"
+  }
  ],
  [
   "J0525",
   "Zldovudina",
   "Suspensión oral",
   "10 mg/ml",
-  "J05AF01"
+  "J05AF01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "42,07"
+  }
  ],
  [
   "J0527",
   "Zidovudina + Lamivudina",
   "Comprimido",
   "300 mg + 150 mg",
-  "J05AR01"
+  "J05AR01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "1,48"
+  }
  ],
  [
   "A1205",
   "Zinc (como sulfato)",
   "Jarabe",
   "20 mg/5 mi",
-  "A12CB01"
+  "A12CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "21,72"
+  }
  ],
  [
   "A1206",
   "Zinc (como sulfato)",
   "Comprimido",
   "20 mg",
-  "A12CB01"
+  "A12CB01",
+  {
+   "restricted": false,
+   "note": "",
+   "reference_price": "0,65"
+  }
  ]
 ]

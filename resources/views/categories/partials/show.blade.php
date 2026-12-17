@@ -4,6 +4,10 @@
 
     <dt class="col-sm-3">Categoría superior</dt>
     <dd class="col-sm-9">{{ $category->parent?->name ?? 'Sin categoría superior' }}</dd>
+    @unless($category->parent_id)
+        <dt class="col-sm-3">Tipos de producto</dt>
+        <dd class="col-sm-9">{{ $category->productTypes->implode("name", ", ") ?: "Todos" }}</dd>
+    @endunless
     <dt class="col-sm-3">Descripcion</dt>
     <dd class="col-sm-9">{{ $category->description ?: 'Sin descripcion' }}</dd>
 

@@ -29,3 +29,20 @@
         </span>
     </dd>
 </dl>
+<h3>Variantes y presentaciones</h3>
+@foreach($product->variants as $variant)
+    <div class="border-top py-2">
+        <strong>{{ $variant->name }}</strong> · {{ $variant->sku }}
+        <span class="badge text-bg-secondary">{{ $product->active && $product->variants()->whereKey($variant->id)->sellable()->exists() ? 'Disponible para venta' : 'Venta bloqueada' }}</span>
+        @can('products.update')
+            <a href="{{ route('products.edit',[$product,'variant'=>$variant->id]) }}">Editar</a>
+        @endcan
+        @include('products.partials.liname')
+        @foreach($variant->packs as $pack)
+            <div>{{ $pack->name }} · {{ $pack->sale_price ?? 'Sin precio' }} · {{ $pack->codes->implode('code',', ') }}</div>
+        @endforeach
+    </div>
+@endforeach
+@can('products.update')
+    <a class="btn btn-outline-primary mt-2" href="{{ route('products.edit',[$product,'new_variant'=>1]) }}">Agregar variante</a>
+@endcan

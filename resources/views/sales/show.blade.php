@@ -143,7 +143,13 @@
                     <tr data-sale-row>
                         <td>{{ $sale->sale_date?->format('Y-m-d H:i') }}</td>
                         <td class="fw-semibold">{{ $sale->receipt_number }}</td>
-                        <td>{{ $sale->details->pluck('product.display_name')->filter()->implode(', ') }}</td>
+                        <td>{{ $sale->details->pluck('product.display_name')->filter()->implode(', ') }}
+                            @foreach($sale->allocations as $move)
+                                @if($move->batch)
+                                    <div class="small text-secondary">{{ $move->product?->name }} · Lote {{ $move->batch->number ?? '—' }} · {{ $move->batch->expiryLabel() }} · {{ $move->location?->name ?? 'General' }} · {{ -$move->package_quantity }} × {{ $move->presentation_name }}</div>
+                                @endif
+                            @endforeach
+                        </td>
                         <td>
                             @if ($sale->status === 'voided')
                                 <span class="badge text-bg-danger">Anulada</span>

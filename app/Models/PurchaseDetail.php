@@ -12,7 +12,8 @@ class PurchaseDetail extends Model implements Auditable
     use AuditsCompanyChanges;
 
     protected $fillable = [
-        'purchase_id',
+        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'month_only', 'base_cost',
+        'purchase_id', 'batch_number', 'expires_on',
         'product_id',
         'presentation_id',
         'presentation_name',
@@ -32,6 +33,16 @@ class PurchaseDetail extends Model implements Auditable
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(WarehouseLocation::class, 'warehouse_location_id');
     }
 
     public function purchase(): BelongsTo

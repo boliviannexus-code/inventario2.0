@@ -1,0 +1,233 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\MeasurementUnit;
+use App\Models\Presentation;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\WarehouseLocation;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class VariantService
+{
+    private function check(bool $ok, string $message): void
+    {
+        if (! $ok) {
+            throw ValidationException::withMessages(['variant' => $message]);
+        }
+    }
+
+    private function validate(?int $company, array $input): array
+    {
+        $catalog = fn ($table) => Rule::exists($table, 'id')->where('company_id', $company)->where('is_active', true)->withoutTrashed();
+        $money = 'nullable|numeric|decimal:0,2|min:0|max:9999999999.99';
+        $text = 'nullable|string|max:255';
+        $count = 'nullable|integer|min:0|max:2147483647';
+        $rules = [
+            'id' => 'nullable|integer', 'new' => 'boolean', 'name' => 'nullable|string|max:100', 'sku' => 'nullable|string|max:80',
+            'country_id' => 'nullable|integer|exists:countries,id',
+            'base_id' => ['nullable', 'integer', $catalog('measurement_units')],
+            'purchase_id' => ['nullable', 'integer', $catalog('measurement_units')],
+            'price' => $money, 'box_price' => $money, 'blister_price' => $money,
+            'box' => 'nullable|integer|min:2|max:1000000', 'blister' => 'nullable|integer|min:2|max:1000000',
+            'purchase_factor' => 'nullable|integer|min:2|max:1000000',
+            'components' => 'array|list|max:30', 'components.*' => 'array:ingredient,concentration_id,atq',
+            'components.*.ingredient' => $text, 'components.*.atq' => $text,
+            'components.*.concentration_id' => ['nullable', 'integer', $catalog('concentrations')],
+            'pharmaceutical_form_id' => ['nullable', 'integer', $catalog('pharmaceutical_forms')],
+            'dispensing' => ['nullable', 'string', Rule::in(ProductVariant::DISPENSING_OPTIONS)],
+            'valid_until' => 'nullable|date_format:Y-m-d',
+            'codes' => 'array:base,box,blister,purchase', 'codes.*' => 'nullable|string|max:1000',
+            'barcode' => 'nullable|string|max:128',
+            'prices' => 'array|list|max:100', 'prices.*' => 'array:name,kind,price',
+            'prices.*.kind' => 'required|in:base,box,blister,purchase', 'prices.*.name' => $text, 'prices.*.price' => $money,
+            'branches' => 'array', 'branches.*' => 'array:branch_id,warehouse_location_id,minimum,maximum,reorder',
+            'branches.*.branch_id' => ['required', 'integer', 'distinct', $catalog('branches')],
+            'branches.*.warehouse_location_id' => 'nullable|integer',
+            'branches.*.minimum' => $count, 'branches.*.maximum' => $count, 'branches.*.reorder' => $count,
+        ];
+        foreach (['batch', 'expiration', 'fractional'] as $key) {
+            $rules[$key] = 'boolean';
+        }
+        foreach (['routes', 'release', 'registration', 'storage', 'attributes'] as $key) {
+            $rules[$key] = $text;
+        }
+
+        return validator($input, $rules, [], [
+            'box' => 'unidades por caja', 'blister' => 'unidades por blíster', 'price' => 'precio unitario', 'base_id' => 'unidad base',
+            'purchase_id' => 'unidad de compra', 'valid_until' => 'vigencia del registro', 'sku' => 'código interno',
+            'branches.*.branch_id' => 'sucursal', 'components.*.concentration_id' => 'concentración',
+        ])->validate();
+    }
+
+    public function save(Product $product, array $input): ProductVariant
+    {
+        $company = $product->company_id;
+        $type = $product->productType;
+        $medicine = $type?->code === 'MEDICINE';
+        $inventory = $type?->tracks_inventory && $type->code !== 'SERVICE';
+        $data = $this->validate($company, $input);
+        $default = $product->variants()->where('is_default', true)->first();
+        if (! empty($data['id'])) {
+            $variant = $product->variants()->find($data['id']);
+            $this->check((bool) $variant, 'La variante no pertenece al producto.');
+        } else {
+            $variant = empty($data['new']) ? $default : null;
+        }
+        $variant ??= $product->variants()->make(['is_default' => ! $default, 'company_id' => $company]);
+        $variant->name = $data['name'] ?? ($variant->is_default ? 'Principal' : null);
+        $this->check(filled($variant->name), 'Indica el nombre de la variante.');
+        $variant->sku = $data['sku'] ?? $variant->sku ?? 'P-'.strtoupper(Str::random(12));
+        $variant->fractional = ! empty($data['fractional']);
+        $this->check(! $variant->fractional || ($inventory && $type->allows_fraction), 'Este tipo no permite fraccionar.');
+        $variant->batch = $inventory && ($type->requires_batch || ! empty($data['batch']));
+        $variant->expiration = $inventory && ($type->requires_expiration || ! empty($data['expiration']));
+        $variant->rotation = $variant->expiration ? 'FEFO' : null;
+        foreach (['country_id', 'attributes', 'storage', 'registration', 'valid_until', 'pharmaceutical_form_id', 'dispensing', 'routes', 'release'] as $key) {
+            if (array_key_exists($key, $data) || in_array($key, ['pharmaceutical_form_id', 'dispensing'], true)) {
+                $variant->$key = $data[$key] ?? null;
+            }
+        }
+        if (! $medicine) {
+            foreach (['pharmaceutical_form_id', 'dispensing', 'routes', 'release'] as $key) {
+                $variant->$key = null;
+            }
+        }
+        $components = $medicine ? collect($data['components'] ?? [])->filter(fn ($row) => filled($row['ingredient'] ?? null)) : collect();
+        if ($medicine) {
+            foreach ($data['components'] ?? [] as $row) {
+                $this->check(! empty($row['ingredient']) || (empty($row['concentration_id']) && empty($row['atq'])), 'Indica el principio activo de cada concentración.');
+            }
+        }
+        $this->check($components->unique(fn ($row) => mb_strtolower($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
+        $variant->ready = $type && ($data['price'] ?? 0) > 0 && (! $inventory || ! empty($data['base_id']))
+            && (! $medicine || ($variant->dispensing && $variant->pharmaceutical_form_id && $components->isNotEmpty()
+                && $components->every(fn ($row) => ! empty($row['concentration_id']))));
+        $variant->save();
+        $variant->components()->delete();
+        $variant->components()->createMany($components);
+        if ($inventory) {
+            $this->branches($variant, $data['branches'] ?? []);
+        } else {
+            $variant->settings()->delete();
+        }
+        $this->packs($variant, $inventory, $data);
+
+        return $variant->unsetRelation('packs');
+    }
+
+    private function branches(ProductVariant $variant, array $rows): void
+    {
+        foreach ($rows as $row) {
+            if ($id = $row['warehouse_location_id'] ?? null) {
+                $this->check(WarehouseLocation::whereKey($id)->whereHas('warehouse', fn ($q) => $q
+                    ->where('company_id', $variant->company_id)->where('branch_id', $row['branch_id'])->where('is_active', true))->exists(),
+                    'La ubicación no pertenece a la sucursal.');
+            }
+            $saved = $variant->settings()->where('branch_id', $row['branch_id'])->first();
+            if ($saved) {
+                $row += $saved->only(['maximum', 'reorder']);
+            }
+            $this->check(($row['maximum'] ?? PHP_INT_MAX) >= max($row['minimum'] ?? 0, $row['reorder'] ?? 0),
+                'El máximo debe cubrir el mínimo y el punto de reposición.');
+            $key = ['branch_id' => $row['branch_id']];
+            if (collect(Arr::except($row, 'branch_id'))->filter(fn ($v) => $v !== null)->isEmpty()) {
+                $variant->settings()->where($key)->delete();
+            } else {
+                $variant->settings()->updateOrCreate($key, $row);
+            }
+        }
+    }
+
+    private function packs(ProductVariant $variant, bool $inventory, array $data): void
+    {
+        $units = MeasurementUnit::where('company_id', $variant->company_id)->where('is_active', true)->get();
+        $base = $inventory ? $units->find($data['base_id'] ?? null) : null;
+        $buy = $inventory ? $units->find($data['purchase_id'] ?? null) ?? $base : null;
+        $specs = ['base' => [$base, 1, $data['price'] ?? null]];
+        if ($variant->fractional) {
+            $box = $units->firstWhere('abbreviation', 'cj');
+            $blister = $units->firstWhere('abbreviation', 'bl');
+            $this->check($base && $box && $base->type !== 'Empaque' && ! empty($data['box']), 'Selecciona una unidad individual y la cantidad por caja.');
+            $specs['box'] = [$box, $data['box'], $data['box_price'] ?? null];
+            if (! empty($data['blister'])) {
+                $this->check($blister && $data['blister'] < $data['box'] && $data['box'] % $data['blister'] === 0, 'La caja debe contener blísteres completos.');
+                $specs['blister'] = [$blister, $data['blister'], $data['blister_price'] ?? null];
+            }
+        }
+        if ($buy && ! in_array($buy->id, collect($specs)->pluck('0.id')->all(), true)) {
+            $this->check($base && ! empty($data['purchase_factor']), 'Indica cuántas unidades base contiene la compra.');
+            $specs['purchase'] = [$buy, $data['purchase_factor'], null];
+        }
+        foreach ($data['codes'] ?? [] as $kind => $codes) {
+            $this->check(blank($codes) || isset($specs[$kind]), 'El código debe corresponder a una presentación configurada.');
+        }
+        $prices = collect($data['prices'] ?? [])->filter(fn ($p) => filled($p['name'] ?? null) || isset($p['price']));
+        foreach ($prices as $row) {
+            $this->check(isset($specs[$row['kind']],$row['name'],$row['price']), 'Completa el nombre, presentación y precio de cada lista.');
+        }
+        foreach ($variant->packs as $old) {
+            if (isset($data['codes'])) {
+                $old->codes()->delete();
+            }
+            if (! isset($specs[$old->kind])) {
+                $this->ensureUnused($variant, $old);
+                $old->forceDelete();
+            }
+        }
+        foreach ($specs as $kind => [$unit,$factor,$price]) {
+            $pack = $variant->packs()->firstOrNew(['kind' => $kind]);
+            if ($pack->exists && ($pack->measurement_unit_id !== $unit?->id || (int) $factor !== $pack->units_per_package)) {
+                $this->ensureUnused($variant, $pack);
+            }
+            $label = $unit?->name ?? ($inventory ? 'Sin configurar' : 'Servicio');
+            $name = Str::limit($label, 100, '').' × '.$factor.($variant->is_default ? '' : ' · '.$variant->name.' #'.$variant->id);
+            if ($pack->exists && $pack->measurement_unit_id === $unit?->id && $pack->units_per_package === (int) $factor) {
+                $name = $pack->name;
+            }
+            $presentation = Presentation::firstOrCreate(['company_id' => $variant->company_id, 'name' => $name], ['units_per_package' => $factor, 'is_active' => true]);
+            $this->check($presentation->is_active && $presentation->units_per_package === (int) $factor, 'Revisa la presentación en el catálogo.');
+            $price ??= $kind !== 'purchase' && isset($data['price']) ? round($factor * $data['price'], 2) : null;
+            $this->check($price <= 9999999999.99, 'El precio calculado excede el máximo.');
+            $pack->fill(['product_id' => $variant->product_id, 'measurement_unit_id' => $unit?->id, 'presentation_id' => $presentation->id,
+                'name' => $name, 'units_per_package' => $factor, 'sale_price' => $price, 'is_default_sale' => $kind === 'base',
+                'is_default_purchase' => $inventory && $buy && $unit?->is($buy)])->save();
+            if (isset($data['codes'])) {
+                $codes = preg_split('/[\s,;]+/u', $data['codes'][$kind] ?? '', -1, PREG_SPLIT_NO_EMPTY);
+                if ($kind === 'base' && filled($data['barcode'] ?? null)) {
+                    array_unshift($codes, $data['barcode']);
+                }
+                foreach ($codes as $code) {
+                    $this->check(mb_strlen($code) <= 128, 'Código demasiado largo.');
+                    $pack->codes()->create(['company_id' => $variant->company_id, 'code' => $code]);
+                }
+            } elseif ($kind === 'base' && array_key_exists('barcode', $data)) {
+                $primary = $pack->codes()->first();
+                if (blank($data['barcode'])) {
+                    $primary?->delete();
+                } elseif ($primary) {
+                    $primary->update(['code' => $data['barcode']]);
+                } else {
+                    $pack->codes()->create(['company_id' => $variant->company_id, 'code' => $data['barcode']]);
+                }
+            }
+            if (! isset($data['prices'])) {
+                continue;
+            }
+            $pack->prices()->delete();
+            foreach ($prices->where('kind', $kind) as $row) {
+                $pack->prices()->create(Arr::only($row, ['name', 'price']));
+            }
+        }
+    }
+
+    private function ensureUnused(ProductVariant $variant, $pack): void
+    {
+        $this->check(! $variant->product->inventoryMovements()->where('presentation_id', $pack->presentation_id)->exists(),
+            'No puedes cambiar unidades con movimientos de inventario.');
+    }
+}

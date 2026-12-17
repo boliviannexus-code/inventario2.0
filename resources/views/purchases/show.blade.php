@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Compra '.$purchase->reference.' | Inventario POS')
-@section('page-title', 'Compra '.$purchase->reference)
+@section('title', 'Ingreso '.$purchase->reference.' | Inventario POS')
+@section('page-title', 'Ingreso '.$purchase->reference)
 @section('page-subtitle', 'Detalle de ingreso de stock')
 
 @section('content')
@@ -9,11 +9,11 @@
         <div class="card-header">
             <h3 class="card-title">Datos principales</h3>
             @can('purchases.void')
-                @if ($purchase->status !== 'voided')
+                @if ($purchase->status === 'completed')
                     <div class="card-actions">
                         <form method="POST" action="{{ route('purchases.void', $purchase) }}" data-confirm-void-purchase data-refresh-url="{{ route('purchases.show', $purchase) }}">
                             @csrf
-                            <button class="btn btn-outline-danger btn-sm" type="submit">Anular compra</button>
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Anular ingreso</button>
                         </form>
                     </div>
                 @endif
@@ -30,11 +30,14 @@
                 <dt class="col-sm-3">Estado</dt>
                 <dd class="col-sm-9">
                     @if ($purchase->status === 'voided')
-                        <span class="badge text-bg-danger">Anulada</span>
+                        <span class="badge text-bg-danger">Anulado</span>
+                    @elseif($purchase->status==='draft')
+                    Borrador
                     @else
-                        <span class="badge text-bg-success">Completada</span>
+                        <span class="badge text-bg-success">Confirmado</span>
                     @endif
                 </dd>
+                <dt class="col-sm-3">Ingreso</dt><dd class="col-sm-9">{{ $purchase->entryLabel() }} · {{ $purchase->document }}</dd>
                 <dt class="col-sm-3">Observaciones</dt>
                 <dd class="col-sm-9">{{ $purchase->notes ?: '-' }}</dd>
             </dl>
@@ -56,8 +59,17 @@
             <tbody>
                 @foreach ($purchase->details as $detail)
                     <tr>
-                        <td>{{ $detail->product?->display_name }}</td>
-                        <td>{{ $detail->presentation_name }} x {{ $detail->units_per_package }}</td>
+                        <td>{{ $detail->product?->display_name }} {{ $detail->variant?->name }}
+                        @can('products.update')
+                            @if($detail->product && $purchase->status==='completed')
+                                <div><a href="{{ route('products.edit',['product'=>$detail->product,'variant'=>$detail->product_variant_id]) }}">Revisar precio de venta</a></div>
+                            @endif
+                        @endcan
+                        </td>
+                        <td>{{ $detail->presentation_name }} x {{ $detail->units_per_package }}
+                        @if($detail->batch_number)<div>Lote {{ $detail->batch_number }}</div>@endif
+                        @if($detail->expires_on)<div>Vence {{ $detail->month_only ? substr($detail->expires_on,0,7) : $detail->expires_on }}</div>@endif
+                        <div>{{ $detail->location?->name ?? 'General' }} · Bs {{ rtrim(rtrim($detail->base_cost ?? '0.00','0'),'.') }} / u.</div></td>
                         <td class="text-end">{{ $detail->package_quantity }}</td>
                         <td class="text-end">{{ $detail->quantity }} {{ $detail->product?->legacyDetail?->measurementUnit?->abbreviation }}</td>
                         <td class="text-end">{{ money_format_decimal($detail->unit_price) }}</td>

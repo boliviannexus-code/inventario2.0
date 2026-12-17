@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use App\Support\CompanyContext;
+use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductRequest extends FormRequest
 {
@@ -17,11 +16,8 @@ class UpdateProductRequest extends FormRequest
 
     public function rules(): array
     {
-        $companyId = CompanyContext::id($this->user());
-
         return [
             'name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', Rule::exists('categories', 'id')->when($companyId, fn ($rule) => $rule->where('company_id', $companyId))],
             ...$this->catalogRules($this->route('product')),
             'description' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

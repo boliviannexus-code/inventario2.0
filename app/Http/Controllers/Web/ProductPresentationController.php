@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductPresentationRequest;
 use App\Http\Requests\UpdateProductPresentationRequest;
 use App\Models\Presentation;
+use App\Models\ProductPresentation;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -63,6 +64,7 @@ class ProductPresentationController extends Controller
     {
         abort_unless(CompanyContext::belongsToUser($productPresentation->company_id, $request->user()), 403);
 
+        abort_if(ProductPresentation::wherePresentationId($productPresentation->id)->exists(), 422, 'Gestiona esta presentación desde el producto.');
         $productPresentation->update(CompanyContext::applyToData($request->validated(), $request->user()));
 
         if ($request->ajax()) {
@@ -81,6 +83,7 @@ class ProductPresentationController extends Controller
         abort_unless(auth()->user()?->can('product-presentations.delete'), 403);
         abort_unless(CompanyContext::belongsToUser($productPresentation->company_id, auth()->user()), 403);
 
+        abort_if(ProductPresentation::wherePresentationId($productPresentation->id)->exists(), 422, 'Hay variantes asociadas.');
         abort_if($productPresentation->inventoryMovements()->exists(), 422, 'No se puede eliminar una presentacion con movimientos asociados.');
 
         $productPresentation->delete();

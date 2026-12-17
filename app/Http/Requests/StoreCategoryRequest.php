@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CompanyContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Support\CompanyContext;
 
 class StoreCategoryRequest extends FormRequest
 {
@@ -26,6 +26,7 @@ class StoreCategoryRequest extends FormRequest
                 'max:255',
                 Rule::unique('categories', 'name')->where(fn ($query) => $query->where('company_id', $companyId)),
             ],
+            ...$this->typeRules($companyId),
             'description' => ['nullable', 'string'],
             'parent_id' => $this->parentRules($companyId),
             'active' => ['sometimes', 'boolean'],

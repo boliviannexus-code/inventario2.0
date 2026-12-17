@@ -45,6 +45,11 @@ class Sale extends Model implements Auditable
         ];
     }
 
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(InventoryMovement::class, 'reference_id')->where('reference_type', 'sale');
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

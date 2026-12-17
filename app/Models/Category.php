@@ -6,8 +6,9 @@ use App\Models\Concerns\AuditsCompanyChanges;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Contracts\Auditable;
 
@@ -15,6 +16,11 @@ class Category extends Model implements Auditable
 {
     /** @use HasFactory<CategoryFactory> */
     use AuditsCompanyChanges, HasFactory, SoftDeletes;
+
+    public function productTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(ProductType::class)->withTimestamps();
+    }
 
     protected $fillable = [
         'name',

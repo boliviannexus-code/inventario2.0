@@ -15,6 +15,7 @@ class Purchase extends Model implements Auditable
     use AuditsCompanyChanges, HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'entry_type', 'entry_key', 'document', 'confirmed_at', 'confirmed_by', 'voided_at', 'voided_by', 'void_reason',
         'supplier_id',
         'warehouse_id',
         'user_id',
@@ -37,6 +38,15 @@ class Purchase extends Model implements Auditable
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
         ];
+    }
+
+    public function entryLabel(): string
+    {
+        return match ($this->entry_type) {
+            'initial' => 'Inventario inicial',
+            'adjustment' => 'Ajuste positivo',
+            default => 'Compra',
+        };
     }
 
     public function supplier(): BelongsTo

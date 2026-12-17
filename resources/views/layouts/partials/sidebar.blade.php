@@ -4,7 +4,7 @@
     $inventoryOpen = request()->routeIs('inventory.*', 'purchases.*');
     $salesOpen = request()->routeIs('pos.*', 'sales.*');
     $reportsOpen = request()->routeIs('reports.*');
-    $adminOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'audits.*');
+    $adminOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'audits.*', 'backups.*');
 
     $canCatalog = auth()->user()?->can('products.view')
         || auth()->user()?->can('product-presentations.view')
@@ -26,10 +26,12 @@
     $canSales = auth()->user()?->can('pos.access')
         || auth()->user()?->can('sales.view');
     $canReports = auth()->user()?->can('reports.view');
+    $canViewBackups = auth()->user()?->can('backups.view') && \App\Support\CompanyContext::canManageBackups(auth()->user());
     $canAdmin = auth()->user()?->can('users.view')
         || auth()->user()?->can('roles.view')
         || auth()->user()?->can('permissions.view')
-        || auth()->user()?->can('audits.view');
+        || auth()->user()?->can('audits.view')
+        || $canViewBackups;
     $sidebarCompany = \App\Support\CompanyContext::activeCompany(auth()->user());
 @endphp
 
@@ -301,6 +303,14 @@
                                     </li>
                                 @endcan
 
+                                @if($canViewBackups)
+                                    <li class="nav-item {{ request()->routeIs('backups.*') ? 'active' : '' }}">
+                                        <a class="nav-link" href="{{ route('backups.index') }}">
+                                            <span class="nav-link-icon"><i class="ti ti-database-export"></i></span>
+                                            <span class="nav-link-title">Respaldos</span>
+                                        </a>
+                                    </li>
+                                @endif
                                 @can('audits.view')
                                     <li class="nav-item {{ request()->routeIs('audits.*') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('audits.index') }}">

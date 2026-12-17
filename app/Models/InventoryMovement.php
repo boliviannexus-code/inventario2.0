@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InventoryMovementType;
 use App\Models\Concerns\AuditsCompanyChanges;
+use App\Services\StockLedger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -12,7 +13,14 @@ class InventoryMovement extends Model implements Auditable
 {
     use AuditsCompanyChanges;
 
+    protected static function booted(): void
+    {
+        static::creating([StockLedger::class, 'value']);
+        static::created([StockLedger::class, 'project']);
+    }
+
     protected $fillable = [
+        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'inventory_value', 'average_cost',
         'product_id',
         'presentation_id',
         'presentation_name',
@@ -35,6 +43,16 @@ class InventoryMovement extends Model implements Auditable
             'package_quantity' => 'integer',
             'units_per_package' => 'integer',
         ];
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ProductBatch::class, 'product_batch_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(WarehouseLocation::class, 'warehouse_location_id');
     }
 
     public function product(): BelongsTo

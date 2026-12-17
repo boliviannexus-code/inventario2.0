@@ -3,10 +3,13 @@
 namespace App\Repositories;
 
 use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Services\StockLedger;
 use App\Support\CompanyContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InventoryMovementRepository
 {
@@ -109,6 +112,14 @@ class InventoryMovementRepository
 
     public function create(array $data): InventoryMovement
     {
+        if ($data['quantity'] < 0) {
+            return StockLedger::issue($data)[0];
+        }
+        $product = Product::findOrFail($data['product_id']);
+        if ($product->variants()->where(fn ($q) => $q->where('batch', true)->orWhere('expiration', true))->exists()) {
+            throw ValidationException::withMessages(['items' => 'Registra el lote desde Ingreso de mercadería.']);
+        }
+
         return InventoryMovement::create($data);
     }
 }

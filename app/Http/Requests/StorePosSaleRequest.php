@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CompanyContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Support\CompanyContext;
 
 class StorePosSaleRequest extends FormRequest
 {
@@ -44,6 +44,7 @@ class StorePosSaleRequest extends FormRequest
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', $productRule],
             'items.*.presentation_id' => ['required', $presentationRule],
+            'items.*.stock_id' => ['nullable', 'integer', 'min:1'],
             'items.*.package_quantity' => ['required', 'integer', 'min:1'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.discount' => ['nullable', 'numeric', 'min:0'],

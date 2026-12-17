@@ -64,7 +64,7 @@ class DashboardController extends Controller
 
     private function purchasesQuery(): Builder
     {
-        return Purchase::query()
+        return Purchase::query()->where('entry_type', 'purchase')
             ->when(CompanyContext::id(), fn (Builder $query, int $companyId): Builder => $query->whereHas('warehouse', fn (Builder $warehouse): Builder => $warehouse->where('company_id', $companyId)));
     }
 

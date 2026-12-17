@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Web\AuditController;
 use App\Models\Category;
-use App\Models\Company;
 use App\Models\InventoryMovement;
 use App\Models\MeasurementUnit;
 use App\Models\PaymentMethod;
@@ -15,12 +13,13 @@ use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\CategoryService;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Yajra\DataTables\Facades\DataTables;
 use OwenIt\Auditing\Models\Audit;
+use Yajra\DataTables\Facades\DataTables;
 
 class AdminDataTableController extends Controller
 {
@@ -67,12 +66,17 @@ class AdminDataTableController extends Controller
             ->leftJoin('brands', 'brands.id', '=', 'products.brand_id')
             ->leftJoin('product_types', 'product_types.id', '=', 'products.product_type_id')
             ->select('products.*', 'manufacturers.name as manufacturer_name', 'brands.name as brand_name', 'product_types.name as type_name', 'categories.name as category_name')
+            ->withExists(['variants', 'variants as available' => fn ($q) => $q->sellable()])
+            ->with('variants:id,product_id,liname_code')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('products.company_id', $companyId));
 
         return DataTables::eloquent($query)
+            ->addColumn('liname', fn (Product $product) => $product->variants->pluck('liname_code')->filter()->implode(', ') ?: null)
+            ->filterColumn('liname', fn ($query, $keyword) => $query->whereHas('variants', fn ($v) => $v->where('liname_code', 'ilike', "%{$keyword}%")))
+            ->removeColumn('variants')
             ->editColumn('image', fn (Product $product): string => view('products.partials.image-thumb', compact('product'))->render())
-            ->editColumn('active', fn (Product $product): string => $this->statusBadge($product->active))
+            ->editColumn('active', fn (Product $product): string => $product->active && $product->variants_exists && ! $product->available ? '<span class="badge text-bg-warning">Borrador</span>' : $this->statusBadge($product->active))
             ->addColumn('actions', fn (Product $product): string => view('products.partials.actions', compact('product'))->render())
             ->rawColumns(['image', 'active', 'actions'])
             ->toJson();
@@ -94,7 +98,7 @@ class AdminDataTableController extends Controller
             ->toJson();
     }
 
-    public function categories(Request $request, \App\Services\CategoryService $categories): JsonResponse
+    public function categories(Request $request, CategoryService $categories): JsonResponse
     {
         abort_unless(auth()->user()?->can('categories.view'), 403);
 
@@ -186,6 +190,7 @@ class AdminDataTableController extends Controller
             ->when($request->filled('user_id'), fn ($query) => $query->where('purchases.user_id', $request->integer('user_id')));
 
         return DataTables::eloquent($query)
+            ->addColumn('entry_label', fn (Purchase $purchase) => $purchase->entryLabel())
             ->addColumn('medicines', fn (Purchase $purchase) => $purchase->details->pluck('product.display_name')->filter()->implode(', '))
             ->filterColumn('medicines', function ($query, $keyword) {
                 $query->whereHas('details.product', fn ($product) => $product
@@ -346,8 +351,9 @@ class AdminDataTableController extends Controller
     private function purchaseStatusBadge(string $status): string
     {
         return match ($status) {
-            'voided' => '<span class="badge text-bg-danger">Anulada</span>',
-            'completed' => '<span class="badge text-bg-success">Completada</span>',
+            'draft' => '<span class="badge text-bg-secondary">Borrador</span>',
+            'voided' => '<span class="badge text-bg-danger">Anulado</span>',
+            'completed' => '<span class="badge text-bg-success">Confirmado</span>',
             default => '<span class="badge text-bg-secondary">'.e($status).'</span>',
         };
     }
@@ -357,7 +363,10 @@ class AdminDataTableController extends Controller
         $actions = '<div class="btn-group btn-group-sm" role="group">';
         $actions .= '<a class="btn btn-outline-secondary" href="'.route('purchases.show', $purchase).'">Ver</a>';
 
-        if (auth()->user()?->can('purchases.void') && $purchase->status !== 'voided') {
+        if ($purchase->status === 'draft' && $purchase->user_id === auth()->id() && auth()->user()->can('purchases.create')) {
+            $actions .= '<a class="btn btn-outline-primary" href="'.route('purchases.edit', $purchase).'">Editar</a>';
+        }
+        if (auth()->user()?->can('purchases.void') && $purchase->status === 'completed') {
             $actions .= '<form class="d-inline" method="POST" action="'.route('purchases.void', $purchase).'" data-confirm-void-purchase data-refresh-url="'.route('purchases.index').'">';
             $actions .= csrf_field();
             $actions .= '<button class="btn btn-outline-danger" type="submit">Anular</button>';

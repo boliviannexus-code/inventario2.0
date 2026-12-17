@@ -32,10 +32,10 @@ class CategoryController extends Controller
         $this->authorize('create', Category::class);
 
         if ($request->ajax()) {
-            return view('categories.partials.create-form', ['parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
+            return view('categories.partials.create-form', ['types' => $this->categories->types(), 'parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
         }
 
-        return view('categories.create', ['parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
+        return view('categories.create', ['types' => $this->categories->types(), 'parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
     }
 
     public function store(StoreCategoryRequest $request): JsonResponse|RedirectResponse
@@ -73,10 +73,10 @@ class CategoryController extends Controller
         $this->authorize('update', $category);
 
         if ($request->ajax()) {
-            return view('categories.partials.edit-form', ['category' => $category, 'parents' => $this->categories->parents($category)]);
+            return view('categories.partials.edit-form', ['types' => $this->categories->types($category), 'category' => $category, 'parents' => $this->categories->parents($category)]);
         }
 
-        return view('categories.edit', ['category' => $category, 'parents' => $this->categories->parents($category)]);
+        return view('categories.edit', ['types' => $this->categories->types($category), 'category' => $category, 'parents' => $this->categories->parents($category)]);
     }
 
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse|RedirectResponse

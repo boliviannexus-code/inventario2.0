@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMeasurementUnitRequest;
 use App\Http\Requests\UpdateMeasurementUnitRequest;
 use App\Models\MeasurementUnit;
+use App\Models\ProductPresentation;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -93,7 +94,7 @@ class MeasurementUnitController extends Controller
         abort_unless(auth()->user()?->can('measurement-units.delete'), 403);
         abort_unless(CompanyContext::belongsToUser($measurementUnit->company_id, auth()->user()), 403);
 
-        abort_if($measurementUnit->products()->exists(), 422, 'No se puede eliminar una unidad con productos asociados.');
+        abort_if($measurementUnit->products()->exists() || ProductPresentation::whereMeasurementUnitId($measurementUnit->id)->exists(), 422, 'No se puede eliminar una unidad con productos asociados.');
 
         $measurementUnit->delete();
 

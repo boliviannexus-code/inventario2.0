@@ -822,3 +822,16 @@ body {
         grid-column: 1 / -1;
     }
 }
+
+#ajaxModal .modal-dialog:has(.kardex-detail) {
+    max-width: 96vw;
+}
+
+.kardex-detail .table :is(th, td) {
+    white-space: normal;
+}
+
+.kardex-detail td:last-child {
+    min-width: 12rem;
+    overflow-wrap: anywhere;
+}

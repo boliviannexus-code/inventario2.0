@@ -1,0 +1,58 @@
+<?php
+
+namespace Tests\Feature\Products;
+
+use App\Models\Company;
+use App\Models\PharmaceuticalForm;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\User;
+use App\Services\LinameProductImporter;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\LinameProductSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
+
+class LinameProductImporterTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_import_preserves_the_source_and_does_not_overwrite_edits_or_create_stock(): void
+    {
+        $company = Company::factory()->create();
+        $this->seed(CategorySeeder::class);
+        PharmaceuticalForm::whereCompanyId($company->id)->whereName('Comprimido dispersadle')->sole()->delete();
+        $this->seed(LinameProductSeeder::class);
+        $this->assertSame('Comprimido dispersable', ProductVariant::whereLinameCode('J0427')->sole()->form->name);
+        $this->assertDatabaseCount('products', 545);
+        $this->assertDatabaseCount('product_variants', 782);
+        $this->assertDatabaseCount('variant_components', 782);
+        $this->assertDatabaseCount('product_presentations', 0);
+        $this->assertDatabaseCount('inventory_movements', 0);
+        $this->assertSame(545, ProductVariant::where('is_default', true)->count());
+        $this->assertSame(782, ProductVariant::whereCompanyId($company->id)->whereRotation('FEFO')->whereBatch(true)->whereExpiration(true)->count());
+        $this->assertFalse(ProductVariant::sellable()->exists());
+        $medicine = ProductVariant::whereLinameCode('N0208')->sole();
+        $this->assertSame('Analgésicos', $medicine->product->category->name);
+        $this->assertSame('Comprimido', $medicine->form->name);
+        $this->assertSame('500 mg', $medicine->components->sole()->concentration->name);
+        $this->assertSame('N02BE01', $medicine->components->sole()->atq);
+        $this->assertCount(6, $medicine->product->variants);
+        $this->assertTrue(ProductVariant::whereLinameCode('□0601')->exists());
+        $medicine->update(['sku' => 'EDITADO']);
+        $other = Company::factory()->create();
+        $this->assertSame(['products' => 0, 'variants' => 0], app(LinameProductImporter::class)->import($company->id));
+        $this->assertFalse(Product::whereCompanyId($other->id)->exists());
+        $this->assertSame('EDITADO', $medicine->refresh()->sku);
+
+        $user = User::factory()->for($company)->create();
+        foreach (['products.view', 'products.update'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $this->actingAs($user)->get(route('products.show', $medicine->product))->assertOk()->assertSee('N0208');
+        $this->get(route('products.edit', [$medicine->product, 'variant' => $medicine->id]))->assertOk()->assertSee('N0208');
+        $this->getJson(route('datatables.products', ['columns' => [['data' => 'liname', 'name' => 'liname', 'searchable' => 'true']], 'search' => ['value' => 'N0208']]))
+            ->assertOk()->assertJsonMissingPath('error')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $medicine->product_id);
+    }
+}

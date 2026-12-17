@@ -6,7 +6,7 @@
     </div>
 </div>
 
-<div class="table-responsive">
+<div class="table-responsive kardex-detail">
     <table class="table table-sm table-vcenter mb-0">
         <thead>
             <tr>

@@ -11,7 +11,12 @@ trait ValidatesProductCatalogs
     private function catalogRules(?Product $product): array
     {
         $company = CompanyContext::id() ?? $product?->company_id;
-        $rules = [];
+        $rules = [
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('company_id', $company)->withoutTrashed()],
+            'subcategory_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('company_id', $company)->withoutTrashed()],
+            'variant' => ['sometimes', 'array'],
+            'income' => ['sometimes', 'boolean'],
+        ];
         foreach (['manufacturer_id' => 'manufacturers', 'brand_id' => 'brands', 'product_type_id' => 'product_types'] as $field => $table) {
             $exists = Rule::exists($table, 'id')->where('company_id', $company)->withoutTrashed();
             if (! $product || $this->integer($field) !== $product->$field) {

@@ -28,6 +28,6 @@ class UserPermissionSeeder extends Seeder
         }
 
         Role::findOrCreate('super_admin')->syncPermissions(Permission::all());
-        Role::findOrCreate('admin')->syncPermissions(Permission::all());
+        Role::findOrCreate('admin')->syncPermissions(Permission::where('name', 'not like', 'backups.%')->get());
     }
 }

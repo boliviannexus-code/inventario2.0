@@ -11,8 +11,6 @@
                 <a
                     class="btn btn-primary btn-sm"
                     href="{{ route('products.create') }}"
-                    data-modal-url="{{ route('products.create') }}"
-                    data-modal-title="Nuevo producto"
                 >
                     Nuevo producto
                 </a>
@@ -31,6 +29,7 @@
                     <th>ID</th>
                     <th>Imagen</th>
                     <th>Producto</th>
+                    <th>LINAME</th>
                     <th>Marca</th>
                     <th>Laboratorio</th>
                     <th>Tipo</th>
@@ -46,6 +45,7 @@
                 {"data":"id","name":"products.id"},
                 {"data":"image","name":"image","orderable":false,"searchable":false},
                 {"data":"name","name":"products.name"},
+                {"data":"liname","name":"liname","orderable":false,"defaultContent":"—"},
                 {"data":"brand_name","name":"brands.name","defaultContent":"—"},
                 {"data":"manufacturer_name","name":"manufacturers.name","defaultContent":"—"},
                 {"data":"type_name","name":"product_types.name","defaultContent":"-"},

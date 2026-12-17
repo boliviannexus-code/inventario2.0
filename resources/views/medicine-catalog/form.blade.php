@@ -51,6 +51,8 @@
         @endif
         @php
             $flags = $catalog === 'product-types' ? [
+                'allows_fraction'=>['Permitir venta fraccionada',false],
+                'requires_registration'=>['Exigir registro sanitario verificado',false],
                 'tracks_inventory' => ['Controla existencias', true],
                 'requires_batch' => ['Requiere lote por defecto', false],
                 'requires_expiration' => ['Requiere vencimiento por defecto', false],

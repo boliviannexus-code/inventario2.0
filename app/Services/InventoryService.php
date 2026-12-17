@@ -91,7 +91,8 @@ class InventoryService
             ]);
         }
 
-        DB::transaction(function () use ($productId, $warehouseId, $presentationId, $packageQuantity, $notes, $userId): void {
+        $destination = $data['destination'] ?? 'base';
+        DB::transaction(function () use ($destination, $productId, $warehouseId, $presentationId, $packageQuantity, $notes, $userId): void {
             $warehouse = Warehouse::query()->findOrFail($warehouseId);
             $product = Product::query()
                 ->when($warehouse->company_id, fn ($query) => $query->where('company_id', $warehouse->company_id))
@@ -112,14 +113,24 @@ class InventoryService
                 'package_quantity' => $packageQuantity,
             ], $warehouseId);
 
-            $unitPresentation = $this->unitPresentation($warehouse->company_id);
             $units = $packageQuantity * $presentation->units_per_package;
+            if ($product->variants()->exists()) {
+                $source = $product->packs()->where('presentation_id', $presentationId)->first();
+                $target = $source?->variant?->packs()->where('kind', $destination)->first();
+                if (! $target || (! $source->variant->fractional && $source->kind !== 'purchase') ||
+                    $target->units_per_package >= $presentation->units_per_package || $units % $target->units_per_package) {
+                    throw ValidationException::withMessages(['presentation_id' => 'No es posible separar el empaque en la presentación elegida.']);
+                }
+                $unitPresentation = Presentation::where('company_id', $product->company_id)->findOrFail($target->presentation_id);
+            } else {
+                $unitPresentation = $this->unitPresentation($warehouse->company_id);
+            }
             $referenceId = now()->format('ymdHis').random_int(100, 999);
             $productName = $product->name ?? 'Producto';
             $warehouseName = $warehouse->name ?? 'almacen';
             $movementNotes = trim(($notes ? $notes.' | ' : '')."Desfragmentacion controlada: {$packageQuantity} {$presentation->name} de {$productName} en {$warehouseName}.");
 
-            $this->movements->create([
+            StockLedger::issue([
                 'product_id' => $productId,
                 'presentation_id' => $presentation->id,
                 'presentation_name' => $presentation->name,
@@ -132,9 +143,7 @@ class InventoryService
                 'reference_id' => $referenceId,
                 'reference_type' => 'stock_defragmentation',
                 'notes' => $movementNotes,
-            ]);
-
-            $this->movements->create([
+            ], [
                 'product_id' => $productId,
                 'presentation_id' => $unitPresentation->id,
                 'presentation_name' => $unitPresentation->name,
@@ -142,8 +151,8 @@ class InventoryService
                 'user_id' => $userId,
                 'type' => InventoryMovementType::DefragmentIn,
                 'quantity' => $units,
-                'package_quantity' => $units,
-                'units_per_package' => 1,
+                'package_quantity' => intdiv($units, $unitPresentation->units_per_package),
+                'units_per_package' => $unitPresentation->units_per_package,
                 'reference_id' => $referenceId,
                 'reference_type' => 'stock_defragmentation',
                 'notes' => $movementNotes,
@@ -284,7 +293,7 @@ class InventoryService
             $this->ensureStock($item['product_id'], $sourceWarehouseId, $item['quantity']);
             $this->ensurePresentationStock($item, $sourceWarehouseId);
 
-            $this->movements->create([
+            StockLedger::issue([
                 'product_id' => $item['product_id'],
                 'presentation_id' => $item['presentation_id'],
                 'presentation_name' => $item['presentation_name'],
@@ -297,9 +306,7 @@ class InventoryService
                 'reference_id' => $referenceId,
                 'reference_type' => 'warehouse_transfer',
                 'notes' => $notes,
-            ]);
-
-            $this->movements->create([
+            ], [
                 'product_id' => $item['product_id'],
                 'presentation_id' => $item['presentation_id'],
                 'presentation_name' => $item['presentation_name'],
@@ -327,6 +334,7 @@ class InventoryService
         foreach ($items as $item) {
             if ($item['presentation_id'] !== null) {
                 $expanded[] = $item;
+
                 continue;
             }
 

@@ -1,15 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Compras | Inventario POS')
-@section('page-title', 'Compras')
-@section('page-subtitle', 'Listado administrativo de compras')
+@section('title', 'Ingresos | Inventario POS')
+@section('page-title', 'Ingresos')
+@section('page-subtitle', 'Compras, inventario inicial y ajustes positivos')
 
 @section('content')
-    <x-ui.table-card title="Listado de compras">
+    <x-ui.table-card title="Ingresos de mercadería">
         <x-slot:actions>
+            <a class="btn btn-outline-primary btn-sm" href="{{ route('purchases.expiries') }}">Vencimientos</a>
             @can('purchases.create')
                 <a class="btn btn-primary btn-sm" href="{{ route('purchases.create') }}">
-                    Nueva compra
+                    Nuevo ingreso
                 </a>
             @endcan
         </x-slot:actions>
@@ -63,6 +64,8 @@
                     <th>ID</th>
                     <th>Fecha</th>
                     <th>Referencia</th>
+                    <th>Tipo</th>
+                    <th>Documento</th>
                     <th>Productos</th>
                     <th>Proveedor</th>
                     <th>Almacen</th>
@@ -79,6 +82,8 @@
                 {"data":"id","name":"purchases.id"},
                 {"data":"purchase_date","name":"purchases.purchase_date"},
                 {"data":"reference","name":"purchases.reference","defaultContent":"-"},
+                {"data":"entry_label","name":"purchases.entry_type","searchable":false},
+                {"data":"document","name":"purchases.document","defaultContent":"-"},
                 {"data":"medicines","name":"medicines","orderable":false},
                 {"data":"supplier_name","name":"suppliers.name","defaultContent":"-"},
                 {"data":"warehouse_name","name":"warehouses.name"},

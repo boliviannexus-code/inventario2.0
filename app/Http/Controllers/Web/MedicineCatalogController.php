@@ -9,6 +9,8 @@ use App\Models\Country;
 use App\Models\Manufacturer;
 use App\Models\PharmaceuticalForm;
 use App\Models\ProductType;
+use App\Models\ProductVariant;
+use App\Models\VariantComponent;
 use App\Support\CompanyContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -114,7 +116,7 @@ class MedicineCatalogController extends Controller
             $rules['name'][] = Rule::unique($entry->getTable())->where('company_id', $company)->ignore($entry);
         }
         if ($entry instanceof ProductType) {
-            foreach (['tracks_inventory', 'requires_batch', 'requires_expiration'] as $field) {
+            foreach (['allows_fraction', 'requires_registration', 'tracks_inventory', 'requires_batch', 'requires_expiration'] as $field) {
                 $rules[$field] = ['sometimes', 'boolean'];
             }
             $request->merge(['code' => strtoupper($request->string('code')->trim()->toString())]);
@@ -136,6 +138,14 @@ class MedicineCatalogController extends Controller
             $rules['remove_logo'] = ['sometimes', 'boolean'];
         }
         $data = $request->validate($rules);
+        if ($entry instanceof ProductType) {
+            if ($data['code'] === 'MEDICINE') {
+                $data['requires_registration'] = true;
+                $data['tracks_inventory'] = true;
+            } elseif ($data['code'] === 'SERVICE') {
+                $data['tracks_inventory'] = $data['allows_fraction'] = $data['requires_registration'] = false;
+            }
+        }
         $previous = $entry->logo ?? null;
         $uploaded = null;
         if ($entry instanceof Brand) {
@@ -160,6 +170,10 @@ class MedicineCatalogController extends Controller
             Storage::disk('public')->delete($previous);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['data' => $entry->only('id', 'name')], $id ? 200 : 201);
+        }
+
         return redirect()->route("$catalog.index")->with('success', 'Registro guardado.');
     }
 
@@ -167,8 +181,11 @@ class MedicineCatalogController extends Controller
     {
         ['catalog' => $catalog,'query' => $query] = $this->catalog('delete');
         $entry = $query->findOrFail($id);
+        abort_if(($entry instanceof PharmaceuticalForm && ProductVariant::wherePharmaceuticalFormId($id)->exists())
+            || ($entry instanceof Concentration && VariantComponent::whereConcentrationId($id)->exists()), 422, 'Hay variantes asociadas.');
         abort_if($entry->products()->withTrashed()->exists(), 422, 'Hay productos asociados. Puede desactivar el registro.');
         abort_if($entry instanceof ProductType && isset(ProductType::DEFAULTS[$entry->code]), 422, 'Puede desactivar los tipos predeterminados.');
+        abort_if($entry instanceof ProductType && $entry->categories()->exists(), 422, 'Reasigne las categorías antes de eliminar el tipo.');
         $entry->delete();
 
         return redirect()->route("$catalog.index")->with('success', 'Registro eliminado.');

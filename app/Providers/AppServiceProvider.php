@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\DatabaseBackupManager;
 use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
+use App\Services\Backup\PostgresDatabaseBackupManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(DatabaseBackupManager::class, PostgresDatabaseBackupManager::class);
     }
 
     /**

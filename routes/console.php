@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\LinameProductImporter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,11 @@ Artisan::command('companies:purge-floating-data {--force : Delete the detected r
             ->whereIn('product_id', floatingProductsQuery())
             ->orWhereIn('warehouse_id', floatingWarehousesQuery())
             ->orWhereIn('presentation_id', floatingPresentationsQuery()),
+        'inventory_stock' => fn () => DB::table('inventory_stock')
+            ->whereIn('product_id', floatingProductsQuery())
+            ->orWhereIn('warehouse_id', floatingWarehousesQuery())
+            ->orWhereIn('presentation_id', floatingPresentationsQuery()),
+        'product_batches' => fn () => DB::table('product_batches')->whereIn('product_id', floatingProductsQuery()),
         'cash_registers' => fn () => DB::table('cash_registers')->whereIn('id', floatingCashRegistersQuery()),
         'point_of_sale_user' => fn () => DB::table('point_of_sale_user')->whereIn('point_of_sale_id', floatingPointOfSalesQuery()),
         'point_of_sales' => fn () => DB::table('point_of_sales')->whereIn('id', floatingPointOfSalesQuery()),
@@ -181,3 +187,14 @@ if (! function_exists('floatingCashRegistersQuery')) {
                 ->whereNull('point_of_sales.company_id'));
     }
 }
+
+Artisan::command('liname:importar {empresa}', function (LinameProductImporter $importer) {
+    $id = filter_var($this->argument('empresa'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (! $id) {
+        $this->error('Indique un identificador de empresa válido.');
+
+        return 1;
+    }
+    $counts = $importer->import($id);
+    $this->info("Se crearon {$counts['products']} productos y {$counts['variants']} variantes.");
+})->purpose('Importar medicamentos LINAME 2026 como borradores para la empresa indicada');

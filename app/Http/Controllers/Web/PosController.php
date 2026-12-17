@@ -9,17 +9,17 @@ use App\Http\Requests\StoreCashRegisterExpenseRequest;
 use App\Http\Requests\StorePosSaleRequest;
 use App\Models\Category;
 use App\Models\Customer;
-use App\Models\InventoryMovement;
+use App\Models\InventoryStock;
 use App\Models\PaymentMethod;
 use App\Models\PointOfSale;
 use App\Models\Presentation;
 use App\Models\Product;
 use App\Services\CashRegisterService;
+use App\Services\FractionalSaleService;
 use App\Services\SaleService;
 use App\Support\CompanyContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -38,6 +38,53 @@ class PosController extends Controller
         $stockAvailability = $openRegister ? $this->stockAvailability((int) $openRegister->pointOfSale->warehouse_id) : [];
         $unitPresentation = $this->unitPresentation($companyId);
 
+        $products = Product::query()
+            ->with(['media', 'productType', 'packs' => fn ($q) => $q->with(['prices', 'variant.packs'])->where('is_active', true)->where('sale_price', '>', 0)->whereHas('variant', fn ($v) => $v->sellable()), 'legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
+            ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
+            ->where('active', true)
+            ->where(fn ($q) => $q->doesntHave('variants')->orWhere(fn ($q) => $q
+                ->whereHas('productType', fn ($t) => $t->where('active', true))
+                ->whereHas('variants', fn ($v) => $v->sellable())))
+            ->orderBy('name')
+            ->get();
+        foreach ($products as $product) {
+            if ($product->packs->isEmpty()) {
+                continue;
+            }
+            $packs = $product->packs->keyBy('presentation_id');
+            $available = collect($stockAvailability[$product->id]['presentations'] ?? [])->keyBy('id');
+            $sources = collect($stockAvailability[$product->id]['sources'] ?? []);
+            foreach ($packs as $pack) {
+                if (! $pack->variant->fractional) {
+                    continue;
+                }
+                $rows = FractionalSaleService::sources($pack, $sources);
+                if ($rows->isEmpty()) {
+                    continue;
+                }
+                $factor = $pack->units_per_package;
+                $units = (int) $rows->sum('quantity');
+                $available[$pack->presentation_id] = [
+                    'id' => $pack->presentation_id, 'name' => $pack->name, 'units_per_package' => $factor,
+                    'variant' => $pack->product_variant_id, 'fractional' => true, 'units' => $units,
+                    'packages' => intdiv($units, $factor),
+                    'loose' => intdiv((int) $rows->where('presentation_id', $pack->presentation_id)->sum('quantity'), $factor),
+                    'lots' => $rows->map(fn ($row) => $this->lotOption($row, $factor))->values()->all(),
+                ];
+            }
+            if (! $product->productType->tracks_inventory || $product->productType->code === 'SERVICE') {
+                $available = $packs->map(fn ($pack) => ['id' => $pack->presentation_id, 'name' => $pack->name, 'units_per_package' => 1,
+                    'packages' => 2147483647, 'units' => 0, 'service' => true])->all();
+            }
+            $stockAvailability[$product->id]['presentations'] = collect($available)
+                ->filter(fn ($row) => isset($packs[$row['id']]))
+                ->map(fn ($row) => $row + ['price' => $packs[$row['id']]->sale_price, 'lists' => $packs[$row['id']]->prices->pluck('price', 'name')])->values()->all();
+        }
+
+        foreach ($stockAvailability as $id => $stock) {
+            unset($stockAvailability[$id]['sources']);
+        }
+
         return view('pos.index', [
             'openRegister' => $openRegister,
             'pointOfSales' => $this->pointOfSalesFor($request),
@@ -54,13 +101,8 @@ class PosController extends Controller
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name']),
-            'products' => Product::query()
-                ->with(['legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
-                ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('active', true)
-                ->orderBy('name')
-                ->get(),
-            'quickSaleCategories' => $this->quickSaleCategories($companyId),
+            'products' => $products,
+            'quickSaleCategories' => $this->quickSaleCategories($companyId, $products),
             'quickUnitPresentation' => $unitPresentation,
             'stockAvailability' => $stockAvailability,
             'cashSummary' => $openRegister ? $this->cashRegisters->cashSummary($openRegister) : null,
@@ -119,21 +161,15 @@ class PosController extends Controller
         return $query->get();
     }
 
-    private function quickSaleCategories(?int $companyId)
+    private function quickSaleCategories(?int $companyId, $products)
     {
+        $groups = $products->groupBy('category_id');
+
         return Category::query()
-            ->with(['products' => fn ($products) => $products
-                ->with(['legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration', 'media'])
-                ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('active', true)
-                ->orderBy('name')])
             ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('active', true)
-            ->whereHas('products', fn ($products) => $products
-                ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('active', true))
-            ->orderBy('name')
-            ->get();
+            ->where('active', true)->whereIn('id', $groups->keys()->filter())
+            ->orderBy('name')->get()
+            ->each(fn ($category) => $category->setRelation('products', $groups->get($category->id)));
     }
 
     private function unitPresentation(?int $companyId): ?Presentation
@@ -149,45 +185,44 @@ class PosController extends Controller
 
     private function stockAvailability(int $warehouseId): array
     {
-        $stock = InventoryMovement::query()
-            ->select('product_id', DB::raw('SUM(quantity) as stock'))
-            ->where('warehouse_id', $warehouseId)
-            ->groupBy('product_id')
-            ->havingRaw('SUM(quantity) > 0')
-            ->pluck('stock', 'product_id');
+        $result = [];
+        $rows = InventoryStock::available()->with('location')->where('inventory_stock.warehouse_id', $warehouseId)
+            ->leftJoin('presentations as pres', 'pres.id', '=', 'inventory_stock.presentation_id')->addSelect('pres.name as label')->get();
+        foreach ($rows as $row) {
+            $id = $row->product_id;
+            $result[$id] ??= ['stock' => 0, 'presentations' => []];
+            $result[$id]['stock'] += (int) $row->quantity;
+            if (! $row->presentation_id) {
+                continue;
+            }
+            $result[$id]['sources'][] = $row;
+            $p = $row->presentation_id;
+            $result[$id]['presentations'][$p] ??= ['id' => $p, 'name' => $row->label, 'units_per_package' => $row->units_per_package, 'packages' => 0, 'units' => 0, 'lots' => []];
+            $pack = &$result[$id]['presentations'][$p];
+            $count = intdiv((int) $row->quantity, $row->units_per_package);
+            $pack['packages'] += $count;
+            $pack['units'] += (int) $row->quantity;
+            $pack['lots'][] = $this->lotOption($row, $row->units_per_package);
+            unset($pack);
+        }
+        foreach ($result as $id => $row) {
+            $result[$id]['presentations'] = array_values($row['presentations']);
+        }
 
-        $presentations = InventoryMovement::query()
-            ->select([
-                'inventory_movements.product_id',
-                'inventory_movements.presentation_id',
-                DB::raw('COALESCE(inventory_movements.presentation_name, presentations.name) as name'),
-                'inventory_movements.units_per_package',
-                DB::raw('SUM(inventory_movements.package_quantity) as packages'),
-                DB::raw('SUM(inventory_movements.quantity) as units'),
-            ])
-            ->leftJoin('presentations', 'presentations.id', '=', 'inventory_movements.presentation_id')
-            ->where('inventory_movements.warehouse_id', $warehouseId)
-            ->whereNotNull('inventory_movements.presentation_id')
-            ->groupBy('inventory_movements.product_id', 'inventory_movements.presentation_id', 'inventory_movements.presentation_name', 'presentations.name', 'inventory_movements.units_per_package')
-            ->havingRaw('SUM(inventory_movements.package_quantity) > 0')
-            ->orderBy('inventory_movements.units_per_package')
-            ->get()
-            ->groupBy('product_id')
-            ->map(fn ($rows) => $rows->map(fn ($row): array => [
-                'id' => (int) $row->presentation_id,
-                'name' => (string) $row->name,
-                'units_per_package' => (int) $row->units_per_package,
-                'packages' => (int) $row->packages,
-                'units' => (int) $row->units,
-            ])->values()->all());
+        return $result;
+    }
 
-        return $stock
-            ->mapWithKeys(fn ($value, $productId): array => [
-                (int) $productId => [
-                    'stock' => (int) $value,
-                    'presentations' => $presentations->get((int) $productId, []),
-                ],
-            ])
-            ->all();
+    private function lotOption(InventoryStock $row, int $factor): array
+    {
+        $expiry = $row->expires_on ? \Carbon\CarbonImmutable::parse($row->expires_on) : null;
+
+        return [
+            'id' => $row->id,
+            'number' => $row->number,
+            'expiry' => $expiry?->format($row->month_only ? 'm/Y' : 'd/m/Y'),
+            'location' => $row->location?->name ?? 'General',
+            'available' => intdiv((int) $row->quantity, $factor),
+            'unpack' => $row->units_per_package > $factor ? $row->label : null,
+        ];
     }
 }

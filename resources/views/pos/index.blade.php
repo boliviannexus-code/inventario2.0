@@ -99,10 +99,12 @@
                                     </select>
                                 </div>
                                 <div class="col-lg-3">
-                                    <label class="form-label" for="pos-presentation-picker">Presentacion</label>
-                                    <select class="form-select" id="pos-presentation-picker" data-tom-select data-pos-presentation-picker data-placeholder="Presentacion">
+                                    <label class="form-label" for="pos-presentation-picker">Presentación de venta</label>
+                                    <select class="form-select" id="pos-presentation-picker" data-tom-select data-pos-presentation-picker data-placeholder="Elegir presentación">
                                         <option value="">Selecciona producto</option>
                                     </select>
+                                    <small class="text-secondary" data-pos-unpack hidden></small>
+                                    <select class="form-select mt-1" aria-label="Lista de precios" data-pos-price-list hidden></select>
                                 </div>
                                 <div class="col-6 col-lg-2">
                                     <label class="form-label" for="pos-quantity-picker">Cantidad</label>
@@ -163,10 +165,14 @@
                                             <div class="pos-quick-grid">
                                                 @foreach ($category->products as $product)
                                                     @php
-                                                        $unitAvailability = collect($stockAvailability[$product->id]['presentations'] ?? [])->firstWhere('id', $quickUnitPresentation->id);
+                                                        $quickPack = $product->packs->firstWhere('kind','base');
+                                                        $quickId = $quickPack?->presentation_id ?? $quickUnitPresentation->id;
+                                                        $quickPrice = $quickPack?->sale_price ?? $product->legacyDetail?->sale_price;
+                                                        $unitAvailability = collect($stockAvailability[$product->id]['presentations'] ?? [])->firstWhere('id', $quickId);
                                                         $unitStock = (int) ($unitAvailability['packages'] ?? 0);
                                                         $unitLabel = $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u';
-                                                        $enabled = $unitStock > 0;
+                                                        $fractional = collect($stockAvailability[$product->id]['presentations'] ?? [])->contains('fractional', true);
+                                                        $enabled = $unitStock > 0 || $fractional;
                                                         $words = preg_split('/\s+/', trim($product->display_name)) ?: [];
                                                         $initials = collect($words)->filter()->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
                                                         $initials = $initials !== '' ? $initials : 'P';
@@ -176,10 +182,10 @@
                                                         type="button"
                                                         data-pos-quick-product
                                                         data-product-id="{{ $product->id }}"
-                                                        data-presentation-id="{{ $quickUnitPresentation->id }}"
+                                                        data-presentation-id="{{ $quickId }}"
                                                         data-product-name="{{ $product->display_name }}"
-                                                        data-presentation-name="{{ $quickUnitPresentation->name }}"
-                                                        data-price="{{ $product->legacyDetail?->sale_price }}"
+                                                        data-presentation-name="{{ $quickPack?->name ?? $quickUnitPresentation->name }}"
+                                                        data-price="{{ $quickPrice }}"
                                                         data-unit="{{ $unitLabel }}"
                                                         data-stock="{{ $unitStock }}"
                                                         @disabled(! $enabled)
@@ -196,7 +202,11 @@
                                                         </span>
                                                         <span class="pos-product-name">{{ $product->display_name }}</span>
                                                         <span class="pos-product-meta">
-                                                            {{ $product->legacyDetail ? money_format_decimal($product->legacyDetail->sale_price) : 'Ingresar precio' }} · {{ $unitStock }} {{ $unitLabel }}
+                                                            @if($fractional)
+                                                                Elegir presentación
+                                                            @else
+                                                            {{ $quickPrice !== null ? money_format_decimal($quickPrice) : 'Ingresar precio' }} · {{ ($unitAvailability['service'] ?? false) ? 'Servicio' : $unitStock.' '.$unitLabel }}
+                                                            @endif
                                                         </span>
                                                     </button>
                                                 @endforeach
@@ -247,6 +257,7 @@
                             </div>
                         </div>
                         <div class="card-body py-2">
+                            <div class="alert alert-warning py-2" data-pos-stock-warning hidden>Las presentaciones comparten existencias. Reduce la cantidad de las líneas marcadas.</div>
                             @if (empty($stockAvailability))
                                 <div class="alert alert-warning mb-3">
                                     El almacen vinculado a esta caja no tiene productos disponibles para vender.
@@ -375,10 +386,23 @@
                     <td>
                         <input type="hidden" data-pos-product-input>
                         <div class="fw-semibold" data-pos-product-name></div>
+                        <div class="mt-1 small text-wrap text-break" data-pos-picking></div>
+                        <template data-pos-lot-info>
+                            <div class="mb-1">
+                                <div class="fw-semibold text-primary"><i class="ti ti-map-pin" aria-hidden="true"></i> Ubicación <span data-location></span></div>
+                                <div data-expiry-line>Vencimiento <strong data-expiry></strong></div>
+                                <div data-available></div>
+                                <div class="text-secondary" data-unpack></div>
+                            </div>
+                        </template>
                     </td>
                     <td>
                         <input type="hidden" data-pos-presentation-input>
                         <span class="fw-semibold" data-pos-presentation-name></span>
+                        <label class="mt-1 small w-100" data-pos-lot-field hidden>
+                            Lote
+                            <select class="form-select form-select-sm" data-stock-choice disabled></select>
+                        </label>
                         <div class="text-body-secondary small" data-pos-calculation></div>
                     </td>
                     <td class="pos-number-cell"><input class="form-control form-control-sm text-end" type="number" min="1" step="1" data-pos-line-quantity></td>

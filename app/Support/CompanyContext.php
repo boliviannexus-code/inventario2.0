@@ -39,6 +39,15 @@ class CompanyContext
             && $user->hasRole('super_admin');
     }
 
+    public static function canManageBackups(?User $user): bool
+    {
+        if (! $user?->is_active || ! $user->hasRole('super_admin')) {
+            return false;
+        }
+
+        return $user->company_id === null || Company::pluck('id')->all() === [(int) $user->company_id];
+    }
+
     public static function canAssignNoCompany(?User $user = null): bool
     {
         $user ??= auth()->user();

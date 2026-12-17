@@ -126,10 +126,12 @@ class PurchaseCreateTest extends TestCase
         $product = Product::factory()->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create(['company_id' => $warehouse->company_id, 'units_per_package' => 1]);
 
+        $supplier = Supplier::factory()->for($company)->create();
         foreach ([1, 2] as $expectedSequence) {
             $this
                 ->actingAs($user)
                 ->post(route('purchases.store'), [
+                    'supplier_id' => $supplier->id,
                     'warehouse_id' => $warehouse->id,
                     'purchase_date' => '2026-05-20',
                     'items' => [

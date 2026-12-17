@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CompanyContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Support\CompanyContext;
 
 class StorePurchaseRequest extends FormRequest
 {
@@ -30,15 +30,22 @@ class StorePurchaseRequest extends FormRequest
         }
 
         return [
-            'supplier_id' => ['nullable', $supplierRule],
-            'warehouse_id' => ['required', $warehouseRule],
-            'purchase_date' => ['required', 'date'],
-            'notes' => ['nullable', 'string'],
+            'entry_key' => ['required_with:entry_type,action', 'uuid'],
+            'entry_type' => ['required_with:entry_key', 'in:purchase,initial,adjustment'],
+            'action' => ['sometimes', 'in:draft,confirm'],
+            'document' => ['nullable', 'string', 'max:255'],
+            'items.*.warehouse_location_id' => ['nullable', 'integer', 'min:1'],
+            'supplier_id' => [Rule::requiredIf($this->input('action') !== 'draft' && $this->input('entry_type') === 'purchase'), 'nullable', 'integer', $supplierRule],
+            'warehouse_id' => ['required', 'integer', $warehouseRule],
+            'purchase_date' => ['required', 'date_format:Y-m-d'],
+            'notes' => [Rule::requiredIf($this->input('action') !== 'draft' && $this->input('entry_type') === 'adjustment'), 'nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', $productRule],
-            'items.*.presentation_id' => ['required', $presentationRule],
+            'items.*.batch_number' => ['nullable', 'string', 'max:255'],
+            'items.*.expires_on' => ['nullable', 'date_format:Y-m-d,Y-m'],
+            'items.*.product_id' => ['required', 'integer', $productRule],
+            'items.*.presentation_id' => ['required', 'integer', $presentationRule],
             'items.*.package_quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.unit_price' => ['required_unless:action,draft', 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
         ];
     }
 

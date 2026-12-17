@@ -3,11 +3,16 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductType;
 use App\Repositories\CategoryRepository;
 use App\Support\CompanyContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class CategoryService
 {
@@ -25,7 +30,7 @@ class CategoryService
         return $this->categories->active();
     }
 
-    public function selectedParent(\Illuminate\Http\Request $request): ?Category
+    public function selectedParent(Request $request): ?Category
     {
         $id = $request->validate(['parent_id' => ['nullable', 'integer', 'min:1']])['parent_id'] ?? null;
 
@@ -56,22 +61,82 @@ class CategoryService
         return $all->reject(fn ($item) => isset($excluded[$item->id]));
     }
 
+    public function productOptions(?int $company): array
+    {
+        $all = Category::where('company_id', $company)->where('active', true)->orderBy('name')
+            ->with('productTypes:id')->get()->keyBy('id');
+        $options = [];
+        foreach ($all as $category) {
+            $root = $category;
+            $path = [];
+            while ($root->parent_id) {
+                array_unshift($path, $root->name);
+                $root = $all->get($root->parent_id);
+                if (! $root) {
+                    continue 2;
+                }
+            }
+            $options[$category->id] = [
+                'value' => (string) $category->id,
+                'text' => $path ? implode(' › ', $path) : $category->name,
+                'name' => $category->name,
+                'parent' => $path ? (string) $root->id : null,
+                'types' => $path ? [] : $root->productTypes->modelKeys(),
+            ];
+        }
+
+        return $options;
+    }
+
+    public function types(?Category $category = null): Collection
+    {
+        return ProductType::where('company_id', $category?->company_id ?? CompanyContext::id())->orderBy('name')->get();
+    }
+
     public function create(array $data): Category
     {
-        $category = $this->categories->create(CompanyContext::applyToData($this->normalize($data, true)));
-
-        Log::info('Category created', ['category_id' => $category->id]);
-
-        return $category;
+        return $this->save(null, $data);
     }
 
     public function update(Category $category, array $data): Category
     {
-        $category = $this->categories->update($category, CompanyContext::applyToData($this->normalize($data)));
+        return $this->save($category, $data);
+    }
 
-        Log::info('Category updated', ['category_id' => $category->id]);
+    private function save(?Category $category, array $data): Category
+    {
+        return DB::transaction(function () use ($category, $data) {
+            $ids = $data['product_type_ids'] ?? null;
+            unset($data['product_type_ids']);
+            $category = $category
+                ? $this->categories->update($category, $this->normalize($data))
+                : $this->categories->create(CompanyContext::applyToData($this->normalize($data, true)));
+            if ($category->parent_id) {
+                $category->productTypes()->detach();
+            } elseif ($ids !== null) {
+                $category->productTypes()->sync($ids);
+            }
+            $groups = Category::where('company_id', $category->company_id)->get(['id', 'parent_id'])->keyBy('id');
+            $root = $category;
+            while ($root->parent_id) {
+                $root = $groups->get($root->parent_id);
+            }
+            $allowed = $root->productTypes()->pluck('product_types.id');
+            if ($allowed->isNotEmpty()) {
+                $children = $groups->groupBy('parent_id');
+                $tree = [$category->id];
+                for ($i = 0; $i < count($tree); $i++) {
+                    foreach ($children->get($tree[$i], []) as $child) {
+                        $tree[] = $child->id;
+                    }
+                }
+                if (Product::where('company_id', $category->company_id)->whereIn('category_id', $tree)->whereNotIn('product_type_id', $allowed)->exists()) {
+                    throw ValidationException::withMessages(['product_type_ids' => 'Existen productos incompatibles en esta categoría o sus subcategorías.']);
+                }
+            }
 
-        return $category;
+            return $category;
+        });
     }
 
     public function delete(Category $category): bool

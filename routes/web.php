@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\BranchController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\DatabaseBackupController;
 use App\Http\Controllers\Web\InventoryMovementController;
 use App\Http\Controllers\Web\KardexController;
 use App\Http\Controllers\Web\MeasurementUnitController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Web\SupplierController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\WarehouseController;
 use App\Http\Controllers\Web\WarehouseLocationController;
+use App\Http\Middleware\DatabaseBackupAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -38,6 +40,22 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('audits', [AuditController::class, 'index'])->middleware('permission:audits.view')->name('audits.index');
     Route::get('audits/{audit}', [AuditController::class, 'show'])->middleware('permission:audits.view')->name('audits.show');
+    Route::prefix('backups')->name('backups.')->middleware(DatabaseBackupAccess::class)->group(function (): void {
+        Route::get('/', [DatabaseBackupController::class, 'index'])->middleware('permission:backups.view')->name('index');
+        Route::post('/', [DatabaseBackupController::class, 'store'])->middleware('permission:backups.create')->name('store');
+        Route::delete('/', [DatabaseBackupController::class, 'destroySelected'])->middleware('permission:backups.delete')->name('destroy-selected');
+        Route::post('upload-restore', [DatabaseBackupController::class, 'uploadAndRestore'])
+            ->middleware(['permission:backups.restore', 'throttle:3,10'])->name('upload-restore');
+        Route::get('{backup}/download', [DatabaseBackupController::class, 'download'])
+            ->where('backup', 'inventario-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\.sql\\.gz')
+            ->middleware('permission:backups.download')->name('download');
+        Route::post('{backup}/restore', [DatabaseBackupController::class, 'restore'])
+            ->where('backup', 'inventario-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\.sql\\.gz')
+            ->middleware(['permission:backups.restore', 'throttle:3,10'])->name('restore');
+        Route::delete('{backup}', [DatabaseBackupController::class, 'destroy'])
+            ->where('backup', 'inventario-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\.sql\\.gz')
+            ->middleware('permission:backups.delete')->name('destroy');
+    });
     Route::prefix('companies')->name('companies.')->group(function (): void {
         Route::get('/', [CompanyController::class, 'index'])->middleware('permission:companies.view')->name('index');
         Route::get('create', [CompanyController::class, 'create'])->middleware('permission:companies.create')->name('create');
@@ -72,6 +90,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('inventory/kardex', [KardexController::class, 'index'])->middleware('permission:inventory.view')->name('inventory.kardex');
     Route::get('inventory/kardex/{product}', [KardexController::class, 'show'])->middleware('permission:inventory.view')->name('inventory.kardex.show');
     Route::resource('suppliers', SupplierController::class);
+    Route::get('purchases/expiries', [PurchaseController::class, 'expiries'])->name('purchases.expiries');
+    Route::get('purchases/catalog', [PurchaseController::class, 'catalog'])->name('purchases.catalog');
+    Route::delete('purchases/{purchase}', [PurchaseController::class, 'destroy'])->name('purchases.destroy');
+    Route::get('purchases/{purchase}/edit', [PurchaseController::class, 'create'])->name('purchases.edit');
     Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('permission:purchases.void')->name('purchases.void');
     Route::get('sales', [SaleController::class, 'index'])->middleware('permission:sales.view')->name('sales.index');
@@ -100,6 +122,7 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('measurement-units', MeasurementUnitController::class);
     Route::resource('payment-methods', PaymentMethodController::class);
     Route::resource('product-presentations', ProductPresentationController::class);
+    Route::get('products/lookup', [ProductController::class, 'lookup'])->name('products.lookup');
     Route::resource('products', ProductController::class);
     Route::prefix('users')->name('users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->middleware('permission:users.view')->name('index');

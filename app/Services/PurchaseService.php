@@ -4,16 +4,26 @@ namespace App\Services;
 
 use App\Enums\InventoryMovementType;
 use App\Models\InventoryMovement;
+use App\Models\InventoryStock;
 use App\Models\Presentation;
 use App\Models\Product;
+use App\Models\ProductBatch;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Models\Warehouse;
+use App\Models\WarehouseLocation;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseService
 {
+    public function canInitialize(Warehouse $warehouse): bool
+    {
+        return ! $warehouse->inventoryMovements()->exists();
+    }
+
     public function create(array $data, int $userId): Purchase
     {
         return DB::transaction(function () use ($data, $userId): Purchase {
@@ -22,120 +32,125 @@ class PurchaseService
                 ->lockForUpdate()
                 ->findOrFail((int) $data['warehouse_id']);
 
+            abort_unless($warehouse->is_active, 422);
+            $key = $data['entry_key'] ?? Str::uuid()->toString();
+            DB::select('select pg_advisory_xact_lock(hashtext(?))', [$key]);
+            $purchase = Purchase::withTrashed()->where('entry_key', $key)->lockForUpdate()->first();
+            if ($purchase) {
+                abort_if($purchase->trashed() || $purchase->warehouse_id !== $warehouse->id || $purchase->user_id !== $userId, 403);
+                if ($purchase->status === 'voided') {
+                    throw ValidationException::withMessages(['entry_key' => 'El ingreso ya está anulado.']);
+                }
+                if ($purchase->status !== 'draft') {
+                    return $purchase;
+                }
+                $purchase->details()->delete();
+            } else {
+                $sequence = $this->nextSequence($warehouse->id);
+                $purchase = new Purchase(['entry_key' => $key, 'warehouse_id' => $warehouse->id, 'user_id' => $userId, 'sequence_number' => $sequence, 'reference' => $this->referenceFor($warehouse, $sequence)]);
+            }
+            $draft = ($data['action'] ?? 'confirm') === 'draft';
+            $type = $data['entry_type'] ?? (empty($data['supplier_id']) ? 'initial' : 'purchase');
+            // The warehouse lock serializes this check with all stock movements.
+            if ($type === 'initial' && ! $this->canInitialize($warehouse)) {
+                throw ValidationException::withMessages(['entry_type' => 'El almacén ya tiene movimientos. Selecciona compra o ajuste positivo.']);
+            }
+            if (! $draft && $type === 'purchase' && empty($data['supplier_id'])) {
+                throw ValidationException::withMessages(['supplier_id' => 'Selecciona un proveedor.']);
+            }
+            if (! $draft && $type === 'adjustment' && blank($data['notes'] ?? null)) {
+                throw ValidationException::withMessages(['notes' => 'Indica el motivo del ajuste.']);
+            }
             if (! empty($data['supplier_id'])) {
-                $supplierBelongsToWarehouseCompany = Supplier::query()
-                    ->whereKey((int) $data['supplier_id'])
-                    ->when($warehouse->company_id, fn ($query) => $query->where('company_id', $warehouse->company_id))
-                    ->exists();
-
-                if (! $supplierBelongsToWarehouseCompany) {
-                    throw ValidationException::withMessages([
-                        'supplier_id' => 'Selecciona un proveedor de la misma empresa.',
-                    ]);
+                $supplier = Supplier::where('company_id', $warehouse->company_id)->where('is_active', true)->lockForUpdate()->find($data['supplier_id']);
+                if (! $supplier) {
+                    throw ValidationException::withMessages(['supplier_id' => 'Proveedor inválido.']);
+                }
+                if (! $draft && $type === 'purchase' && filled($data['document'] ?? null) && Purchase::where('supplier_id', $supplier->id)->where('entry_type', 'purchase')->where('status', 'completed')->whereRaw('lower(document)=lower(?)', [$data['document']])->exists()) {
+                    throw ValidationException::withMessages(['document' => 'Ya existe una compra con este proveedor y documento.']);
                 }
             }
-
-            $items = $this->normalizeItems($data['items'], $warehouse->company_id);
-            $subtotal = collect($items)->sum('subtotal');
-            $sequence = $this->nextSequence($warehouse->id);
-            $reference = $this->referenceFor($warehouse, $sequence);
-
-            $purchase = Purchase::query()->create([
-                'supplier_id' => $data['supplier_id'] ?? null,
-                'warehouse_id' => $warehouse->id,
-                'user_id' => $userId,
-                'reference' => $reference,
-                'sequence_number' => $sequence,
-                'purchase_date' => $data['purchase_date'],
-                'subtotal' => $subtotal,
-                'tax' => 0,
-                'total' => $subtotal,
-                'status' => 'completed',
-            'notes' => $data['notes'] ?? null,
-        ]);
-
+            $items = $this->normalizeItems($data['items'], $warehouse->company_id, $draft);
+            $total = '0';
             foreach ($items as $item) {
+                $total = bcadd($total, $item['subtotal'], 2);
+            }
+            if (bccomp($total, '9999999999.99', 2) > 0) {
+                throw ValidationException::withMessages(['items' => 'El total supera el límite del ingreso.']);
+            }
+            // Keep the original author and sequence when replacing the contents of a draft.
+            $purchase->fill(['entry_type' => $type, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
+            foreach ($items as $index => $item) {
+                $location = $item['warehouse_location_id'];
+                if ($location && ! WarehouseLocation::where('warehouse_id', $warehouse->id)->whereKey($location)->exists()) {
+                    throw ValidationException::withMessages(["items.$index.warehouse_location_id" => 'Ubicación de otro almacén.']);
+                }
+                if (! $draft) {
+                    $item['product_batch_id'] = $this->resolveBatch($item, $index, $data['purchase_date']);
+                }
                 $purchase->details()->create($item);
-
-                InventoryMovement::query()->create([
-                    'product_id' => $item['product_id'],
-                    'presentation_id' => $item['presentation_id'],
-                    'presentation_name' => $item['presentation_name'],
-                    'warehouse_id' => $warehouse->id,
-                    'user_id' => $userId,
-                    'type' => InventoryMovementType::Purchase,
-                    'quantity' => $item['quantity'],
-                    'package_quantity' => $item['package_quantity'],
-                    'units_per_package' => $item['units_per_package'],
-                    'reference_id' => $purchase->id,
-                    'reference_type' => 'purchase',
-                    'notes' => $data['notes'] ?? null,
-                ]);
+                if ($draft) {
+                    continue;
+                }
+                InventoryMovement::create([...array_intersect_key($item, array_flip(['product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'presentation_id', 'presentation_name', 'quantity', 'package_quantity', 'units_per_package'])),
+                    'inventory_value' => $item['subtotal'], 'warehouse_id' => $warehouse->id, 'user_id' => $userId,
+                    'type' => match ($type) {
+                        'purchase' => InventoryMovementType::Purchase,'initial' => InventoryMovementType::InitialStock,'adjustment' => InventoryMovementType::AdjustmentIn
+                    },
+                    'reference_id' => $purchase->id, 'reference_type' => 'purchase', 'notes' => $purchase->notes]);
+            }
+            if (! $draft) {
+                $purchase->update(['status' => 'completed', 'confirmed_at' => now(), 'confirmed_by' => $userId]);
             }
 
-            return $purchase->load(['supplier', 'warehouse.branch', 'details.product', 'details.presentation']);
-        });
+            return $purchase->load('details');
+        }, 3);
+    }
+
+    private function resolveBatch(array $item, int $index, string $date): ?int
+    {
+        if ($item['expires_on'] && $item['expires_on'] < max($date, today('America/La_Paz')->toDateString())) {
+            throw ValidationException::withMessages(["items.$index.expires_on" => 'No se permite recibir productos vencidos.']);
+        }
+        if (is_null($item['batch_number']) && ! $item['expires_on']) {
+            return null;
+        }
+        $identity = ['product_id' => $item['product_id'], 'product_variant_id' => $item['product_variant_id'], 'number' => $item['batch_number']];
+        if (is_null($item['batch_number'])) {
+            $identity['expires_on'] = $item['expires_on'];
+        }
+        $batch = ProductBatch::firstOrCreate($identity, ['expires_on' => $item['expires_on'], 'month_only' => $item['month_only']]);
+        if ($batch->expires_on !== $item['expires_on'] || $batch->month_only !== $item['month_only']) {
+            throw ValidationException::withMessages(["items.$index.expires_on" => 'El vencimiento no coincide con el lote registrado.']);
+        }
+
+        return $batch->id;
     }
 
     public function void(Purchase $purchase, string $reason, int $userId): Purchase
     {
-        return DB::transaction(function () use ($purchase, $reason, $userId): Purchase {
-            $purchase = Purchase::query()
-                ->with(['details', 'warehouse'])
-                ->lockForUpdate()
-                ->findOrFail($purchase->id);
-
-            if ($purchase->status === 'voided') {
-                throw ValidationException::withMessages([
-                    'purchase' => 'La compra ya fue anulada.',
-                ]);
+        return DB::transaction(function () use ($purchase, $reason, $userId) {
+            Warehouse::whereKey($purchase->warehouse_id)->lockForUpdate()->firstOrFail();
+            $purchase = Purchase::lockForUpdate()->findOrFail($purchase->id);
+            if ($purchase->status !== 'completed') {
+                throw ValidationException::withMessages(['purchase' => 'Solo se anulan ingresos confirmados.']);
             }
-
-            $warehouse = $purchase->warehouse;
-
-            foreach ($purchase->details as $detail) {
-                $currentStock = (int) InventoryMovement::query()
-                    ->where('product_id', $detail->product_id)
-                    ->where('warehouse_id', $warehouse->id)
-                    ->sum('quantity');
-                $currentPackages = (int) InventoryMovement::query()
-                    ->where('product_id', $detail->product_id)
-                    ->where('warehouse_id', $warehouse->id)
-                    ->where('presentation_id', $detail->presentation_id)
-                    ->sum('package_quantity');
-
-                if ($currentStock < (int) $detail->quantity || $currentPackages < (int) $detail->package_quantity) {
-                    throw ValidationException::withMessages([
-                        'purchase' => 'No se puede anular: el stock de uno o mas productos ya fue consumido.',
-                    ]);
+            $moves = InventoryMovement::where('reference_type', 'purchase')->where('reference_id', $purchase->id)->orderByDesc('id')->get();
+            $error = ValidationException::withMessages(['purchase' => 'Hay movimientos posteriores o saldo insuficiente. Solicita una corrección controlada.']);
+            if ($moves->isEmpty()) {
+                throw $error;
+            }
+            foreach ($moves as $m) {
+                $identity = $m->only(['warehouse_id', 'product_id', 'presentation_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package']);
+                if (InventoryMovement::where($m->only(['warehouse_id', 'product_id', 'product_variant_id']))->where('id', '>', $m->id)->whereRaw("NOT (coalesce(reference_type,'') IN ('purchase','purchase_void') AND coalesce(reference_id,0)=?)", [$purchase->id])->exists() ||
+                ! InventoryStock::where($identity)->where('quantity', '>=', $m->quantity)->exists()) {
+                    throw $error;
                 }
+                InventoryMovement::create([...$identity, 'presentation_name' => $m->presentation_name, 'quantity' => -$m->quantity, 'package_quantity' => -$m->package_quantity, 'inventory_value' => bcmul(-1, $m->inventory_value, 12), 'reference_id' => $purchase->id, 'reference_type' => 'purchase_void', 'type' => InventoryMovementType::AdjustmentOut, 'notes' => $reason, 'user_id' => $userId]);
             }
+            $purchase->update(['status' => 'voided', 'void_reason' => $reason, 'voided_by' => $userId, 'voided_at' => now(), 'notes' => trim($purchase->notes.' | Anulacion de compra '.$purchase->reference.'. Motivo: '.$reason)]);
 
-            $notes = trim('Anulacion de compra '.$purchase->reference.'. Motivo: '.$reason);
-
-            foreach ($purchase->details as $detail) {
-                InventoryMovement::query()->create([
-                    'product_id' => $detail->product_id,
-                    'presentation_id' => $detail->presentation_id,
-                    'presentation_name' => $detail->presentation_name,
-                    'warehouse_id' => $warehouse->id,
-                    'user_id' => $userId,
-                    'type' => InventoryMovementType::AdjustmentOut,
-                    'quantity' => (int) $detail->quantity * -1,
-                    'package_quantity' => (int) $detail->package_quantity * -1,
-                    'units_per_package' => (int) $detail->units_per_package,
-                    'reference_id' => $purchase->id,
-                    'reference_type' => 'purchase_void',
-                    'notes' => $notes,
-                ]);
-            }
-
-            $purchase->update([
-                'status' => 'voided',
-                'notes' => trim(($purchase->notes ? $purchase->notes.' | ' : '').$notes),
-            ]);
-
-            return $purchase->refresh()->load(['supplier', 'warehouse.branch', 'details.product', 'details.presentation']);
+            return $purchase;
         });
     }
 
@@ -146,21 +161,21 @@ class PurchaseService
         return $this->referenceFor($warehouse, $this->nextSequence($warehouseId));
     }
 
-    private function normalizeItems(array $items, ?int $companyId): array
+    private function normalizeItems(array $items, ?int $companyId, bool $draft): array
     {
         $productIds = collect($items)->pluck('product_id')->filter()->map(fn ($id): int => (int) $id)->unique();
         $presentationIds = collect($items)->pluck('presentation_id')->filter()->map(fn ($id): int => (int) $id)->unique();
 
-        $products = Product::query()
+        $products = Product::query()->with(['productType', 'packs.variant'])->withCount('variants')->orderBy('id')->lockForUpdate()
             ->whereIn('id', $productIds)
-            ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
+            ->where('company_id', $companyId)
             ->where('active', true)
             ->get()
             ->keyBy('id');
 
         $presentations = Presentation::query()
             ->whereIn('id', $presentationIds)
-            ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
+            ->where('company_id', $companyId)
             ->where('is_active', true)
             ->get()
             ->keyBy('id');
@@ -173,18 +188,45 @@ class PurchaseService
             $product = $products->get($productId);
             $presentation = $presentations->get($presentationId);
 
-            if (! $product || ! $presentation) {
+            if (! $product || ! $presentation || ($product->productType && (! $product->productType->active || ! $product->productType->tracks_inventory || $product->productType->code === 'SERVICE'))) {
                 throw ValidationException::withMessages([
                     'items.'.($index).'.product_id' => 'Selecciona un producto y una presentacion activos.',
                 ]);
             }
 
+            $pack = $product->packs->firstWhere('presentation_id', $presentationId);
+            if ($product->variants_count && (! $pack || ! $pack->is_active || ! $product->productType?->active || $pack->units_per_package != $presentation->units_per_package || ! $pack->measurement_unit_id || ! $product->productType?->tracks_inventory || $product->productType->code === 'SERVICE')) {
+                throw ValidationException::withMessages(["items.$index.presentation_id" => 'Selecciona una presentación de inventario del producto.']);
+            }
+            if (! $draft && ($pack?->variant?->batch || $product->productType?->requires_batch) && blank($item['batch_number'] ?? null)) {
+                throw ValidationException::withMessages(["items.$index.batch_number" => 'Indica el lote de ingreso.']);
+            }
+            if (! $draft && ($pack?->variant?->expiration || $product->productType?->requires_expiration) && blank($item['expires_on'] ?? null)) {
+                throw ValidationException::withMessages(["items.$index.expires_on" => 'Indica el vencimiento.']);
+            }
+
             $packageQuantity = (int) $item['package_quantity'];
-            $unitPrice = round((float) $item['unit_price'], 2);
+
+            if (! $draft && ! isset($item['unit_price'])) {
+                throw ValidationException::withMessages(["items.$index.unit_price" => 'Indica el costo.']);
+            }
+            $unitPrice = (string) ($item['unit_price'] ?? 0);
             $unitsPerPackage = (int) $presentation->units_per_package;
             $quantity = $packageQuantity * $unitsPerPackage;
-
+            if ($packageQuantity < 1 || $unitsPerPackage < 1 || $quantity > 2147483647 || bccomp($unitPrice, '0', 2) < 0 || bccomp(bcmul($unitPrice, $packageQuantity, 2), '9999999999.99', 2) > 0) {
+                throw ValidationException::withMessages(["items.$index.package_quantity" => 'Cantidad, costo o conversión fuera de rango.']);
+            }
+            $date = $item['expires_on'] ?? null;
+            $month = $date && strlen($date) === 7;
+            if ($month) {
+                $date = CarbonImmutable::parse($date.'-01')->endOfMonth()->toDateString();
+            }
             $normalized[] = [
+                'product_variant_id' => $pack?->product_variant_id,
+                'warehouse_location_id' => $item['warehouse_location_id'] ?? null,
+                'base_cost' => bcdiv($unitPrice, $unitsPerPackage, 12),
+                'batch_number' => $item['batch_number'] ?? null,
+                'expires_on' => $date, 'month_only' => $month,
                 'product_id' => $product->id,
                 'presentation_id' => $presentation->id,
                 'presentation_name' => $presentation->name,
@@ -192,7 +234,7 @@ class PurchaseService
                 'units_per_package' => $unitsPerPackage,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
-                'subtotal' => round($packageQuantity * $unitPrice, 2),
+                'subtotal' => bcmul($packageQuantity, $unitPrice, 2),
             ];
         }
 
@@ -202,7 +244,7 @@ class PurchaseService
     private function nextSequence(int $warehouseId): int
     {
         // Writers already hold the warehouse row lock, including for the first number.
-        return ((int) Purchase::query()
+        return ((int) Purchase::withTrashed()
             ->where('warehouse_id', $warehouseId)
             ->max('sequence_number')) + 1;
     }

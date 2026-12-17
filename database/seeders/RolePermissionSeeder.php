@@ -104,6 +104,7 @@ class RolePermissionSeeder extends Seeder
             'pos.access',
             'reports.view',
             'audits.view',
+            'backups.view', 'backups.create', 'backups.download', 'backups.restore', 'backups.delete',
             'roles.manage',
             'users.manage',
         ];
@@ -114,7 +115,7 @@ class RolePermissionSeeder extends Seeder
 
         $allPermissions = Permission::pluck('name')->all();
 
-        Role::findOrCreate('admin')->syncPermissions($allPermissions);
+        Role::findOrCreate('admin')->syncPermissions(Permission::where('name', 'not like', 'backups.%')->get());
         Role::findOrCreate('super_admin')->syncPermissions($allPermissions);
 
         Role::findOrCreate('manager')->syncPermissions([

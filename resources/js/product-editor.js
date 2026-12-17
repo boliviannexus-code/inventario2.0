@@ -1,0 +1,294 @@
+export function productEditor(scope, initSelects) {
+    const root = scope.querySelector('#product-editor');
+    if (!root) return;
+    const form = root.closest('form');
+    const find = selector => root.querySelector(selector);
+    const field = key => form.elements.namedItem('variant[' + key + ']');
+    const types = JSON.parse(root.dataset.types);
+    const units = JSON.parse(root.dataset.units);
+    const type = () => types[form.elements.product_type_id.value] || {};
+    const set = (element, value) => {
+        if (element.tomselect) element.tomselect.setValue(String(value));
+        else element.value = value;
+    };
+    const categories = JSON.parse(root.dataset.categories);
+    const category = form.elements.category_id;
+    const subcategory = form.elements.subcategory_id;
+    const addChild = find('[data-quick="subcategory_id"]');
+    function replaceOptions(select, options, selected, empty) {
+        const tom = select.tomselect;
+        tom.clear(true);
+        tom.clearOptions();
+        tom.addOption({ value: '', text: empty });
+        tom.addOptions(options.map(({ value, text }) => ({ value, text })));
+        tom.setValue(options.some(o => o.value === String(selected)) ? String(selected) : '', true);
+        tom.refreshOptions(false);
+    }
+    function filterChildren(selected = '') {
+        const children = categories.filter(item => item.parent === category.value);
+        replaceOptions(subcategory, children, selected, 'Sin subcategoría');
+        if (children.length) subcategory.tomselect.enable();
+        else subcategory.tomselect.disable();
+        if (addChild) addChild.disabled = !category.value;
+    }
+    function filterCategories(selected, child) {
+        const parents = categories.filter(item => !item.parent && (!item.types.length || item.types.includes(type().id)));
+        const id = parents.length === 1 ? parents[0].value : selected;
+        replaceOptions(category, parents, id, 'Seleccionar');
+        filterChildren(child);
+    }
+    category.addEventListener('change', () => filterChildren());
+    form.elements.product_type_id.addEventListener('change', () => filterCategories(category.value, subcategory.value));
+
+    const component = find('[data-component]').cloneNode(true);
+    const components = () => [...root.querySelectorAll('[data-component]')];
+    let medicines;
+    const lookup = params => fetch(root.dataset.url + '?' + new URLSearchParams(params), {
+        headers: { Accept: 'application/json' },
+    }).then(response => {
+        if (!response.ok) throw new Error('No se pudo consultar el catálogo.');
+        return response.json();
+    });
+    const text = (select, value) => select.tomselect?.options[value]?.text || '';
+    function suggest(row, apply) {
+        const ingredient = row.querySelector('[data-ingredient]').value.trim().toLowerCase();
+        const choices = (medicines || []).filter(item => item[0].toLowerCase() === ingredient);
+        const select = row.querySelector('[data-suggestions]');
+        const code = row.querySelector('[data-atq]');
+        const strength = row.querySelector('[data-strength]');
+        const shape = field('pharmaceutical_form_id');
+        select.replaceChildren(new Option('Seleccionar combinación', ''));
+        for (const [, formId, strengthId, classification] of choices) {
+            select.add(new Option([text(shape, formId), text(strength, strengthId), classification].join(' · '), select.length));
+        }
+        select.onchange = () => {
+            const option = choices[Number(select.value) - 1];
+            if (!option) return;
+            set(shape, option[1]);
+            set(strength, option[2]);
+            code.value = option[3] || '';
+            refresh();
+        };
+        if (apply) {
+            code.value = '';
+            set(strength, '');
+            if (choices.length === 1) {
+                select.selectedIndex = 1;
+                select.onchange();
+            }
+        }
+    }
+    async function loadMedicines() {
+        if (medicines) return;
+        medicines = [];
+        try {
+            medicines = await lookup({ liname: 1 });
+            for (const name of new Set(medicines.map(row => row[0]))) {
+                find('#ingredients').append(new Option(name, name));
+            }
+            components().forEach(row => suggest(row, false));
+        } catch {
+            medicines = null;
+            find('#barcode-status').textContent = 'LINAME no disponible. Puedes completar los datos manualmente.';
+        }
+    }
+    const clear = row => {
+        row.querySelectorAll('input, select').forEach(el => set(el, el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''));
+    };
+    function renumber() {
+        components().forEach((row, i) => {
+            row.querySelectorAll('[name]').forEach(el => el.name = el.name.replace(/\[\d+\]/, '[' + i + ']'));
+        });
+    }
+    find('#add-component').onclick = () => {
+        const row = component.cloneNode(true);
+        clear(row);
+        find('#components').append(row);
+        renumber();
+        initSelects(row);
+        row.querySelector('input').focus();
+        refresh();
+    };
+    root.addEventListener('click', event => {
+        if (!event.target.matches('[data-remove]')) return;
+        const row = event.target.closest('.row');
+        if (components().length > 1) row.remove();
+        else clear(row);
+        renumber();
+        refresh();
+    });
+    const show = (selector, visible) => form.querySelectorAll(selector).forEach(el => {
+        el.hidden = !visible;
+        el.classList.toggle('d-none', !visible);
+        el.querySelectorAll('input, select').forEach(input => input.disabled = !visible);
+    });
+    const warning = find('#draft-warning');
+    function refresh(changed) {
+        const current = type();
+        const inventory = current.tracks_inventory && current.code !== 'SERVICE';
+        const medicine = current.code === 'MEDICINE';
+        const allowed = inventory && current.allows_fraction;
+        show('[data-inventory]', inventory);
+        show('[data-medicine]', medicine);
+        const regulated = medicine || current.requires_registration || root.dataset.regulated === '1';
+        show('[data-registration]', regulated);
+        show('#fraction-toggle', allowed);
+        if (medicine) loadMedicines();
+        for (const key of ['batch','expiration']) {
+            const required = current['requires_' + key];
+            if (changed === form.elements.product_type_id || required) field(key).checked = !!required;
+            field(key).disabled = !inventory || !!required;
+        }
+        const fraction = allowed && field('fractional').checked;
+        const blister = fraction && !!field('blister').value;
+        const purchase = units[field('purchase_id').value];
+        const separate = inventory && purchase && purchase !== units[field('base_id').value]
+            && !(fraction && purchase === 'cj') && !(blister && purchase === 'bl');
+        show('[data-for="purchase_factor"]', separate);
+        show('[data-for="box"],[data-for="blister"],[data-for="box_price"]', fraction);
+        show('[data-for="blister_price"]', blister);
+        find('#price-label').textContent = fraction ? 'Precio de venta por unidad' : 'Precio de venta';
+        for (const key of ['box','blister']) {
+            const input = field(key + '_price');
+            if (changed === input) input.dataset.manual = input.value ? 'yes' : '';
+            if (!changed && input.value && Number(input.value) !== Number(field('price').value) * Number(field(key).value)) input.dataset.manual = 'yes';
+            if (!input.dataset.manual && !input.disabled) {
+                input.value = field(key).value && field('price').value ? (field(key).value * field('price').value).toFixed(2) : '';
+            }
+        }
+        const missing = [];
+        if (!current.code) missing.push('tipo');
+        if (!(Number(field('price').value) > 0)) missing.push('precio');
+        if (inventory && !field('base_id').value) missing.push('unidad base');
+        if (medicine) {
+            const active = components().filter(row => row.querySelector('[data-ingredient]').value.trim());
+            if (!active.length) missing.push('principio activo');
+            if (active.some(row => !row.querySelector('[data-strength]').value)) missing.push('concentración');
+            if (!field('pharmaceutical_form_id').value) missing.push('forma farmacéutica');
+            if (!field('dispensing').value.trim()) missing.push('condición de dispensación');
+        }
+        if (regulated) {
+            const until = field('valid_until').value;
+            if (until && until < root.dataset.today) missing.push('registro sanitario vencido');
+        }
+        warning.hidden = !missing.length;
+        warning.textContent = 'Borrador sin venta · ' + missing.join(', ') + '.';
+    }
+    root.addEventListener('input', e => {
+        refresh(e.target);
+    });
+    root.addEventListener('change', e => {
+        if (e.target.matches('[data-ingredient]')) suggest(e.target.closest('[data-component]'), true);
+        if (e.target === field('fractional') && e.target.checked) {
+            const boxId = Object.keys(units).find(id => units[id] === 'cj');
+            if (boxId) set(field('purchase_id'), boxId);
+        }
+        refresh(e.target);
+    });
+    const barcode = field('barcode');
+    const status = find('#barcode-status');
+    async function scan() {
+        const code = barcode.value.trim();
+        status.textContent = '';
+        if (!code) return;
+        try {
+            const result = await lookup({ code });
+            if (barcode.value.trim() !== code) return;
+            status.textContent = result.duplicate && String(result.variant) !== root.dataset.variant ? 'Ya registrado en ' + result.duplicate : '';
+            if (!result.name) return;
+            status.textContent = 'Datos del catálogo maestro';
+            if (!form.elements.namedItem('name').value) form.elements.namedItem('name').value = result.name;
+            const match = Object.values(types).find(t => t.code === result.type);
+            if (match && !root.dataset.variant) set(form.elements.product_type_id, match.id);
+            if (!root.dataset.variant && !field('fractional').checked) {
+                const unit = Object.keys(units).find(id => units[id] === result.unit);
+                if (unit) {
+                    set(field('base_id'), unit);
+                    set(field('purchase_id'), unit);
+                }
+                if (type().code === 'MEDICINE' && !find('[data-ingredient]').value) {
+                    if (result.form) set(field('pharmaceutical_form_id'), result.form);
+                    result.components.forEach((item, i) => {
+                        if (i >= components().length) find('#add-component').click();
+                        const row = components()[i];
+                        row.querySelector('[data-ingredient]').value = item.ingredient;
+                        set(row.querySelector('[data-strength]'), item.strength || '');
+                        row.querySelector('[data-atq]').value = item.atq || '';
+                        suggest(row, false);
+                    });
+                    refresh();
+                }
+            }
+            const matchCategory = categories.find(item => item.name === result.category);
+            if (matchCategory && !root.dataset.variant) {
+                filterCategories(matchCategory.parent || matchCategory.value, matchCategory.parent ? matchCategory.value : '');
+            }
+            for (const key of ['brand','manufacturer']) {
+                const el = form.elements[key + '_id'];
+                const option = Object.values(el.tomselect.options).find(o => o.text === result[key] || o.text.startsWith(result[key] + ' (') || o.text.endsWith(' › ' + result[key]));
+                if (option && !el.value) set(el, option.value);
+            }
+        } catch (error) { status.textContent = error.message; }
+    }
+    let timer;
+    barcode.oninput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(scan, 400);
+    };
+    barcode.onchange = () => { clearTimeout(timer); scan(); };
+    barcode.onkeydown = event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            form.elements.namedItem('name').focus();
+        }
+    };
+    const dialog = form.querySelector('#quick-create');
+    const name = dialog.querySelector('input');
+    const country = dialog.querySelector('#quick-country');
+    const parent = dialog.querySelector('#quick-parent');
+    const error = dialog.querySelector('p');
+    const save = dialog.querySelector('[data-save]');
+    dialog.querySelector('[data-close]').onclick = () => dialog.close();
+    dialog.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); save.click(); }
+    };
+    root.querySelectorAll('[data-quick]').forEach(button => button.onclick = () => {
+        const select = form.elements[button.dataset.quick];
+        country.hidden = select.id !== 'manufacturer_id';
+        const child = select === subcategory;
+        const isCategory = select === category || child;
+        parent.textContent = child ? text(category, category.value) : (isCategory ? type().name || '' : '');
+        name.value = error.textContent = '';
+        dialog.querySelector('h3').textContent = button.getAttribute('aria-label');
+        dialog.showModal();
+        name.focus();
+        save.onclick = async () => {
+            save.disabled = true;
+            try {
+                const response = await fetch(button.dataset.targetUrl, {
+                    method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json', 'X-Requested-With':'XMLHttpRequest'},
+                    body: JSON.stringify({ _token:form.elements._token.value, name:name.value, active:1, country_id:country.value, parent_id:child ? category.value : null,
+                        product_type_ids:select === category && type().id ? [type().id] : [] }),
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message);
+                if (isCategory) {
+                    const value = String(result.data.id);
+                    categories.push({ value, text:name.value.trim(), name:name.value.trim(),
+                        parent:child ? category.value : null, types:child || !type().id ? [] : [type().id] });
+                    if (child) filterChildren(value);
+                    else filterCategories(value, '');
+                } else {
+                    select.tomselect.addOption({ value:String(result.data.id), text:name.value });
+                    set(select, result.data.id);
+                }
+                dialog.close();
+            } catch (e) { error.textContent = e.message; }
+            finally { save.disabled = false; }
+        };
+    });
+    return () => {
+        filterCategories(category.dataset.selected, subcategory.dataset.selected);
+        refresh();
+    };
+}

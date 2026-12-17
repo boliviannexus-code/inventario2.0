@@ -20,7 +20,7 @@
                 <div>
                     <div class="page-title mb-0">@yield('page-title', 'Panel administrativo')</div>
                     @hasSection('page-subtitle')
-                        <div class="text-muted small">@yield('page-subtitle')</div>
+                        <div class="text-muted small d-none d-md-block">@yield('page-subtitle')</div>
                     @endif
                 </div>
             </div>

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolePermissionSeeder::class,
             UserPermissionSeeder::class,
+            ProductTypeSeeder::class,
             CategorySeeder::class,
             BrandSeeder::class,
             ManufacturerSeeder::class,
@@ -23,7 +24,6 @@ class DatabaseSeeder extends Seeder
             PresentationSeeder::class,
             PharmaceuticalFormSeeder::class,
             ConcentrationSeeder::class,
-            ProductTypeSeeder::class,
         ]);
 
         $admin = User::firstOrCreate(
