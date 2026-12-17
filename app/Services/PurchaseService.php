@@ -154,7 +154,7 @@ class PurchaseService
         $products = Product::query()
             ->whereIn('id', $productIds)
             ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->where('active', true)
             ->get()
             ->keyBy('id');
 
@@ -201,9 +201,9 @@ class PurchaseService
 
     private function nextSequence(int $warehouseId): int
     {
+        // Writers already hold the warehouse row lock, including for the first number.
         return ((int) Purchase::query()
             ->where('warehouse_id', $warehouseId)
-            ->lockForUpdate()
             ->max('sequence_number')) + 1;
     }
 

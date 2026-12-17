@@ -106,7 +106,7 @@ class InventoryMovementController extends Controller
 
         $products = Product::query()
             ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->where('active', true)
             ->orderBy('name')
             ->get(['id', 'name']);
         $presentations = Presentation::query()

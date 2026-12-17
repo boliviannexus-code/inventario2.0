@@ -63,18 +63,18 @@ class AdminDataTableController extends Controller
 
         $query = Product::query()
             ->with('media')
-            ->select('products.*', 'categories.name as category_name', 'measurement_units.name as measurement_unit_name', 'measurement_units.abbreviation as measurement_unit_abbreviation')
+            ->leftJoin('manufacturers', 'manufacturers.id', '=', 'products.manufacturer_id')
+            ->leftJoin('brands', 'brands.id', '=', 'products.brand_id')
+            ->leftJoin('product_types', 'product_types.id', '=', 'products.product_type_id')
+            ->select('products.*', 'manufacturers.name as manufacturer_name', 'brands.name as brand_name', 'product_types.name as type_name', 'categories.name as category_name')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
-            ->leftJoin('measurement_units', 'measurement_units.id', '=', 'products.measurement_unit_id')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('products.company_id', $companyId));
 
         return DataTables::eloquent($query)
-            ->addColumn('image', fn (Product $product): string => view('products.partials.image-thumb', compact('product'))->render())
-            ->editColumn('purchase_price', fn (Product $product): string => money_format_decimal($product->purchase_price))
-            ->editColumn('sale_price', fn (Product $product): string => money_format_decimal($product->sale_price))
-            ->editColumn('is_active', fn (Product $product): string => $this->statusBadge($product->is_active))
+            ->editColumn('image', fn (Product $product): string => view('products.partials.image-thumb', compact('product'))->render())
+            ->editColumn('active', fn (Product $product): string => $this->statusBadge($product->active))
             ->addColumn('actions', fn (Product $product): string => view('products.partials.actions', compact('product'))->render())
-            ->rawColumns(['image', 'is_active', 'actions'])
+            ->rawColumns(['image', 'active', 'actions'])
             ->toJson();
     }
 
@@ -94,19 +94,24 @@ class AdminDataTableController extends Controller
             ->toJson();
     }
 
-    public function categories(): JsonResponse
+    public function categories(Request $request, \App\Services\CategoryService $categories): JsonResponse
     {
         abort_unless(auth()->user()?->can('categories.view'), 403);
 
         $query = Category::query()
             ->select('categories.*')
+            ->where('categories.parent_id', $categories->selectedParent($request)?->id)
+            ->withCount('children')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('categories.company_id', $companyId));
 
         return DataTables::eloquent($query)
-            ->editColumn('is_active', fn (Category $category): string => $this->statusBadge($category->is_active))
+            ->addColumn('subcategories', fn (Category $category): string => $category->children_count > 0
+                ? view('categories.partials.subcategories', compact('category'))->render()
+                : '')
+            ->editColumn('active', fn (Category $category): string => $this->statusBadge($category->active))
             ->editColumn('created_at', fn (Category $category): string => $category->created_at?->format('Y-m-d') ?? '')
             ->addColumn('actions', fn (Category $category): string => view('categories.partials.actions', compact('category'))->render())
-            ->rawColumns(['is_active', 'actions'])
+            ->rawColumns(['active', 'subcategories', 'actions'])
             ->toJson();
     }
 
@@ -167,6 +172,7 @@ class AdminDataTableController extends Controller
         $dateTo = $shouldDefaultToToday ? now()->toDateString() : $request->input('date_to');
 
         $query = Purchase::query()
+            ->with(['details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration'])
             ->select('purchases.*', 'suppliers.name as supplier_name', 'warehouses.name as warehouse_name', 'users.name as user_name')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
             ->leftJoin('warehouses', 'warehouses.id', '=', 'purchases.warehouse_id')
@@ -180,6 +186,15 @@ class AdminDataTableController extends Controller
             ->when($request->filled('user_id'), fn ($query) => $query->where('purchases.user_id', $request->integer('user_id')));
 
         return DataTables::eloquent($query)
+            ->addColumn('medicines', fn (Purchase $purchase) => $purchase->details->pluck('product.display_name')->filter()->implode(', '))
+            ->filterColumn('medicines', function ($query, $keyword) {
+                $query->whereHas('details.product', fn ($product) => $product
+                    ->whereLike('name', "%$keyword%")
+                    ->orWhereHas('manufacturer', fn ($lab) => $lab->whereLike('name', "%$keyword%"))
+                    ->orWhereHas('brand', fn ($brand) => $brand->whereLike('name', "%$keyword%"))
+                    ->orWhereHas('legacyDetail.pharmaceuticalForm', fn ($form) => $form->whereLike('name', "%$keyword%"))
+                    ->orWhereHas('legacyDetail.concentration', fn ($strength) => $strength->whereLike('name', "%$keyword%")));
+            })
             ->editColumn('purchase_date', fn (Purchase $purchase): string => $purchase->purchase_date?->format('Y-m-d') ?? '')
             ->editColumn('total', fn (Purchase $purchase): string => money_format_decimal($purchase->total))
             ->editColumn('status', fn (Purchase $purchase): string => $this->purchaseStatusBadge((string) $purchase->status))
@@ -222,8 +237,8 @@ class AdminDataTableController extends Controller
                 'products.id as product_id',
                 'products.name as product_name',
                 'measurement_units.abbreviation as measurement_unit_abbreviation',
-                'products.is_active as product_is_active',
-                'products.minimum_stock',
+                'products.active as product_is_active',
+                DB::raw('COALESCE(legacy.minimum_stock, 0) as minimum_stock'),
                 'categories.id as category_id',
                 'categories.name as category_name',
                 'warehouses.id as warehouse_id',
@@ -232,7 +247,8 @@ class AdminDataTableController extends Controller
                 DB::raw('SUM(inventory_movements.quantity) as stock'),
             ])
             ->join('products', 'products.id', '=', 'inventory_movements.product_id')
-            ->leftJoin('measurement_units', 'measurement_units.id', '=', 'products.measurement_unit_id')
+            ->leftJoin('legacy_product_details as legacy', 'legacy.product_id', '=', 'products.id')
+            ->leftJoin('measurement_units', 'measurement_units.id', '=', 'legacy.measurement_unit_id')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->join('warehouses', 'warehouses.id', '=', 'inventory_movements.warehouse_id')
             ->leftJoin('branches', 'branches.id', '=', 'warehouses.branch_id')
@@ -242,20 +258,20 @@ class AdminDataTableController extends Controller
             ->when($request->filled('warehouse_id'), fn ($query) => $query->where('warehouses.id', $request->integer('warehouse_id')))
             ->when($request->filled('category_id'), fn ($query) => $query->where('categories.id', $request->integer('category_id')))
             ->when($request->filled('product_id'), fn ($query) => $query->where('products.id', $request->integer('product_id')))
-            ->when($request->filled('status'), fn ($query) => $query->where('products.is_active', $request->boolean('status')))
+            ->when($request->filled('status'), fn ($query) => $query->where('products.active', $request->boolean('status')))
             ->groupBy(
                 'products.id',
                 'products.name',
                 'measurement_units.abbreviation',
-                'products.is_active',
-                'products.minimum_stock',
+                'products.active',
+                'legacy.minimum_stock',
                 'categories.id',
                 'categories.name',
                 'warehouses.id',
                 'warehouses.name',
                 'branches.name',
             )
-            ->when($request->boolean('low_stock'), fn ($query) => $query->havingRaw('SUM(inventory_movements.quantity) <= products.minimum_stock'))
+            ->when($request->boolean('low_stock'), fn ($query) => $query->havingRaw('SUM(inventory_movements.quantity) <= COALESCE(legacy.minimum_stock, 0)'))
             ->havingRaw('SUM(inventory_movements.quantity) <> 0');
 
         return DataTables::eloquent($query)
@@ -275,7 +291,7 @@ class AdminDataTableController extends Controller
             ->select([
                 'products.id as product_id',
                 'products.name as product_name',
-                'products.is_active as product_is_active',
+                'products.active as product_is_active',
                 'measurement_units.abbreviation as measurement_unit_abbreviation',
                 'categories.name as category_name',
                 'warehouses.id as warehouse_id',
@@ -288,7 +304,8 @@ class AdminDataTableController extends Controller
                 DB::raw('MAX(inventory_movements.created_at) as last_movement_at'),
             ])
             ->join('products', 'products.id', '=', 'inventory_movements.product_id')
-            ->leftJoin('measurement_units', 'measurement_units.id', '=', 'products.measurement_unit_id')
+            ->leftJoin('legacy_product_details as legacy', 'legacy.product_id', '=', 'products.id')
+            ->leftJoin('measurement_units', 'measurement_units.id', '=', 'legacy.measurement_unit_id')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->join('warehouses', 'warehouses.id', '=', 'inventory_movements.warehouse_id')
             ->leftJoin('branches', 'branches.id', '=', 'warehouses.branch_id')
@@ -298,11 +315,11 @@ class AdminDataTableController extends Controller
             ->when(request()->filled('warehouse_id'), fn ($query) => $query->where('warehouses.id', request()->integer('warehouse_id')))
             ->when(request()->filled('category_id'), fn ($query) => $query->where('products.category_id', request()->integer('category_id')))
             ->when(request()->filled('product_id'), fn ($query) => $query->where('products.id', request()->integer('product_id')))
-            ->when(request()->filled('status'), fn ($query) => $query->where('products.is_active', request()->boolean('status')))
+            ->when(request()->filled('status'), fn ($query) => $query->where('products.active', request()->boolean('status')))
             ->groupBy(
                 'products.id',
                 'products.name',
-                'products.is_active',
+                'products.active',
                 'measurement_units.abbreviation',
                 'categories.name',
                 'warehouses.id',
@@ -398,7 +415,7 @@ class AdminDataTableController extends Controller
     {
         $rows = InventoryMovement::query()
             ->select([
-                DB::raw('COALESCE(presentation_name, "Unidad base") as presentation_name'),
+                DB::raw("COALESCE(presentation_name, 'Unidad base') as presentation_name"),
                 'units_per_package',
                 DB::raw('SUM(package_quantity) as packages'),
                 DB::raw('SUM(quantity) as units'),

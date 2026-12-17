@@ -12,31 +12,20 @@
     <dt class="col-sm-3">Nombre</dt>
     <dd class="col-sm-9">{{ $product->name }}</dd>
 
-    <dt class="col-sm-3">Categoria</dt>
-    <dd class="col-sm-9">{{ $product->category?->name }}</dd>
-
-    <dt class="col-sm-3">Unidad de medida</dt>
-    <dd class="col-sm-9">{{ $product->measurementUnit ? $product->measurementUnit->name.' ('.$product->measurementUnit->abbreviation.')' : '-' }}</dd>
-
-    <dt class="col-sm-3">Codigo de barras</dt>
-    <dd class="col-sm-9">{{ $product->barcode ?: '-' }}</dd>
-
-    <dt class="col-sm-3">Descripcion</dt>
-    <dd class="col-sm-9">{{ $product->description ?: 'Sin descripcion' }}</dd>
-
-    <dt class="col-sm-3">Precio compra</dt>
-    <dd class="col-sm-9">{{ money_format_decimal($product->purchase_price) }}</dd>
-
-    <dt class="col-sm-3">Precio venta</dt>
-    <dd class="col-sm-9">{{ money_format_decimal($product->sale_price) }}</dd>
-
-    <dt class="col-sm-3">Stock minimo</dt>
-    <dd class="col-sm-9">{{ $product->minimum_stock }}</dd>
-
+    <dt class="col-sm-3">Tipo de producto</dt>
+    <dd class="col-sm-9">{{ $product->productType?->name ?? '—' }}</dd>
+    <dt class="col-sm-3">Categoría</dt>
+    <dd class="col-sm-9">{{ $product->category?->display_name }}</dd>
+    <dt class="col-sm-3">Marca</dt>
+    <dd class="col-sm-9">{{ $product->brand?->name ?? '—' }}</dd>
+    <dt class="col-sm-3">Laboratorio</dt>
+    <dd class="col-sm-9">{{ $product->manufacturer?->name ?? '—' }}</dd>
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">{{ $product->description ?: 'Sin descripción' }}</dd>
     <dt class="col-sm-3">Estado</dt>
     <dd class="col-sm-9">
-        <span class="badge text-bg-{{ $product->is_active ? 'success' : 'secondary' }}">
-            {{ $product->is_active ? 'Activo' : 'Inactivo' }}
+        <span class="badge text-bg-{{ $product->active ? 'success' : 'secondary' }}">
+            {{ $product->active ? 'Activo' : 'Inactivo' }}
         </span>
     </dd>
 </dl>

@@ -21,6 +21,7 @@ class AuditController extends Controller
         \App\Models\Customer::class => 'Clientes',
         \App\Models\Branch::class => 'Sucursales',
         \App\Models\Warehouse::class => 'Almacenes',
+        \App\Models\WarehouseLocation::class => 'Ubicaciones',
         \App\Models\PointOfSale::class => 'Puntos de venta',
         \App\Models\Purchase::class => 'Compras',
         \App\Models\PurchaseDetail::class => 'Detalle de compra',

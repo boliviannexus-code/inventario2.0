@@ -14,9 +14,9 @@ class ProductMeasurementUnitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_can_be_created_with_measurement_unit(): void
+    public function test_general_product_does_not_store_unit_or_prices_from_old_requests(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
         $permissions = ['products.view', 'products.create'];
 
         foreach ($permissions as $permission) {
@@ -25,8 +25,8 @@ class ProductMeasurementUnitTest extends TestCase
 
         $user->givePermissionTo($permissions);
 
-        $category = Category::factory()->create();
-        $unit = MeasurementUnit::factory()->create([
+        $category = Category::factory()->recycle($user->company)->create();
+        $unit = MeasurementUnit::factory()->recycle($user->company)->create([
             'name' => 'Caja',
             'abbreviation' => 'cja',
         ]);
@@ -48,13 +48,12 @@ class ProductMeasurementUnitTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('success', true);
 
-        $this->assertDatabaseHas('products', [
-            'name' => 'Producto por caja',
-            'measurement_unit_id' => $unit->id,
-        ]);
-
-        $product = Product::query()->where('name', 'Producto por caja')->firstOrFail();
-
-        $this->assertTrue($product->measurementUnit->is($unit));
+        $product = Product::sole();
+        $this->assertSame('Producto por caja', $product->name);
+        $this->assertNull($product->legacyDetail);
+        $this->getJson(route('api.v1.products.show', $product))->assertOk()
+            ->assertJsonMissingPath('data.measurement_unit_id')
+            ->assertJsonMissingPath('data.purchase_price')
+            ->assertJsonMissingPath('data.barcode');
     }
 }

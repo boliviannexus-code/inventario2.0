@@ -25,6 +25,37 @@ class CategoryService
         return $this->categories->active();
     }
 
+    public function selectedParent(\Illuminate\Http\Request $request): ?Category
+    {
+        $id = $request->validate(['parent_id' => ['nullable', 'integer', 'min:1']])['parent_id'] ?? null;
+
+        return $id === null ? null : CompanyContext::scope(Category::query())->findOrFail($id);
+    }
+
+    public function parents(?Category $category = null): Collection
+    {
+        $all = Category::where('company_id', $category?->company_id ?? CompanyContext::id())
+            ->with('parent:id,name')->orderBy('name')->get();
+        if (! $category) {
+            return $all;
+        }
+        $children = $all->groupBy('parent_id');
+        $excluded = [];
+        $queue = [$category->id];
+        while ($queue) {
+            $id = array_pop($queue);
+            if (isset($excluded[$id])) {
+                continue;
+            }
+            $excluded[$id] = true;
+            foreach ($children->get($id, []) as $child) {
+                $queue[] = $child->id;
+            }
+        }
+
+        return $all->reject(fn ($item) => isset($excluded[$item->id]));
+    }
+
     public function create(array $data): Category
     {
         $category = $this->categories->create(CompanyContext::applyToData($this->normalize($data, true)));
@@ -45,6 +76,8 @@ class CategoryService
 
     public function delete(Category $category): bool
     {
+        abort_if($category->children()->exists(), 422, 'Reasigne las subcategorías antes de eliminar esta categoría.');
+        abort_if($category->products()->exists(), 422, 'Reasigne los productos antes de eliminar esta categoría.');
         $deleted = $this->categories->delete($category);
 
         Log::warning('Category deleted', ['category_id' => $category->id]);
@@ -54,10 +87,10 @@ class CategoryService
 
     private function normalize(array $data, ?bool $defaultActive = null): array
     {
-        if (array_key_exists('is_active', $data)) {
-            $data['is_active'] = (bool) $data['is_active'];
+        if (array_key_exists('active', $data)) {
+            $data['active'] = (bool) $data['active'];
         } elseif ($defaultActive !== null) {
-            $data['is_active'] = $defaultActive;
+            $data['active'] = $defaultActive;
         }
 
         return $data;

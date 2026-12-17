@@ -54,7 +54,7 @@ class PurchaseCreateTest extends TestCase
         $branch = Branch::factory()->create(['company_id' => $company->id]);
         $warehouse = Warehouse::factory()->for($branch)->create(['company_id' => $company->id]);
         $supplier = Supplier::factory()->create(['company_id' => $warehouse->company_id]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'purchase_price' => 25.50]);
+        $product = Product::factory()->withLegacyDetails(['purchase_price' => 25.50])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Caja x 10',

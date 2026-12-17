@@ -11,6 +11,8 @@
         <div class="invalid-feedback" data-error-for="abbreviation"></div>
     </div>
 
+    @include('measurement-units.partials.type')
+
     <div class="col-12">
         <input type="hidden" name="is_active" value="0">
         <div class="form-check form-switch">

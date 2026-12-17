@@ -12,7 +12,7 @@ class ProductRepository
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
         return Product::query()
-            ->with(['category', 'measurementUnit', 'media'])
+            ->with(['category', 'productType', 'brand', 'manufacturer', 'media'])
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
             ->latest()
             ->paginate($perPage);
@@ -23,21 +23,21 @@ class ProductRepository
         return Product::query()
             ->with('media')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->where('active', true)
             ->orderBy('name')
             ->get();
     }
 
     public function create(array $data): Product
     {
-        return Product::create($data)->load(['category', 'measurementUnit', 'media']);
+        return Product::create($data)->load(['category', 'productType', 'brand', 'manufacturer', 'media']);
     }
 
     public function update(Product $product, array $data): Product
     {
         $product->update($data);
 
-        return $product->refresh()->load(['category', 'measurementUnit', 'media']);
+        return $product->refresh()->load(['category', 'productType', 'brand', 'manufacturer', 'media']);
     }
 
     public function delete(Product $product): bool

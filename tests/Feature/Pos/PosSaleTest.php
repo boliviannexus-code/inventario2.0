@@ -37,7 +37,7 @@ class PosSaleTest extends TestCase
             'user_id' => $user->id,
             'status' => 'open',
         ]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Caja x 10',
@@ -118,11 +118,7 @@ class PosSaleTest extends TestCase
             'company_id' => $user->company_id,
             'abbreviation' => 'U',
         ]);
-        $product = Product::factory()->create([
-            'company_id' => $user->company_id,
-            'measurement_unit_id' => $unit->id,
-            'name' => 'Producto con stock visible',
-        ]);
+        $product = Product::factory()->withLegacyDetails(['measurement_unit_id' => $unit->id])->create(['company_id' => $user->company_id, 'name' => 'Producto con stock visible']);
         $presentation = Presentation::factory()->create([
             'company_id' => $user->company_id,
             'name' => 'Unidad',
@@ -170,13 +166,7 @@ class PosSaleTest extends TestCase
             'name' => 'Unidad',
             'units_per_package' => 1,
         ]);
-        $product = Product::factory()->create([
-            'company_id' => $user->company_id,
-            'category_id' => $category->id,
-            'measurement_unit_id' => $unit->id,
-            'name' => 'Agua personal',
-            'sale_price' => 4,
-        ]);
+        $product = Product::factory()->withLegacyDetails(['measurement_unit_id' => $unit->id, 'sale_price' => 4])->create(['company_id' => $user->company_id, 'category_id' => $category->id, 'name' => 'Agua personal']);
         Product::factory()->create([
             'company_id' => $otherCategory->company_id,
             'category_id' => $otherCategory->id,
@@ -228,12 +218,7 @@ class PosSaleTest extends TestCase
             'name' => 'Unidad',
             'units_per_package' => 1,
         ]);
-        Product::factory()->create([
-            'company_id' => $user->company_id,
-            'category_id' => $category->id,
-            'measurement_unit_id' => $unit->id,
-            'name' => 'Sin stock unitario',
-        ]);
+        Product::factory()->withLegacyDetails(['measurement_unit_id' => $unit->id])->create(['company_id' => $user->company_id, 'category_id' => $category->id, 'name' => 'Sin stock unitario']);
 
         $this
             ->actingAs($user)
@@ -289,7 +274,7 @@ class PosSaleTest extends TestCase
             'document_number' => '789456',
             'is_active' => true,
         ]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -346,7 +331,7 @@ class PosSaleTest extends TestCase
             'user_id' => $user->id,
             'status' => 'open',
         ]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -406,7 +391,7 @@ class PosSaleTest extends TestCase
             'user_id' => $user->id,
             'status' => 'open',
         ]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -519,7 +504,7 @@ class PosSaleTest extends TestCase
         ]);
         $cash = PaymentMethod::query()->firstOrCreate(['name' => 'Efectivo', 'company_id' => $warehouse->company_id], ['is_active' => true]);
         $qr = PaymentMethod::query()->firstOrCreate(['name' => 'QR', 'company_id' => $warehouse->company_id], ['is_active' => true]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -592,7 +577,7 @@ class PosSaleTest extends TestCase
             'status' => 'open',
         ]);
         $cash = PaymentMethod::query()->firstOrCreate(['name' => 'Efectivo', 'company_id' => $warehouse->company_id], ['is_active' => true]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 15]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 15])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -652,7 +637,7 @@ class PosSaleTest extends TestCase
             'status' => 'open',
         ]);
         $cash = PaymentMethod::query()->firstOrCreate(['name' => 'Efectivo', 'company_id' => $warehouse->company_id], ['is_active' => true]);
-        $product = Product::factory()->create(['company_id' => $warehouse->company_id, 'sale_price' => 3]);
+        $product = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $warehouse->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $warehouse->company_id,
             'name' => 'Unidad',
@@ -727,8 +712,8 @@ class PosSaleTest extends TestCase
             'user_id' => $secondUser->id,
             'status' => 'open',
         ]);
-        $firstProduct = Product::factory()->create(['company_id' => $firstUser->company_id, 'sale_price' => 3]);
-        $secondProduct = Product::factory()->create(['company_id' => $firstUser->company_id, 'sale_price' => 3]);
+        $firstProduct = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $firstUser->company_id]);
+        $secondProduct = Product::factory()->withLegacyDetails(['sale_price' => 3])->create(['company_id' => $firstUser->company_id]);
         $presentation = Presentation::factory()->create([
             'company_id' => $firstUser->company_id,
             'name' => 'Unidad',

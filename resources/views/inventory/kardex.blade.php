@@ -82,7 +82,7 @@
                 {"data":"branch_name","name":"branches.name","defaultContent":"-"},
                 {"data":"product_name","name":"products.name"},
                 {"data":"category_name","name":"categories.name","defaultContent":"-"},
-                {"data":"status","name":"products.is_active","orderable":false,"searchable":false},
+                {"data":"status","name":"products.active","orderable":false,"searchable":false},
                 {"data":"entries","name":"entries","className":"text-end","searchable":false},
                 {"data":"exits","name":"exits","className":"text-end","searchable":false},
                 {"data":"balance","name":"balance","className":"text-end","searchable":false},

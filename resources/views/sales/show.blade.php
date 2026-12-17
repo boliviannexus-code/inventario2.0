@@ -123,11 +123,15 @@
     </div>
 
     <x-ui.table-card title="Ventas de la caja" class="mt-3">
+        <x-slot:actions>
+            <input class="form-control" type="search" data-sale-search placeholder="Buscar producto o comprobante" aria-label="Buscar producto o comprobante">
+        </x-slot:actions>
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
                     <th>Fecha</th>
                     <th>Comprobante</th>
+                    <th>Productos</th>
                     <th>Estado</th>
                     <th>Pagos</th>
                     <th class="text-end">Total</th>
@@ -136,9 +140,10 @@
             </thead>
             <tbody>
                 @forelse (($cashSummary['sales'] ?? []) as $sale)
-                    <tr>
+                    <tr data-sale-row>
                         <td>{{ $sale->sale_date?->format('Y-m-d H:i') }}</td>
                         <td class="fw-semibold">{{ $sale->receipt_number }}</td>
+                        <td>{{ $sale->details->pluck('product.display_name')->filter()->implode(', ') }}</td>
                         <td>
                             @if ($sale->status === 'voided')
                                 <span class="badge text-bg-danger">Anulada</span>
@@ -169,7 +174,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td class="text-center text-body-secondary py-4" colspan="6">Sin ventas registradas.</td>
+                        <td class="text-center text-body-secondary py-4" colspan="7">Sin ventas registradas.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -84,16 +84,16 @@
                                         @foreach ($products as $product)
                                             @php
                                                 $available = $stockAvailability[$product->id]['stock'] ?? 0;
-                                                $unit = $product->measurementUnit?->abbreviation ?? 'u';
+                                                $unit = $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u';
                                             @endphp
                                             <option
                                                 value="{{ $product->id }}"
-                                                data-name="{{ $product->name }}"
-                                                data-price="{{ $product->sale_price }}"
+                                                data-name="{{ $product->display_name }}"
+                                                data-price="{{ $product->legacyDetail?->sale_price }}"
                                                 data-unit="{{ $unit }}"
                                                 data-stock="{{ $available }}"
                                             >
-                                                {{ $product->name }} - {{ $available }} {{ $unit }}
+                                                {{ $product->display_name }} - {{ $available }} {{ $unit }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -165,9 +165,9 @@
                                                     @php
                                                         $unitAvailability = collect($stockAvailability[$product->id]['presentations'] ?? [])->firstWhere('id', $quickUnitPresentation->id);
                                                         $unitStock = (int) ($unitAvailability['packages'] ?? 0);
-                                                        $unitLabel = $product->measurementUnit?->abbreviation ?? 'u';
+                                                        $unitLabel = $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u';
                                                         $enabled = $unitStock > 0;
-                                                        $words = preg_split('/\s+/', trim($product->name)) ?: [];
+                                                        $words = preg_split('/\s+/', trim($product->display_name)) ?: [];
                                                         $initials = collect($words)->filter()->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
                                                         $initials = $initials !== '' ? $initials : 'P';
                                                     @endphp
@@ -177,16 +177,16 @@
                                                         data-pos-quick-product
                                                         data-product-id="{{ $product->id }}"
                                                         data-presentation-id="{{ $quickUnitPresentation->id }}"
-                                                        data-product-name="{{ $product->name }}"
+                                                        data-product-name="{{ $product->display_name }}"
                                                         data-presentation-name="{{ $quickUnitPresentation->name }}"
-                                                        data-price="{{ $product->sale_price }}"
+                                                        data-price="{{ $product->legacyDetail?->sale_price }}"
                                                         data-unit="{{ $unitLabel }}"
                                                         data-stock="{{ $unitStock }}"
                                                         @disabled(! $enabled)
                                                     >
                                                         <span class="pos-product-image">
                                                             @if ($product->image_url)
-                                                                <img src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                                                <img src="{{ $product->image_url }}" alt="{{ $product->display_name }}">
                                                             @else
                                                                 <span class="pos-product-initials">{{ $initials }}</span>
                                                             @endif
@@ -194,9 +194,9 @@
                                                                 <span class="pos-product-overlay">Sin stock</span>
                                                             @endif
                                                         </span>
-                                                        <span class="pos-product-name">{{ $product->name }}</span>
+                                                        <span class="pos-product-name">{{ $product->display_name }}</span>
                                                         <span class="pos-product-meta">
-                                                            {{ money_format_decimal($product->sale_price) }} · {{ $unitStock }} {{ $unitLabel }}
+                                                            {{ $product->legacyDetail ? money_format_decimal($product->legacyDetail->sale_price) : 'Ingresar precio' }} · {{ $unitStock }} {{ $unitLabel }}
                                                         </span>
                                                     </button>
                                                 @endforeach
@@ -382,7 +382,7 @@
                         <div class="text-body-secondary small" data-pos-calculation></div>
                     </td>
                     <td class="pos-number-cell"><input class="form-control form-control-sm text-end" type="number" min="1" step="1" data-pos-line-quantity></td>
-                    <td class="pos-money-cell"><input class="form-control form-control-sm text-end" type="number" min="0" step="0.01" data-pos-line-price></td>
+                    <td class="pos-money-cell"><input class="form-control form-control-sm text-end" type="number" min="0" step="0.01" data-pos-line-price required></td>
                     <td class="pos-money-cell"><input class="form-control form-control-sm text-end" type="number" min="0" step="0.01" value="0" data-pos-line-discount></td>
                     <td class="text-end fw-semibold pos-subtotal-cell" data-pos-line-subtotal>0.00</td>
                     <td class="text-end">

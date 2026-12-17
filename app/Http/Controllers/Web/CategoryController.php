@@ -18,12 +18,12 @@ class CategoryController extends Controller
         private readonly CategoryService $categories
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $this->authorize('viewAny', Category::class);
 
         return view('categories.index', [
-            'categories' => $this->categories->paginate(),
+            'parent' => $this->categories->selectedParent($request),
         ]);
     }
 
@@ -32,10 +32,10 @@ class CategoryController extends Controller
         $this->authorize('create', Category::class);
 
         if ($request->ajax()) {
-            return view('categories.partials.create-form');
+            return view('categories.partials.create-form', ['parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
         }
 
-        return view('categories.create');
+        return view('categories.create', ['parents' => $this->categories->parents(), 'selectedParent' => $this->categories->selectedParent($request)]);
     }
 
     public function store(StoreCategoryRequest $request): JsonResponse|RedirectResponse
@@ -53,7 +53,7 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories.index', ['parent_id' => $category->parent_id])
             ->with('success', 'Categoria creada correctamente.');
     }
 
@@ -73,10 +73,10 @@ class CategoryController extends Controller
         $this->authorize('update', $category);
 
         if ($request->ajax()) {
-            return view('categories.partials.edit-form', compact('category'));
+            return view('categories.partials.edit-form', ['category' => $category, 'parents' => $this->categories->parents($category)]);
         }
 
-        return view('categories.edit', compact('category'));
+        return view('categories.edit', ['category' => $category, 'parents' => $this->categories->parents($category)]);
     }
 
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse|RedirectResponse
@@ -96,7 +96,7 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories.index', ['parent_id' => $category->parent_id])
             ->with('success', 'Categoria actualizada correctamente.');
     }
 
@@ -107,7 +107,7 @@ class CategoryController extends Controller
         $this->categories->delete($category);
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories.index', ['parent_id' => $category->parent_id])
             ->with('success', 'Categoria eliminada correctamente.');
     }
 }

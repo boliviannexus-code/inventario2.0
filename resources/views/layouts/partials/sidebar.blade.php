@@ -1,5 +1,5 @@
 @php
-    $catalogOpen = request()->routeIs('products.*', 'product-presentations.*', 'categories.*', 'measurement-units.*', 'payment-methods.*', 'suppliers.*');
+    $catalogOpen = request()->routeIs('products.*', 'product-presentations.*', 'categories.*', 'manufacturers.*', 'brands.*', 'product-types.*', 'pharmaceutical-forms.*', 'concentrations.*', 'measurement-units.*', 'payment-methods.*', 'suppliers.*');
     $operationsOpen = request()->routeIs('companies.*', 'branches.*', 'warehouses.*', 'point-of-sales.*');
     $inventoryOpen = request()->routeIs('inventory.*', 'purchases.*');
     $salesOpen = request()->routeIs('pos.*', 'sales.*');
@@ -9,6 +9,11 @@
     $canCatalog = auth()->user()?->can('products.view')
         || auth()->user()?->can('product-presentations.view')
         || auth()->user()?->can('categories.view')
+        || auth()->user()?->can('manufacturers.view')
+        || auth()->user()?->can('brands.view')
+        || auth()->user()?->can('product-types.view')
+        || auth()->user()?->can('pharmaceutical-forms.view')
+        || auth()->user()?->can('concentrations.view')
         || auth()->user()?->can('measurement-units.view')
         || auth()->user()?->can('payment-methods.view')
         || auth()->user()?->can('suppliers.view');
@@ -97,6 +102,12 @@
                                             <span class="nav-link-title">Stock</span>
                                         </a>
                                     </li>
+                                    <li class="nav-item {{ request()->routeIs('inventory.locations.*') ? 'active' : '' }}">
+                                        <a class="nav-link" href="{{ route('inventory.locations.index') }}">
+                                            <span class="nav-link-icon"><i class="ti ti-map-pin"></i></span>
+                                            <span class="nav-link-title">Ubicaciones</span>
+                                        </a>
+                                    </li>
                                     <li class="nav-item {{ request()->routeIs('inventory.kardex') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('inventory.kardex') }}">
                                             <span class="nav-link-icon"><i class="ti ti-history"></i></span>
@@ -109,7 +120,7 @@
                                     <li class="nav-item {{ request()->routeIs('purchases.*') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('purchases.index') }}">
                                             <span class="nav-link-icon"><i class="ti ti-shopping-cart"></i></span>
-                                            <span class="nav-link-title">Compras</span>
+                                            <span class="nav-link-title">Ingreso</span>
                                         </a>
                                     </li>
                                 @endcan
@@ -162,6 +173,17 @@
                                         </a>
                                     </li>
                                 @endcan
+
+                                @foreach (['brands' => 'Marcas', 'manufacturers' => 'Laboratorios', 'product-types' => 'Tipos de producto', 'pharmaceutical-forms' => 'Formas farmacéuticas', 'concentrations' => 'Concentraciones'] as $slug => $label)
+                                    @can("$slug.view")
+                                        <li class="nav-item {{ request()->routeIs("$slug.*") ? 'active' : '' }}">
+                                            <a class="nav-link" href="{{ route("$slug.index") }}">
+                                                <span class="nav-link-icon"><i class="ti ti-pill"></i></span>
+                                                <span class="nav-link-title">{{ $label }}</span>
+                                            </a>
+                                        </li>
+                                    @endcan
+                                @endforeach
 
                                 @can('measurement-units.view')
                                     <li class="nav-item {{ request()->routeIs('measurement-units.*') ? 'active' : '' }}">

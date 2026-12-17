@@ -14,7 +14,7 @@ class MeasurementUnitCrudTest extends TestCase
 
     public function test_user_can_manage_measurement_units(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
         $permissions = [
             'measurement-units.view',
             'measurement-units.create',

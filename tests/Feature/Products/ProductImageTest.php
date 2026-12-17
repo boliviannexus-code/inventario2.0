@@ -3,7 +3,6 @@
 namespace Tests\Feature\Products;
 
 use App\Models\Category;
-use App\Models\MeasurementUnit;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,23 +20,17 @@ class ProductImageTest extends TestCase
         Storage::fake('public');
 
         $user = $this->userWithPermissions(['products.view', 'products.create']);
-        $category = Category::factory()->create();
-        $unit = MeasurementUnit::factory()->create();
+        $category = Category::factory()->recycle($user->company)->create();
 
         $this
             ->actingAs($user)
             ->withHeader('X-Requested-With', 'XMLHttpRequest')
             ->post(route('products.store'), [
                 'name' => 'Producto con imagen',
-                'barcode' => '1234567890123',
                 'category_id' => $category->id,
-                'measurement_unit_id' => $unit->id,
                 'description' => 'Imagen principal optimizada.',
                 'image' => UploadedFile::fake()->image('producto.jpg', 900, 700)->size(500),
-                'purchase_price' => 10,
-                'sale_price' => 15,
-                'minimum_stock' => 2,
-                'is_active' => true,
+                'active' => true,
             ])
             ->assertCreated()
             ->assertJsonPath('success', true);
@@ -45,7 +38,7 @@ class ProductImageTest extends TestCase
         $product = Product::query()->where('name', 'Producto con imagen')->firstOrFail();
         $media = $product->getFirstMedia(Product::IMAGE_COLLECTION);
 
-        $this->assertNull($product->image_path);
+        $this->assertStringEndsWith('.webp', $product->image);
         $this->assertNotNull($media);
         $this->assertSame(Product::IMAGE_COLLECTION, $media->collection_name);
         $this->assertSame('public', $media->disk);
@@ -61,22 +54,17 @@ class ProductImageTest extends TestCase
         Storage::fake('public');
 
         $user = $this->userWithPermissions(['products.update']);
-        $product = Product::factory()->create();
+        $product = Product::factory()->recycle($user->company)->create();
 
         $this
             ->actingAs($user)
             ->post(route('products.update', $product), [
                 '_method' => 'PUT',
                 'name' => $product->name,
-                'barcode' => $product->barcode,
                 'category_id' => $product->category_id,
-                'measurement_unit_id' => $product->measurement_unit_id,
                 'description' => $product->description,
                 'image' => UploadedFile::fake()->image('producto.png', 400, 400)->size(250),
-                'purchase_price' => $product->purchase_price,
-                'sale_price' => $product->sale_price,
-                'minimum_stock' => $product->minimum_stock,
-                'is_active' => true,
+                'active' => true,
             ])
             ->assertRedirect(route('products.index'));
 
@@ -92,15 +80,10 @@ class ProductImageTest extends TestCase
             ->post(route('products.update', $product), [
                 '_method' => 'PUT',
                 'name' => $product->name,
-                'barcode' => $product->barcode,
                 'category_id' => $product->category_id,
-                'measurement_unit_id' => $product->measurement_unit_id,
                 'description' => $product->description,
                 'remove_image' => true,
-                'purchase_price' => $product->purchase_price,
-                'sale_price' => $product->sale_price,
-                'minimum_stock' => $product->minimum_stock,
-                'is_active' => true,
+                'active' => true,
             ])
             ->assertRedirect(route('products.index'));
 
@@ -108,7 +91,7 @@ class ProductImageTest extends TestCase
 
         $this->assertFileDoesNotExist($firstPath);
         $this->assertFileDoesNotExist($firstConversionPath);
-        $this->assertNull($product->image_path);
+        $this->assertNull($product->image);
         $this->assertFalse($product->hasMedia(Product::IMAGE_COLLECTION));
     }
 
@@ -117,7 +100,7 @@ class ProductImageTest extends TestCase
      */
     private function userWithPermissions(array $permissions): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
 
         foreach ($permissions as $permission) {
             Permission::findOrCreate($permission);

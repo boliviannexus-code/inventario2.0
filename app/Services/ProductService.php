@@ -36,6 +36,7 @@ class ProductService
 
         if ($image instanceof UploadedFile) {
             $this->attachProductImage($product, $image);
+            $product->save();
             $product->load('media');
         }
 
@@ -53,10 +54,10 @@ class ProductService
         if ($image instanceof UploadedFile) {
             $this->deleteProductImage($product);
             $this->attachProductImage($product, $image);
-            $data['image_path'] = null;
+            $data['image'] = $product->image;
         } elseif ($removeImage) {
             $this->deleteProductImage($product);
-            $data['image_path'] = null;
+            $data['image'] = null;
         }
 
         $product = $this->products->update($product, CompanyContext::applyToData($this->normalize($data)));
@@ -79,10 +80,10 @@ class ProductService
 
     private function normalize(array $data, ?bool $defaultActive = null): array
     {
-        if (array_key_exists('is_active', $data)) {
-            $data['is_active'] = (bool) $data['is_active'];
+        if (array_key_exists('active', $data)) {
+            $data['active'] = (bool) $data['active'];
         } elseif ($defaultActive !== null) {
-            $data['is_active'] = $defaultActive;
+            $data['active'] = $defaultActive;
         }
 
         return $data;
@@ -90,18 +91,20 @@ class ProductService
 
     private function attachProductImage(Product $product, UploadedFile $image): void
     {
-        $product
+        $media = $product
             ->addMedia($image)
             ->usingName($product->name)
             ->toMediaCollection(Product::IMAGE_COLLECTION, 'public');
+
+        $product->image = $media->getPathRelativeToRoot(Product::IMAGE_CONVERSION);
     }
 
     private function deleteProductImage(Product $product): void
     {
         $product->clearMediaCollection(Product::IMAGE_COLLECTION);
 
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
         }
     }
 }

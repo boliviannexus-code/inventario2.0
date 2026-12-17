@@ -38,7 +38,7 @@ class AdminDataTablesTest extends TestCase
 
         Product::factory()
             ->for(Category::factory())
-            ->for(MeasurementUnit::factory())
+            ->withLegacyDetails(['measurement_unit_id' => MeasurementUnit::factory()->create()->id])
             ->create();
 
         foreach ([

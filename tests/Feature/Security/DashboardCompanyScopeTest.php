@@ -27,10 +27,10 @@ class DashboardCompanyScopeTest extends TestCase
         $user = User::factory()->create(['company_id' => $company->id]);
         $user->givePermissionTo('dashboard.view');
 
-        Product::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Product::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
+        Product::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Product::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
 
         $this
             ->actingAs($user)
@@ -54,10 +54,10 @@ class DashboardCompanyScopeTest extends TestCase
         $user = User::factory()->create(['company_id' => null]);
         $user->assignRole('super_admin');
 
-        Product::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Product::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
+        Product::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Product::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
 
         $this
             ->actingAs($user)
@@ -78,10 +78,10 @@ class DashboardCompanyScopeTest extends TestCase
         $user = User::factory()->create(['company_id' => $company->id]);
         $user->assignRole('super_admin');
 
-        Product::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Product::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $company->id, 'is_active' => true]);
-        Category::factory()->create(['company_id' => $otherCompany->id, 'is_active' => true]);
+        Product::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Product::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $company->id, 'active' => true]);
+        Category::factory()->create(['company_id' => $otherCompany->id, 'active' => true]);
 
         $this
             ->actingAs($user)

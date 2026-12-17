@@ -1,0 +1,5476 @@
+[
+ [
+  "J0501",
+  "Abacavir",
+  "Comprimido",
+  "300 mg",
+  "J05AF06"
+ ],
+ [
+  "J0550",
+  "Abacavir sulfato + Lamivudina",
+  "Comprimido dispersable",
+  "120 mg +60 mg",
+  "J05AR02"
+ ],
+ [
+  "L0209",
+  "Abiraterona Acetato",
+  "Comprimido",
+  "250 mg",
+  "L02BX03"
+ ],
+ [
+  "A0601",
+  "Aceite mineral",
+  "Emulsión oral",
+  "40%",
+  "A06AG06"
+ ],
+ [
+  "A1101",
+  "Aceite vitaminado (alimento)",
+  "Emulsión oral",
+  "Según disponibilidad",
+  "A11CB**"
+ ],
+ [
+  "C0301",
+  "Acetazolamida",
+  "Comprimido",
+  "250 mg",
+  "C03**"
+ ],
+ [
+  "V0301",
+  "Acetil Cisteina",
+  "Inyectable",
+  "10%",
+  "V03AB23"
+ ],
+ [
+  "D0603",
+  "Aciclovir",
+  "Crema dérmica",
+  "5%",
+  "D06BB03"
+ ],
+ [
+  "J0504",
+  "Aciclovir",
+  "Comprimido",
+  "400 mg",
+  "J05AB01"
+ ],
+ [
+  "J0530",
+  "Aciclovir",
+  "Suspensión",
+  "200 mg/5 mi",
+  "J05AB01"
+ ],
+ [
+  "J0542",
+  "Aciclovir",
+  "Comprimido",
+  "200 mg",
+  "J05AB01"
+ ],
+ [
+  "J0543",
+  "Aciclovir",
+  "Comprimido",
+  "800 mg",
+  "J05AB01"
+ ],
+ [
+  "J0544",
+  "Aciclovir",
+  "Inyectable",
+  "250 mg",
+  "J05AB01"
+ ],
+ [
+  "J0545",
+  "Aciclovir",
+  "Inyectable",
+  "500 mg",
+  "J05AB01"
+ ],
+ [
+  "S0101",
+  "Aciclovir",
+  "Crema o Pomada oftálmica",
+  "3%",
+  "S01AD03"
+ ],
+ [
+  "G0101",
+  "Ácido acético (Ácido tricloroacético)",
+  "Solución tópica",
+  "50%",
+  "G01AD02"
+ ],
+ [
+  "B0101",
+  "Ácido acetil salicilico",
+  "Comprimido",
+  "100 mg",
+  "B01AC06"
+ ],
+ [
+  "N0201",
+  "Ácido acetil salicilico",
+  "Comprimido",
+  "500 mg",
+  "N02BA01"
+ ],
+ [
+  "M0503",
+  "Ácido Alendrónico (Alendronato)",
+  "Comprimido",
+  "70 mg",
+  "M05BA04"
+ ],
+ [
+  "B0201",
+  "Ácido aminocapróico",
+  "Inyectable",
+  "2g /10 mi",
+  "B02AA01"
+ ],
+ [
+  "A1102",
+  "Ácido Ascorbico (Vitamina C)",
+  "Inyectable",
+  "500 mg/ml (2 mi)",
+  "A11GA01"
+ ],
+ [
+  "A1103",
+  "Ácido Ascórbico (Vitamina C)",
+  "Solución oral gotas",
+  "Según disponibilidad",
+  "A11GA01"
+ ],
+ [
+  "V0318",
+  "Acido dimercaptosuccinico",
+  "Capsula",
+  "200 mg",
+  "V03AX"
+ ],
+ [
+  "V0317",
+  "Acido dimercaptosuccinico",
+  "Capsula",
+  "100 mg",
+  "V03AX"
+ ],
+ [
+  "B0301",
+  "Ácido fólico",
+  "Comprimido",
+  "5mg",
+  "B03BB01"
+ ],
+ [
+  "B0310",
+  "Ácido Fólico",
+  "Comprimido",
+  "800 mcg",
+  "B03BB01"
+ ],
+ [
+  "V0812",
+  "Ácido Gadotérico",
+  "Inyectable",
+  "0.5 mmol/ml",
+  "V08CA02"
+ ],
+ [
+  "J0101",
+  "Ácido nalidixico",
+  "Comprimido",
+  "500 mg",
+  "J01MB02"
+ ],
+ [
+  "J0102",
+  "Ácido nalidixico",
+  "Suspensión",
+  "250 mg/5 mi",
+  "J01MB02"
+ ],
+ [
+  "J0103",
+  "Ácido nalidixico",
+  "Suspensión",
+  "125 mg/5 mi",
+  "J01MB02"
+ ],
+ [
+  "J0411",
+  "Acido p-aminosalicilico",
+  "Polvo para solución oral",
+  "4g",
+  "J04AA01"
+ ],
+ [
+  "D0101",
+  "Ácido salicilico",
+  "Solución tópica",
+  "5%",
+  "D01AE12"
+ ],
+ [
+  "B0206",
+  "Ácido Tranexámico",
+  "Inyectable",
+  "500 mg",
+  "B02AA02"
+ ],
+ [
+  "B0207",
+  "Ácido Tranexámico",
+  "Comprimido",
+  "500 mg",
+  "B02AA02"
+ ],
+ [
+  "A0501",
+  "Ácido Ursodeoxicólico",
+  "Cápsula",
+  "250 mg",
+  "A05AA02"
+ ],
+ [
+  "N0301",
+  "Ácido Valpróico ó Valproato sódico",
+  "Jarabe o Solución oral",
+  "200 mg/5 mi",
+  "N03AG01"
+ ],
+ [
+  "N0302",
+  "Ácido Valpróico ó Valproato sódico",
+  "Jarabe o Solución oral",
+  "250 mg/5 mi",
+  "N03AG01"
+ ],
+ [
+  "N0303",
+  "Ácido Valpróico ó Valproato sódico",
+  "Cápsula o Comprimido",
+  "500 mg",
+  "N03AG01"
+ ],
+ [
+  "N0322",
+  "Ácido Valpróico ó Valproato sódico",
+  "Jarabe o Solución oral",
+  "200 mg/ml",
+  "N03AG01"
+ ],
+ [
+  "M0504",
+  "Ácido Zoledrónico",
+  "Inyectable",
+  "4mg",
+  "M05BA08"
+ ],
+ [
+  "C0101",
+  "Adenosina",
+  "Inyectable",
+  "6 mg/2 mi",
+  "C01EB10"
+ ],
+ [
+  "B0512",
+  "Agentes con gelatina",
+  "Solución parenteral de gran volúmen",
+  "Según disponibilidad",
+  "B05AA06"
+ ],
+ [
+  "B0501",
+  "Agua para Inyección",
+  "Inyectable",
+  "5 mi",
+  "B05X**"
+ ],
+ [
+  "P0201",
+  "Albendazol",
+  "Comprimido",
+  "200 mg",
+  "P02CA03"
+ ],
+ [
+  "P0202",
+  "Albendazol",
+  "Suspensión",
+  "200 mg/5 mi",
+  "P02CA03"
+ ],
+ [
+  "B0502",
+  "Albúmina humana",
+  "Inyectable",
+  "20%",
+  "B05AA01"
+ ],
+ [
+  "D0801",
+  "Alcohol etílico (Etanol)",
+  "Solución 11",
+  "70% a 95%",
+  "D08AX08"
+ ],
+ [
+  "V0602",
+  "Alimentos Terapéutico Listo para Uso (ATLU)",
+  "Polvo, pasta o Granulado según disponibilidad",
+  "Según concentración estándar",
+  "V06DB**"
+ ],
+ [
+  "M0401",
+  "Alopurinol",
+  "Comprimido",
+  "300 mg",
+  "M04AA01"
+ ],
+ [
+  "N0501",
+  "Alprazolam",
+  "Comprimido ranurado",
+  "0,5 mg",
+  "N05BA12"
+ ],
+ [
+  "J0201",
+  "Amfotericlna B",
+  "Inyectable",
+  "50 mg",
+  "J02AA01"
+ ],
+ [
+  "J0104",
+  "Amikacina",
+  "Inyectable",
+  "500mg 12 mi",
+  "J01GB06"
+ ],
+ [
+  "B0503",
+  "Aminoácidos",
+  "Solución parenteral de gran volumen",
+  "10%",
+  "B05BA01"
+ ],
+ [
+  "R0301",
+  "Aminofilina",
+  "Inyectable",
+  "250 mg/10ml",
+  "R03DA05"
+ ],
+ [
+  "R0302",
+  "Aminofilina",
+  "Comprimido",
+  "200 mg",
+  "R03DA05"
+ ],
+ [
+  "C0102",
+  "Amiodarona (clorhidrato)",
+  "Comprimido",
+  "200 mg",
+  "C01BD01"
+ ],
+ [
+  "C0103",
+  "Amiodarona (clorhidrato)",
+  "Inyectable",
+  "50 mg/ml",
+  "C01BD01"
+ ],
+ [
+  "N0601",
+  "Amitriptilina",
+  "Comprimido ranurado",
+  "25 mg",
+  "N06AA09"
+ ],
+ [
+  "C0807",
+  "Amlodipina",
+  "Comprimido",
+  "10 mg",
+  "C08CA01"
+ ],
+ [
+  "J0105",
+  "Amoxicilina",
+  "Comprimido",
+  "ig",
+  "J01CA04"
+ ],
+ [
+  "J0106",
+  "Amoxicilina",
+  "Comprimido",
+  "500 mg",
+  "J01CA04"
+ ],
+ [
+  "J0108",
+  "Amoxicilina",
+  "Inyectable",
+  "ig",
+  "J01CA04"
+ ],
+ [
+  "J0157",
+  "Amoxicilina",
+  "Suspensión",
+  "500 mg/5 mi",
+  "J01CA04"
+ ],
+ [
+  "J0109",
+  "Amoxicilina + inhibidor betalactamasa",
+  "Comprimido",
+  "500 mg + Según disponibilidad",
+  "J01CR02"
+ ],
+ [
+  "J0110",
+  "Amoxicilina + inhibidor betalactamasa",
+  "Suspensión",
+  "250 mg + Según disponibilidad",
+  "J01CR02"
+ ],
+ [
+  "J0111",
+  "Amoxicilina + inhibidor betalactamasa",
+  "Inyectable",
+  "1 g +Según disponibilidad",
+  "J01CR02"
+ ],
+ [
+  "J0171",
+  "Amoxicilina + inhibidor betalactamasa",
+  "Comprimido",
+  "875 mg + Según disponibilidad",
+  "J01CR02"
+ ],
+ [
+  "J0112",
+  "Ampicilina",
+  "Inyectable",
+  "ig",
+  "J01CA01"
+ ],
+ [
+  "L0201",
+  "Anastrozol",
+  "Comprimido",
+  "1 mg",
+  "L02BG03"
+ ],
+ [
+  "R0501",
+  "Antigripal (Paracetamol + Antihistaminico + Vasoconstrictor con o sin Cafeína)",
+  "Comprimido",
+  "Según disponibilidad",
+  "R05X**"
+ ],
+ [
+  "J0601",
+  "Antitoxina tetánica",
+  "Inyectable",
+  "Norma PAI según disponibilidad",
+  "J06AA02"
+ ],
+ [
+  "N0515",
+  "Aripiprazol",
+  "Comprimido",
+  "10 mg",
+  "N05AX12"
+ ],
+ [
+  "N0516",
+  "Aripiprazol",
+  "Comprimido",
+  "15 mg",
+  "N05AX12"
+ ],
+ [
+  "P0123",
+  "Artemeter + Lumefantrina",
+  "Comprimido",
+  "20 mg + 120 mg",
+  "P01BF01"
+ ],
+ [
+  "P0101",
+  "Artes un ato",
+  "Comprimido",
+  "50 mg",
+  "P01BE03"
+ ],
+ [
+  "P0124",
+  "Artesunato",
+  "Inyectable",
+  "60 mg",
+  "P01BE03"
+ ],
+ [
+  "P0121",
+  "Artesunato + Mefloquina",
+  "Comprimido",
+  "25 mg + 55 mg",
+  "P01BE03"
+ ],
+ [
+  "P0122",
+  "Artesunato + Mefloquina",
+  "Comprimido",
+  "100mg + 220 mg",
+  "P01BE03"
+ ],
+ [
+  "L0121",
+  "Asparaginasa",
+  "Inyectable",
+  "10.000 Ul",
+  "L01XX02"
+ ],
+ [
+  "J0531",
+  "Atazanavir (sulfato)",
+  "Cápsula o Comprimido",
+  "300 mg",
+  "J05AE08"
+ ],
+ [
+  "J0539",
+  "Atazanavir + Ritonavir",
+  "Cápsula o Comprimido",
+  "300 mg +100mg",
+  "J05AR23"
+ ],
+ [
+  "C0701",
+  "Atenolol",
+  "Comprimido ranurado",
+  "100 mg",
+  "C07AB03"
+ ],
+ [
+  "C1001",
+  "Atorvastatina",
+  "Comprimido",
+  "10 mg",
+  "C10AA05"
+ ],
+ [
+  "C1005",
+  "Atorvastatina",
+  "Comprimido",
+  "20 mg",
+  "C10AA05"
+ ],
+ [
+  "M0301",
+  "Atracurio besilato",
+  "Inyectable",
+  "10 mg/ml",
+  "M03AC04"
+ ],
+ [
+  "A0301",
+  "Atropina sulfato",
+  "Inyectable",
+  "1 mg/ml",
+  "A03BA01"
+ ],
+ [
+  "S0102",
+  "Atropina sulfato",
+  "Solución oftálmica",
+  "1%",
+  "S01FA01"
+ ],
+ [
+  "L0401",
+  "Azatioprina",
+  "Comprimido",
+  "50 mg",
+  "L04AX01"
+ ],
+ [
+  "L0402",
+  "Azatioprina",
+  "Inyectable",
+  "20 mg/ml",
+  "L04AX01"
+ ],
+ [
+  "J0113",
+  "Azitromicina",
+  "Comprimido",
+  "500 mg",
+  "J01FA10"
+ ],
+ [
+  "J0162",
+  "Azitromicina",
+  "Suspensión",
+  "200 mg/5 mi",
+  "J01FA10"
+ ],
+ [
+  "D0102",
+  "Bacitracina + Neomicina sulfato",
+  "Crema o Pomada",
+  "500UI+5mg/g",
+  "D01AA20"
+ ],
+ [
+  "L0409",
+  "Basiliximab",
+  "Polvo para inyectable",
+  "20 mg",
+  "L04AC02"
+ ],
+ [
+  "R0303",
+  "Beclometasona dipropionato",
+  "Aerosol",
+  "50 mcg/inhalación",
+  "R03BA01"
+ ],
+ [
+  "J0418",
+  "Bedaquilina",
+  "Comprimido",
+  "100 mg",
+  "J04AK05"
+ ],
+ [
+  "J0114",
+  "Bencilpenicilina benzatínlca",
+  "Inyectable",
+  "600.000 Ul",
+  "J01CE08"
+ ],
+ [
+  "J0115",
+  "Bencilpenicilina benzatínlca",
+  "Inyectable",
+  "1.200.000 Ul",
+  "J01CE08"
+ ],
+ [
+  "J0116",
+  "Bencilpenicilina benzatinica",
+  "Inyectable",
+  "2.400.000 Ul",
+  "J01CE08"
+ ],
+ [
+  "J0117",
+  "Bencilpenicilina procainica",
+  "Inyectable",
+  "400.000 Ul",
+  "J01CE09"
+ ],
+ [
+  "J0118",
+  "Bencilpenicilina procainica",
+  "Inyectable",
+  "800.000 Ul",
+  "J01CE10"
+ ],
+ [
+  "J0119",
+  "Bencilpenicilina sódica",
+  "Inyectable",
+  "1.000.000 Ul",
+  "J01CE01"
+ ],
+ [
+  "J0120",
+  "Bencilpenicilina sódica",
+  "Inyectable",
+  "30.000.000 Ul",
+  "J01CE01"
+ ],
+ [
+  "P0102",
+  "Benznidazol",
+  "Comprimido",
+  "100 mg",
+  "P01CA02"
+ ],
+ [
+  "P0125",
+  "Benznidazol",
+  "Comprimido",
+  "12,5 mg",
+  "P01CA02"
+ ],
+ [
+  "P0128",
+  "Benznidazol",
+  "Comprimido",
+  "50 mg",
+  "P01CA02"
+ ],
+ [
+  "P0301",
+  "Benzoato de bencilo",
+  "Solución o Loción",
+  "20% o 25%",
+  "P03AX01"
+ ],
+ [
+  "H0201",
+  "Betametasona (fosfato)",
+  "Inyectable",
+  "4mg",
+  "H02AB01"
+ ],
+ [
+  "D0701",
+  "Betametasona (valerato)",
+  "Crema o Pomada",
+  "0,1%",
+  "D07AC01"
+ ],
+ [
+  "L0136",
+  "Bevacizumab",
+  "Inyectable",
+  "25 mg/ml",
+  "L01FG01"
+ ],
+ [
+  "L0212",
+  "Bicalutamida",
+  "Comprimido",
+  "50 mg",
+  "L02BB03"
+ ],
+ [
+  "A0101",
+  "Bicarbonato de sodio",
+  "Polvo",
+  "20 g",
+  "A01AB11"
+ ],
+ [
+  "B0504",
+  "Bicarbonato de sodio",
+  "Inyectable",
+  "8%",
+  "B05AXA02"
+ ],
+ [
+  "B0505",
+  "Bicarbonato de sodio p/hemodiálisis",
+  "Polvo",
+  "Frasco por 720 g",
+  "B05CB04"
+ ],
+ [
+  "N0401",
+  "Biperideno clorhidrato",
+  "Comprimido",
+  "4mg",
+  "N04AA02"
+ ],
+ [
+  "A0602",
+  "Bisacodilo",
+  "Comprimido",
+  "5mg",
+  "A06AB02"
+ ],
+ [
+  "C0706",
+  "Bisoprolol",
+  "Comprimido",
+  "5mg",
+  "C07AB07"
+ ],
+ [
+  "L0101",
+  "Bleomiclna",
+  "Inyectable",
+  "15 Ul",
+  "L01DC01"
+ ],
+ [
+  "L0155",
+  "Bortezomib",
+  "Polvo para inyectable",
+  "3,5 mg",
+  "L01XG01"
+ ],
+ [
+  "G0201",
+  "Bromocriptina",
+  "Comprimido",
+  "2,5 mg",
+  "G02CB01"
+ ],
+ [
+  "R0312",
+  "Budesonida",
+  "Aerosol",
+  "100 mcg",
+  "R03BA02"
+ ],
+ [
+  "N0101",
+  "Bupivacaina clorhidrato",
+  "Inyectable",
+  "0,5%",
+  "N01BB01"
+ ],
+ [
+  "N0102",
+  "Bupivacaina clorhidrato (pesada)",
+  "Inyectable",
+  "0,5%",
+  "N01BB01"
+ ],
+ [
+  "N0103",
+  "Bupivacaina clorhidrato con Epinefrina sin conservante",
+  "Inyectable",
+  "0,5% 1:200.000",
+  "N01BB51"
+ ],
+ [
+  "L0102",
+  "Busulfano",
+  "Comprimido",
+  "2mg",
+  "L01AB01"
+ ],
+ [
+  "A0302",
+  "Butilbromuro de Hioscina (Butilescopolamina)",
+  "Comprimido",
+  "10 mg",
+  "A03BB01"
+ ],
+ [
+  "A0303",
+  "Butilbromuro de Hioscina (Butilescopolamina)",
+  "Solución oral gotas",
+  "0,1%",
+  "A03BB01"
+ ],
+ [
+  "A0304",
+  "Butilbromuro de Hioscina (Butilescopolamina)",
+  "Inyectable",
+  "20 mg/ml",
+  "A03BB01"
+ ],
+ [
+  "G0211",
+  "Cabergolina",
+  "Comprimido",
+  "0,5 mg",
+  "G02CB03"
+ ],
+ [
+  "N0609",
+  "Cafeína Citrato",
+  "Inyectable",
+  "20 mg/ml",
+  "N06BC01"
+ ],
+ [
+  "A1201",
+  "Calcio (carbonato o citrato)",
+  "Comprimido",
+  "500 mg (ión calcio)",
+  "A12AA04"
+ ],
+ [
+  "A1202",
+  "Calcio + Vitamina D",
+  "Comprimido o Cápsula",
+  "500 mg (ión calcio); Seqún disponibilidad",
+  "A12AX”"
+ ],
+ [
+  "L0103",
+  "Capecitabine",
+  "Comprimido",
+  "500 mg",
+  "L01BC06"
+ ],
+ [
+  "J0412",
+  "Capreomicina",
+  "Inyectable",
+  "ig",
+  "J04AB30"
+ ],
+ [
+  "N0304",
+  "Carbamazepina",
+  "Comprimido",
+  "200 mg",
+  "N03AF01"
+ ],
+ [
+  "H0105",
+  "Carbetocina",
+  "Inyectable",
+  "100 mcg/ml",
+  "H01BB03"
+ ],
+ [
+  "A0701",
+  "Carbón medicinal activado",
+  "Polvo",
+  "Según disponibilidad",
+  "A07BA01"
+ ],
+ [
+  "L0104",
+  "Carboplatino",
+  "Inyectable",
+  "450 mg",
+  "L01XA02"
+ ],
+ [
+  "L0132",
+  "Carboplatino",
+  "Inyectable",
+  "150 mg",
+  "L01XA02"
+ ],
+ [
+  "C0704",
+  "Carvedilol",
+  "Comprimido",
+  "6,25 mg",
+  "C07AG02"
+ ],
+ [
+  "C0705",
+  "Carvedilol",
+  "Comprimido",
+  "12,5 mg",
+  "C07AG02"
+ ],
+ [
+  "J0121",
+  "Cefazolina",
+  "Inyectable",
+  "1 g",
+  "J01DE04"
+ ],
+ [
+  "J0174",
+  "Cefepima",
+  "Inyectable",
+  "ig",
+  "J01DE01"
+ ],
+ [
+  "J0158",
+  "Cefixima",
+  "Comprimido o Cápsula",
+  "400 mg",
+  "J01DD08"
+ ],
+ [
+  "J0163",
+  "Cefixima",
+  "Suspensión",
+  "100 mg/5ml",
+  "J01DD08"
+ ],
+ [
+  "J0122",
+  "Cefotaxima",
+  "Inyectable",
+  "ig",
+  "J01DD01"
+ ],
+ [
+  "J0123",
+  "Cefradina",
+  "Cápsula o Comprimido",
+  "500 mg",
+  "J01DB09"
+ ],
+ [
+  "J0124",
+  "Cefradlna",
+  "Suspensión",
+  "250 mg/5 mi",
+  "J01DB09"
+ ],
+ [
+  "J0125",
+  "Ceftazidima",
+  "Inyectable",
+  "ig",
+  "J01DD02"
+ ],
+ [
+  "J0126",
+  "Ceftriaxona",
+  "Inyectable",
+  "ig",
+  "J01DD04"
+ ],
+ [
+  "R0607",
+  "Cetirizina",
+  "Cápsula o Comprimido",
+  "10 mg",
+  "R06AE07"
+ ],
+ [
+  "R0608",
+  "Cetirizina",
+  "Jarabe",
+  "5 mg/5 mi",
+  "R06AE07"
+ ],
+ [
+  "A1104",
+  "Cianocobalamina (Vitamina B12)",
+  "Inyectable",
+  "1 mg/ml",
+  "A11EA**"
+ ],
+ [
+  "L0105",
+  "Ciclofosfamida",
+  "Inyectable",
+  "500 mg",
+  "L01AA01"
+ ],
+ [
+  "L0106",
+  "Ciclofosfamida",
+  "Inyectable",
+  "ig",
+  "L01AA01"
+ ],
+ [
+  "L0107",
+  "Ciclofosfamida",
+  "Comprimido",
+  "50 mg",
+  "L01AA01"
+ ],
+ [
+  "J0401",
+  "Cicloserina",
+  "Cápsula",
+  "250 mg",
+  "J04AB01"
+ ],
+ [
+  "L0403",
+  "Ciclosporina",
+  "Solución oral",
+  "100 mg/ml",
+  "L04AD01"
+ ],
+ [
+  "L0404",
+  "Ciclosporina",
+  "Cápsula blanda",
+  "100 mg",
+  "L04AD01"
+ ],
+ [
+  "L0405",
+  "Ciclosporina",
+  "Cápsula blanda",
+  "25 mg",
+  "L04AD01"
+ ],
+ [
+  "L0406",
+  "Ciclosporina",
+  "Cápsula blanda",
+  "50 mg",
+  "L04AD01"
+ ],
+ [
+  "S0103",
+  "Ciclosporina",
+  "Solución oftálmica",
+  "0,1%",
+  "S01XA18"
+ ],
+ [
+  "J0127",
+  "Ciprofloxacina",
+  "Comprimido",
+  "500 mg",
+  "J01MA02"
+ ],
+ [
+  "J0128",
+  "Ciprofloxacina",
+  "Inyectable",
+  "200 mg",
+  "J01MA02"
+ ],
+ [
+  "J0161",
+  "Ciprofloxacina",
+  "Comprimido",
+  "250 mg",
+  "J01MA02"
+ ],
+ [
+  "S0104",
+  "Ciprofloxacina",
+  "Solución oftálmica",
+  "0,3%",
+  "S01AE03"
+ ],
+ [
+  "L0202",
+  "Ciproterona (acetato)",
+  "Comprimido",
+  "50 mg",
+  "L02AX**"
+ ],
+ [
+  "G0301",
+  "Ciproterona acetato + Estradiol valerato",
+  "Comprimido",
+  "2 mg +1 mg",
+  "G03HA01"
+ ],
+ [
+  "G0302",
+  "Ciproterona acetato + Estradiol valerato",
+  "Comprimido",
+  "2mg+0,035 mg",
+  "G03HA01"
+ ],
+ [
+  "L0108",
+  "Cisplatino",
+  "Inyectable",
+  "10 mg",
+  "L01XA01"
+ ],
+ [
+  "L0109",
+  "Cisplatino",
+  "Inyectable",
+  "50 mg",
+  "L01XA01"
+ ],
+ [
+  "L0110",
+  "Citarabina",
+  "Inyectable",
+  "100 mg",
+  "L01BC01"
+ ],
+ [
+  "L0111",
+  "Citarabina",
+  "Inyectable",
+  "500 mg",
+  "L01BC01"
+ ],
+ [
+  "J0129",
+  "Claritromicina",
+  "Comprimido",
+  "500 mg",
+  "J01FA09"
+ ],
+ [
+  "J0130",
+  "Claritromicina",
+  "Suspensión",
+  "250 mg/5 mi",
+  "J01FA09"
+ ],
+ [
+  "J0131",
+  "Clindamicina",
+  "Suspensión o Jarabe",
+  "75 mg/5 mi",
+  "J01FF01"
+ ],
+ [
+  "J0156",
+  "Clindamicina",
+  "Cápsula o Comprimido",
+  "300 mg",
+  "J01FF01"
+ ],
+ [
+  "J0164",
+  "Clindamicina",
+  "Inyectable",
+  "600 mg",
+  "J01FF01"
+ ],
+ [
+  "D0702",
+  "Clobetasol",
+  "Crema o Pomada",
+  "0,05%",
+  "D07AD01"
+ ],
+ [
+  "D0703",
+  "Clobetasol",
+  "Solución",
+  "0,05%",
+  "D07AD01"
+ ],
+ [
+  "J0402",
+  "Clofazimina",
+  "Cápsula",
+  "50 mg",
+  "J04BA01"
+ ],
+ [
+  "J0415",
+  "Clofazimina",
+  "Cápsula",
+  "100 mg",
+  "J04BA01"
+ ],
+ [
+  "G0303",
+  "Clomifeno citrato",
+  "Comprimido",
+  "50 mg",
+  "G03GB02"
+ ],
+ [
+  "N0602",
+  "Clomipramina",
+  "Comprimido",
+  "75 mg",
+  "N06AA04"
+ ],
+ [
+  "N0603",
+  "Ctomipramina (clorhidrato)",
+  "Inyectable",
+  "25 mg/2 mi",
+  "N06AA04"
+ ],
+ [
+  "N0306",
+  "Clonazepam",
+  "Comprimido ranurado",
+  "2mg",
+  "N03AE01"
+ ],
+ [
+  "N0312",
+  "Clonazepam",
+  "Solución oral",
+  "2,5 mg/ml",
+  "N03AE01"
+ ],
+ [
+  "B0106",
+  "Clopidogrel",
+  "Comprimido",
+  "75 mg",
+  "B01AC04"
+ ],
+ [
+  "J0132",
+  "Cloranfenicol",
+  "Cápsula",
+  "500 mg",
+  "J01BA01"
+ ],
+ [
+  "S0105",
+  "Cloranfenicol",
+  "Solución oftálmica",
+  "0,5%",
+  "S01AA01"
+ ],
+ [
+  "S0106",
+  "Cloranfenicol",
+  "Ungüento oftálmico",
+  "1%",
+  "S01AA01"
+ ],
+ [
+  "J0133",
+  "Cloranfenicol succlnato sódico",
+  "Inyectable",
+  "1 9",
+  "J01BA01"
+ ],
+ [
+  "R0601",
+  "Clorfenamina (Clorfeniramina)",
+  "Comprimido",
+  "4mg",
+  "R06AB04"
+ ],
+ [
+  "R0602",
+  "Clorfenamina (Clorfeniramina)",
+  "Jarabe",
+  "2 mg/5 mi",
+  "R06AB04"
+ ],
+ [
+  "R0603",
+  "Clorfenamina (Clorfeniramina)",
+  "Inyectable",
+  "10 mg/ml",
+  "R06AB04"
+ ],
+ [
+  "D0802",
+  "Clorhexidina gluconato",
+  "Solución",
+  "Según disponibilidad",
+  "D08AC02"
+ ],
+ [
+  "P0103",
+  "Cloroquina fosfato",
+  "Comprimido",
+  "250 mg (150 mg base)",
+  "P01BA01"
+ ],
+ [
+  "N0502",
+  "Clorpromazina",
+  "Comprimido",
+  "100 mg",
+  "N05AA01"
+ ],
+ [
+  "N0503",
+  "Clorpromazina",
+  "Inyectable",
+  "12,5 mg/ml",
+  "N05AA01"
+ ],
+ [
+  "A1203",
+  "Cloruro de potasio",
+  "Solución oral",
+  "1,3 mEq/ml",
+  "A12BA01"
+ ],
+ [
+  "B0506",
+  "Cloruro de potasio",
+  "Inyectable",
+  "20%",
+  "B05XA01"
+ ],
+ [
+  "B0507",
+  "Cloruro de sodio",
+  "Inyectable",
+  "20%",
+  "B05CB01"
+ ],
+ [
+  "D0103",
+  "Clotrimazol",
+  "Crema o Pomada",
+  "1%",
+  "D01AC01"
+ ],
+ [
+  "G0102",
+  "Clotrimazol",
+  "Óvulo",
+  "100 mg",
+  "G01AF02"
+ ],
+ [
+  "G0103",
+  "Clotrimazol",
+  "Crema vaginal",
+  "1%",
+  "G01AF02"
+ ],
+ [
+  "J0134",
+  "Cloxacilina",
+  "Inyectable",
+  "500 mg",
+  "J01CF02"
+ ],
+ [
+  "J0136",
+  "Cloxacilina",
+  "Inyectable",
+  "1 g",
+  "J01CF02"
+ ],
+ [
+  "N0202",
+  "Codeína",
+  "Comprimido",
+  "30 mg",
+  "R05DA04"
+ ],
+ [
+  "R0502",
+  "Codeína",
+  "Jarabe",
+  "10 mg/5 mi",
+  "R05DA04"
+ ],
+ [
+  "M0402",
+  "Colchicina",
+  "Comprimido",
+  "0,5 mg",
+  "M04AC01"
+ ],
+ [
+  "A1105",
+  "Colecalciferol (Vitamina D3)",
+  "Comprimido o Cápsula blanda",
+  "0,25 mcg",
+  "A11CC05"
+ ],
+ [
+  "J0167",
+  "Colistina",
+  "Inyectable",
+  "100 mg",
+  "J01XB01"
+ ],
+ [
+  "A1106",
+  "Complejo B(B1 + B6 + B12)",
+  "Comprimido",
+  "Según concentración estándar",
+  "A11DB**"
+ ],
+ [
+  "A1107",
+  "Complejo B(B1 + B6 + B12)",
+  "Inyectable",
+  "Según concentración estándar",
+  "A11DB**"
+ ],
+ [
+  "A1108",
+  "Complejo de vitaminas y minerales (Uso pediatría) CMV",
+  "Polvo para solución oral",
+  "Según disponibilidad",
+  "A11JC**"
+ ],
+ [
+  "V0605",
+  "Complemento nutricional",
+  "Polvo",
+  "Según concentración estándar",
+  "V06DB**"
+ ],
+ [
+  "V0604",
+  "Complemento nutricional (Carmelo)",
+  "Polvo",
+  "Según concentración estándar",
+  "V06DB\""
+ ],
+ [
+  "V0606",
+  "Complemento nutricional (Diabético)",
+  "Polvo",
+  "Según concentración estándar",
+  "V06DB**"
+ ],
+ [
+  "V0607",
+  "Complemento nutricional (Nutrí Mama con Cañahua, probiótico y Omega-3)",
+  "Polvo",
+  "Según concentración estándar",
+  "V06DB**"
+ ],
+ [
+  "V0603",
+  "Complemento nutricional (Nutribebé)",
+  "Polvo",
+  "Según concentración estándar",
+  "V06DA"
+ ],
+ [
+  "V0801",
+  "Contraste iodado",
+  "Inyectable",
+  "Según disponibilidad (10 mi)",
+  "V08AB**"
+ ],
+ [
+  "V0802",
+  "Contraste iodado",
+  "Inyectable",
+  "Según disponibilidad (50 mi)",
+  "V08AB**"
+ ],
+ [
+  "V0803",
+  "Contraste iodado",
+  "Inyectable",
+  "Según disponibilidad (100 mío 200 mi)",
+  "V08AB**"
+ ],
+ [
+  "C0501",
+  "Corticoide + anestésico",
+  "Supositorio",
+  "Según disponibilidad",
+  "C05AX03"
+ ],
+ [
+  "C0502",
+  "Corticoide ♦ anestésico",
+  "Crema o Pomada",
+  "Según disponibilidad",
+  "C05AX03"
+ ],
+ [
+  "S0124",
+  "Corticoide + antiinfeccioso de acción tópica",
+  "Solución oftálmica",
+  "Según disponibilidad",
+  "S01CA01"
+ ],
+ [
+  "S0125",
+  "Corticoide + antiinfeccioso de acción tópica",
+  "Ungüento oftálmico",
+  "Según disponibilidad",
+  "S01CA01"
+ ],
+ [
+  "H0101",
+  "Corticotrofina (ACTH)",
+  "Inyectable",
+  "25 Ul o 40 Ul",
+  "H01AA01"
+ ],
+ [
+  "J0137",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Comprimido",
+  "800 mg + 160 mg",
+  "J01EE01"
+ ],
+ [
+  "J0138",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Suspensión",
+  "200 mg+40 mg/5 mi",
+  "J01EE01"
+ ],
+ [
+  "J0139",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Comprimido",
+  "100 mg+20 mg",
+  "J01EE01"
+ ],
+ [
+  "J0140",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Comprimido",
+  "400 mg + 80 mg",
+  "J01EE01"
+ ],
+ [
+  "J0160",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Inyectable",
+  "400 mg + 80 mg/5 mi",
+  "J01EE01"
+ ],
+ [
+  "J0165",
+  "Cotrimoxazol (Sulfametoxazol + Trimetoprima)",
+  "Suspensión",
+  "400 mg + 80 mg/5 mi",
+  "J01EE01"
+ ],
+ [
+  "L0112",
+  "Dacarbazina",
+  "Inyectable",
+  "200 mg",
+  "L01AX04"
+ ],
+ [
+  "J0540",
+  "Daclatasvir",
+  "Cápsula o Comprimido",
+  "60 mg",
+  "J05AP07"
+ ],
+ [
+  "L0113",
+  "Dactinomicina",
+  "Inyectable",
+  "0,5 mg/ml",
+  "L01DA01"
+ ],
+ [
+  "J0403",
+  "Dapsona",
+  "Comprimido",
+  "100 mg",
+  "J04BA02"
+ ],
+ [
+  "J0416",
+  "Dapsona",
+  "Comprimido",
+  "50 mg",
+  "J04BA02"
+ ],
+ [
+  "J0532",
+  "Darunavir",
+  "Comprimido",
+  "600 mg",
+  "J05AE10"
+ ],
+ [
+  "L0144",
+  "Dasatinib",
+  "Comprimido",
+  "20 mg",
+  "L01EA02"
+ ],
+ [
+  "L0145",
+  "Dasatinib",
+  "Comprimido",
+  "50 mg",
+  "L01EA02"
+ ],
+ [
+  "L0146",
+  "Dasatinib",
+  "Comprimido",
+  "70 mg",
+  "L01EA02"
+ ],
+ [
+  "L0147",
+  "Dasatinib",
+  "Comprimido",
+  "100 mg",
+  "L01EA02"
+ ],
+ [
+  "L0137",
+  "Daunorrubicina",
+  "Inyectable",
+  "20 mg",
+  "L01DB02"
+ ],
+ [
+  "V0302",
+  "Deferoxamina mesilato",
+  "Inyectable",
+  "500 mg",
+  "V03AC01"
+ ],
+ [
+  "J0419",
+  "Delamanid",
+  "Comprimido",
+  "100 mg",
+  "J04AK06"
+ ],
+ [
+  "H0102",
+  "Desmopresina acetato",
+  "Solución nasal",
+  "0,1 mg/ml",
+  "H01BA02"
+ ],
+ [
+  "H0202",
+  "Dexametasona",
+  "Comprimido",
+  "4mg",
+  "H02AB02"
+ ],
+ [
+  "H0203",
+  "Dexametasona",
+  "Comprimido",
+  "0,5 mg",
+  "H02AB02"
+ ],
+ [
+  "H0204",
+  "Dexametasona",
+  "Inyectable",
+  "4 mg/ml",
+  "H02AB02"
+ ],
+ [
+  "S0109",
+  "Dexametasona",
+  "Solución oftálmica",
+  "0,1%",
+  "S01BA01"
+ ],
+ [
+  "S0110",
+  "Dexametasona",
+  "Ungüento o Pomada oftálmica",
+  "0,1%",
+  "S01BA01"
+ ],
+ [
+  "N0519",
+  "Dexmedetomidina",
+  "Inyectable",
+  "100 mcg/ml",
+  "N05CM18"
+ ],
+ [
+  "B0508",
+  "Dextrán 70",
+  "Solución parenteral de gran volúmen",
+  "6%",
+  "B05AA05"
+ ],
+ [
+  "R0503",
+  "Dextrometorfano bromhidrato",
+  "Jarabe",
+  "10 mg/5 mi",
+  "R05DA09"
+ ],
+ [
+  "N0504",
+  "Diazepam",
+  "Comprimido ranurado",
+  "10 mg",
+  "N05BA01"
+ ],
+ [
+  "N0505",
+  "Diazepam",
+  "Inyectable",
+  "10 mg",
+  "N05BA01"
+ ],
+ [
+  "N0506",
+  "Diazepam",
+  "Comprimido ranurado",
+  "5mg",
+  "N05BA01"
+ ],
+ [
+  "M0101",
+  "Diclofenaco Sódico",
+  "Pomada o Gel",
+  "1%",
+  "M01AB05"
+ ],
+ [
+  "M0102",
+  "Diclofenaco Sódico",
+  "Comprimido",
+  "50 mg",
+  "M01AB05"
+ ],
+ [
+  "M0103",
+  "Diclofenaco Sódico",
+  "Inyectable",
+  "75 mg",
+  "M01AB05"
+ ],
+ [
+  "S0111",
+  "Diclofenaco Sódico",
+  "Solución oftálmica",
+  "0,1%",
+  "S01BC03"
+ ],
+ [
+  "J0141",
+  "Dicloxacilina sódica",
+  "Cápsula",
+  "500 mg",
+  "J01CF01"
+ ],
+ [
+  "J0142",
+  "Dicloxacilina sódica",
+  "Suspensión",
+  "250 mg/5 mi",
+  "J01CF01"
+ ],
+ [
+  "C0105",
+  "Digoxina",
+  "Inyectable",
+  "0,25 mg/ml",
+  "C01AA05"
+ ],
+ [
+  "C0106",
+  "Digoxina",
+  "Comprimido ranurado",
+  "0,25 mg",
+  "C01AA05"
+ ],
+ [
+  "N0701",
+  "Dimenhidrinato",
+  "Comprimido",
+  "50 mg",
+  "N07**"
+ ],
+ [
+  "N0702",
+  "Dimenhidrinato",
+  "Supositorio",
+  "50 mg",
+  "N07**"
+ ],
+ [
+  "N0703",
+  "Dimenhidrinato",
+  "Inyectable",
+  "50 mg/ml",
+  "N07**"
+ ],
+ [
+  "V0303",
+  "Dimercaprol (B.A.L.)",
+  "Inyectable",
+  "100 mg/ml",
+  "V03AB09"
+ ],
+ [
+  "C0107",
+  "Dinitrato de ¡sosorbida (Isosorbide dinitrato)",
+  "Comprimido sublingual",
+  "5mg",
+  "C01DA08"
+ ],
+ [
+  "C0108",
+  "Dobutamina clorhidrato",
+  "Inyectable",
+  "250 mg",
+  "C01CA07"
+ ],
+ [
+  "L0138",
+  "Docetaxel",
+  "Inyectable",
+  "40 mg/ml (2ml)",
+  "L01CD02"
+ ],
+ [
+  "J0551",
+  "Dolutegravir",
+  "Comprimido dispersable",
+  "10 mg",
+  "J05AJ03"
+ ],
+ [
+  "J0552",
+  "Dolutegravir",
+  "Comprimido recubierto",
+  "50 mg",
+  "J05AJ03"
+ ],
+ [
+  "J0553",
+  "Dolutegravir + Lamivudine + Tenofovir",
+  "Comprimido",
+  "50mg + 300 mg + 300 mg",
+  "J05AR27"
+ ],
+ [
+  "A0306",
+  "Domperidona",
+  "Comprimido",
+  "10 mg",
+  "A03FA03"
+ ],
+ [
+  "C0109",
+  "Dopamina clorhidrato",
+  "Inyectable",
+  "200 mg",
+  "C01CA04"
+ ],
+ [
+  "S0112",
+  "Dorzolamida",
+  "Solución oftálmica",
+  "2%",
+  "S01EC03"
+ ],
+ [
+  "J0144",
+  "Doxiciclina",
+  "Cápsula o Comprimido",
+  "100 mg",
+  "J01AA02"
+ ],
+ [
+  "L0148",
+  "Doxorrubicina liposomal pegilada",
+  "Inyectable",
+  "20 mg/10 mi",
+  "L01DB01"
+ ],
+ [
+  "L0114",
+  "Doxorubicina clorhidrato (Adriamicina clorh.)",
+  "Inyectable",
+  "10 mg",
+  "L01DB01"
+ ],
+ [
+  "L0115",
+  "Doxorubicina clorhidrato (Adriamicina clorh.)",
+  "Inyectable",
+  "50 mg",
+  "L01DB01"
+ ],
+ [
+  "N0608",
+  "Duloxetina",
+  "Cápsula",
+  "30 mg",
+  "N06AX21"
+ ],
+ [
+  "V0304",
+  "Edetato sódico de calcio (EDTA)",
+  "Inyectable",
+  "20%",
+  "V03AB03"
+ ],
+ [
+  "B0509",
+  "Emulsión de lípidos",
+  "Emulsión inyectable",
+  "Según disponibilidad",
+  "B05BA02"
+ ],
+ [
+  "C0901",
+  "Enalapril maleato",
+  "Comprimido ranurado",
+  "10 mg",
+  "C09AA02"
+ ],
+ [
+  "L0211",
+  "Enzalutamida",
+  "Cápsula",
+  "40 mg",
+  "L02BB04"
+ ],
+ [
+  "A0901",
+  "Enzimas pancreáticas (Lipasa, Proteasa y Amilasa en combinación)",
+  "Comprimido",
+  "Según disponibilidad",
+  "A09AA02"
+ ],
+ [
+  "C0110",
+  "Epinefrina (Adrenalina)",
+  "Inyectable",
+  "1 mg/ml",
+  "C01CA24"
+ ],
+ [
+  "G0203",
+  "Ergometrina maleato",
+  "Comprimido",
+  "0,2 mg",
+  "G02AB03"
+ ],
+ [
+  "G0204",
+  "Ergometrina maleato",
+  "Inyectable",
+  "0,2 mg/ml",
+  "G02AB03"
+ ],
+ [
+  "N0203",
+  "Ergotamina tartrato + Cafeína",
+  "Comprimido",
+  "1 mg + 100 mg",
+  "N02CA72"
+ ],
+ [
+  "D1001",
+  "Eritromicina",
+  "Loción",
+  "2% a 4%",
+  "D10AF02"
+ ],
+ [
+  "J0145",
+  "Eritromicina (estearato)",
+  "Cápsula o Comprimido",
+  "500 mg",
+  "J01FA01"
+ ],
+ [
+  "J0146",
+  "Eritromicina (etilsuccinato)",
+  "Suspensión",
+  "250 mg/5 mi",
+  "J01FA01"
+ ],
+ [
+  "B0302",
+  "Eritropoyetina",
+  "Inyectable",
+  "10.000 Ul",
+  "B03XA01"
+ ],
+ [
+  "B0303",
+  "Eritropoyetina",
+  "Inyectable",
+  "2.000 Ul",
+  "B03XA01"
+ ],
+ [
+  "B0311",
+  "Eritropoyetina",
+  "Inyectable",
+  "4000 Ul",
+  "B03XA01"
+ ],
+ [
+  "L0159",
+  "Erlotinib",
+  "Comprimido",
+  "150 mg",
+  "L01EB02"
+ ],
+ [
+  "J0147",
+  "Espiramicina",
+  "Comprimido",
+  "500 mg",
+  "J01FA02"
+ ],
+ [
+  "C0302",
+  "Espironolactona",
+  "Comprimido",
+  "100 mg",
+  "C03DA01"
+ ],
+ [
+  "C0303",
+  "Espironolactona",
+  "Comprimido",
+  "25 mg",
+  "C03DA01"
+ ],
+ [
+  "G0304",
+  "Estradiol + Noretisterona acetato",
+  "Comprimido",
+  "2mg +1mg",
+  "G03FB05"
+ ],
+ [
+  "G0305",
+  "Es|rádiol valerianato + Norgestrel",
+  "Comprimido",
+  "2 mg + 0,5 mg",
+  "G03FA10"
+ ],
+ [
+  "G0306",
+  "Estradiol valerianato + Prasterona enantato",
+  "Inyectable",
+  "4 mg + 200 mg/ml",
+  "G03EA03"
+ ],
+ [
+  "J0404",
+  "Estreptomicina sulfato",
+  "Inyectable",
+  "ig",
+  "J04AM**"
+ ],
+ [
+  "B0102",
+  "Estreptoquinasa",
+  "Inyectable",
+  "1.500.000 Ul",
+  "B01AD01"
+ ],
+ [
+  "G0307",
+  "Estrógenos conjugados",
+  "Comprimido",
+  "0,625 mg",
+  "G03CA57"
+ ],
+ [
+  "G0308",
+  "Estrógenos conjugados",
+  "Comprimido",
+  "1,25 mg",
+  "G03CA57"
+ ],
+ [
+  "G0309",
+  "Estrógenos conjugados",
+  "Crema vaginal",
+  "0,625 mg",
+  "G03CA57"
+ ],
+ [
+  "J0405",
+  "Etambutol",
+  "Comprimido",
+  "400 mg",
+  "J04AK02"
+ ],
+ [
+  "J0424",
+  "Etambutol",
+  "Comprimido dispersable",
+  "100 mg",
+  "J04AK02"
+ ],
+ [
+  "J0425",
+  "Etambutol + Isoniazida + Pirazinamida + Rifampicina",
+  "Comprimido",
+  "275 mg +75 mg +400 mg +150 mg",
+  "J04AK02"
+ ],
+ [
+  "B0203",
+  "Etamsilato",
+  "Inyectable",
+  "250 mg/2 mi",
+  "B02BX01"
+ ],
+ [
+  "D0803",
+  "Eter alifático dietilam ino etanol",
+  "Solución 11",
+  "Según disponibilidad",
+  "D08AC**"
+ ],
+ [
+  "C0113",
+  "Etilefrina",
+  "Inyectable",
+  "10 mg/ml",
+  "C01CA01"
+ ],
+ [
+  "J0406",
+  "Etionamida",
+  "Comprimido",
+  "250 mg",
+  "J04AD03"
+ ],
+ [
+  "L0116",
+  "Etopósido",
+  "Inyectable",
+  "100 mg/5 mi",
+  "L01CB01"
+ ],
+ [
+  "B0205",
+  "Factor IX de la coagulación",
+  "Inyectable",
+  "500 Ul",
+  "B02BD04"
+ ],
+ [
+  "B0204",
+  "Factor VIII de la coagulación",
+  "Inyectable",
+  "500 Ul",
+  "B02BD02"
+ ],
+ [
+  "J0549",
+  "Favipiravir",
+  "Comprimido recubierto",
+  "200 mg",
+  "J05AX27"
+ ],
+ [
+  "N0307",
+  "Fenitoína",
+  "Inyectable",
+  "50 mg/ml",
+  "N03AB02"
+ ],
+ [
+  "N0308",
+  "Fenitoína",
+  "Cápsula o Comprimido",
+  "100 mg",
+  "N03AB02"
+ ],
+ [
+  "N0309",
+  "Fenobarbital",
+  "Comprimido",
+  "100 mg",
+  "N03AA02"
+ ],
+ [
+  "N0310",
+  "Fenobarbital",
+  "Gotas",
+  "20 mg/ml",
+  "N03AA02"
+ ],
+ [
+  "N0311",
+  "Fenobarbital",
+  "Inyectable",
+  "100 mg/ml",
+  "N03AA02"
+ ],
+ [
+  "C1004",
+  "Fenofibrato",
+  "Cápsula o Comprimido",
+  "200 mg",
+  "C10AB05"
+ ],
+ [
+  "N0105",
+  "Fentanilo con conservante",
+  "Inyectable",
+  "0,05 mg/ml",
+  "N01AH01"
+ ],
+ [
+  "N0106",
+  "Fentanllo sin conservante",
+  "Inyectable",
+  "0,05 mg/ml",
+  "N01AH01"
+ ],
+ [
+  "A0604",
+  "Fibra natural",
+  "Polvo o granulado",
+  "Según disponibilidad",
+  "A06AC07"
+ ],
+ [
+  "B0208",
+  "Fibrinógeno humano",
+  "Inyectable",
+  "ig",
+  "B02BB01"
+ ],
+ [
+  "L0301",
+  "Filgrastrim",
+  "Inyectable",
+  "300 mcg/ml",
+  "L03AA02"
+ ],
+ [
+  "G0401",
+  "Finasterida",
+  "Comprimido",
+  "5mg",
+  "G04CB01"
+ ],
+ [
+  "L0418",
+  "Fingolimod",
+  "Cápsula",
+  "0,5 mg",
+  "L04AE01"
+ ],
+ [
+  "B0202",
+  "Fitomenadiona (Vitamina K1)",
+  "Inyectable",
+  "10 mg/ml",
+  "B02BA01"
+ ],
+ [
+  "J0202",
+  "Fluconazol",
+  "Inyectable",
+  "200 mg",
+  "J02AC01"
+ ],
+ [
+  "J0208",
+  "Fluconazol",
+  "Comprimido o Cápsula",
+  "150 mg",
+  "J02AC01"
+ ],
+ [
+  "L0162",
+  "Fludarabina",
+  "Inyectable",
+  "50 mg",
+  "L01BB05"
+ ],
+ [
+  "V0305",
+  "Flumazenil",
+  "Inyectable",
+  "0,5 mg/5 mi",
+  "V03AB25"
+ ],
+ [
+  "N0708",
+  "Flunarizina",
+  "Comprimido",
+  "10 mg",
+  "N07CA03"
+ ],
+ [
+  "S0113",
+  "Fluoresceina",
+  "Inyectable",
+  "10%",
+  "S01JA01"
+ ],
+ [
+  "S0114",
+  "Fluoresceina (sal sódica)",
+  "Solución oftálmica",
+  "0,25%",
+  "S01JA01"
+ ],
+ [
+  "L0117",
+  "Fluorouracilo",
+  "Inyectable",
+  "500 mg/10ml",
+  "L01BC02"
+ ],
+ [
+  "A0102",
+  "Fluoruro de sodio",
+  "Gel o Pasta",
+  "Según Programa",
+  "A01AA01"
+ ],
+ [
+  "A1204",
+  "Fluoruro de sodio",
+  "Solución oral gotas",
+  "0,2%",
+  "A01AA01"
+ ],
+ [
+  "N0604",
+  "Fluoxetina",
+  "Cápsula o Comprimido",
+  "20 mg",
+  "N06AB03"
+ ],
+ [
+  "L0203",
+  "Flutamida",
+  "Comprimido",
+  "250 mg",
+  "L02BB01"
+ ],
+ [
+  "D0804",
+  "Formaldehido",
+  "Solución",
+  "40% p/v",
+  "D08AC**"
+ ],
+ [
+  "V0608",
+  "Formula Infantil",
+  "Polvo",
+  "Según disponibilidad",
+  "V06DF"
+ ],
+ [
+  "C0304",
+  "Furosemida",
+  "Comprimido ranurado",
+  "40 mg",
+  "C03CA01"
+ ],
+ [
+  "C0305",
+  "Furosemida",
+  "Inyectable",
+  "10 mg/ml",
+  "C03CA01"
+ ],
+ [
+  "V0811",
+  "Gadobutrol",
+  "Inyectable",
+  "604,72mg/ml",
+  "V08CA09"
+ ],
+ [
+  "V0804",
+  "Gadodiamida",
+  "Inyectable",
+  "287 mg/ml",
+  "V08CA03"
+ ],
+ [
+  "V0805",
+  "Gadopentato de dimeglumina",
+  "Inyectable",
+  "469 mg/ml",
+  "V08CA01"
+ ],
+ [
+  "V0810",
+  "Gadoversetamida",
+  "Inyectable",
+  "0.5mmol / mi",
+  "V08CA06"
+ ],
+ [
+  "L0118",
+  "Gemcitabina",
+  "Inyectable",
+  "ig",
+  "L01BC05"
+ ],
+ [
+  "L0133",
+  "Gemcitabina",
+  "Inyectable",
+  "200 mg",
+  "L01BC05"
+ ],
+ [
+  "C1002",
+  "Gemfibrozilo",
+  "Comprimido",
+  "600 mg",
+  "C10AB04"
+ ],
+ [
+  "S0115",
+  "Gentamicina",
+  "Ungüento oftálmico",
+  "0,3%",
+  "S01AA11"
+ ],
+ [
+  "S0116",
+  "Gentamicina",
+  "Solución oftálmica",
+  "0,3%",
+  "S01AA11"
+ ],
+ [
+  "J0148",
+  "Gentamicina sulfato",
+  "Inyectable",
+  "20 mg",
+  "J01GB03"
+ ],
+ [
+  "J0149",
+  "Gentamicina sulfato",
+  "Inyectable",
+  "80 mg",
+  "J01GB03"
+ ],
+ [
+  "A1001",
+  "Glibenclamida",
+  "Comprimido",
+  "5mg",
+  "A10BB01"
+ ],
+ [
+  "S0201",
+  "Glicerina + carbonato de sodio",
+  "Gotas óticas",
+  "Según disponibilidad",
+  "S02DA30"
+ ],
+ [
+  "D0201",
+  "Glicerol (Glicerina bidestilada)",
+  "Solución 11",
+  "Según disponibilidad",
+  "D02AX**"
+ ],
+ [
+  "A0605",
+  "Glicerol (Glicerina)",
+  "Supositorio",
+  "2 g a 4 g (adulto)",
+  "A06AX01"
+ ],
+ [
+  "A0606",
+  "Glicerol (Glicerina)",
+  "Supositorio",
+  "1 g a 1,80 g (infantil)",
+  "A06AX01"
+ ],
+ [
+  "L0411",
+  "Globulina Anti-timocito",
+  "Inyectable",
+  "250 mg/5ml",
+  "L04AA04"
+ ],
+ [
+  "L0419",
+  "Globulina Anti-timocito (conejo)",
+  "Inyectable",
+  "25 mg",
+  "L04AA04"
+ ],
+ [
+  "B0510",
+  "Gluconato Cálcico (Calcio Gluconato)",
+  "Inyectable",
+  "10%",
+  "B05XA19"
+ ],
+ [
+  "G0310",
+  "Gonadotrofina coriónica",
+  "Inyectable",
+  "5.000 Ul/ml",
+  "G03GA01"
+ ],
+ [
+  "J0204",
+  "Griseofulvlna",
+  "Comprimido",
+  "500 mg",
+  "J02AX\""
+ ],
+ [
+  "J0205",
+  "Griseofulvina",
+  "Suspensión",
+  "125 mg/5 mi",
+  "J02AX**"
+ ],
+ [
+  "N0507",
+  "Haloperidol",
+  "Solución oral",
+  "2 mg/ml",
+  "N05AD01"
+ ],
+ [
+  "N0508",
+  "Haloperidol",
+  "Comprimido",
+  "5mg",
+  "N05AD01"
+ ],
+ [
+  "N0517",
+  "Haloperidol",
+  "Inyectable",
+  "5 mg/ml",
+  "N05AD01"
+ ],
+ [
+  "N0509",
+  "Haloperidol decanoato",
+  "Inyectable",
+  "50 mg/ml",
+  "N05AD01"
+ ],
+ [
+  "N0107",
+  "Halotano",
+  "Solución",
+  "0,01% de timol",
+  "N01AB01"
+ ],
+ [
+  "B0103",
+  "Heparina de bajo peso molecular",
+  "Inyectable",
+  "Según disponibilidad",
+  "B01AB**"
+ ],
+ [
+  "B0104",
+  "Heparina sódica",
+  "Inyectable",
+  "5.000 Ul/ml",
+  "B01AB01"
+ ],
+ [
+  "C0203",
+  "Hidralazina clorhidrato",
+  "Inyectable",
+  "20 mg/ml",
+  "C02DB02"
+ ],
+ [
+  "C0207",
+  "Hidralazina clorhidrato",
+  "Comprimido",
+  "25 mg",
+  "C02DB02"
+ ],
+ [
+  "C0306",
+  "Hidroclorotiazida",
+  "Comprimido ranurado",
+  "50 mg",
+  "C03AA03"
+ ],
+ [
+  "C0307",
+  "Hidroclorotiazida + Amilorida",
+  "Comprimido",
+  "50 mg + 5 mg",
+  "C03AX01"
+ ],
+ [
+  "D0704",
+  "Hidrocortisona acetato",
+  "Crema o Pomada",
+  "1%",
+  "D07AA02"
+ ],
+ [
+  "H0205",
+  "Hidrocortisona succinato sódico",
+  "Inyectable",
+  "100 mg",
+  "H02AB09"
+ ],
+ [
+  "H0206",
+  "Hidrocortisona succinato sódico",
+  "Inyectable",
+  "250 mg",
+  "H02AB09"
+ ],
+ [
+  "D1101",
+  "Hidroquinona",
+  "Loción",
+  "4% o 5%",
+  "D11AX11"
+ ],
+ [
+  "D1102",
+  "Hidroquinona",
+  "Crema a Pomada",
+  "4% o 5 %",
+  "D11AX11"
+ ],
+ [
+  "P0127",
+  "Hidroxicloroquina sulfato",
+  "Comprimido",
+  "200 mg",
+  "P01BA02"
+ ],
+ [
+  "A0201",
+  "Hidróxido de aluminio y magnesio",
+  "Suspensión",
+  "1:1",
+  "A02AD01"
+ ],
+ [
+  "L0119",
+  "Hidroxlurea",
+  "Cápsula",
+  "500 mg",
+  "L01XX05"
+ ],
+ [
+  "B0304",
+  "Hierro",
+  "Inyectable",
+  "100 mg-IMolV",
+  "B03AC"
+ ],
+ [
+  "B0312",
+  "Hierro (como bisglicina quelato)",
+  "Suspensión",
+  "30 mg/5 mL",
+  "B03AA01"
+ ],
+ [
+  "D0805",
+  "Hipoclorito de sodio",
+  "Solución",
+  "8%",
+  "D08AX07"
+ ],
+ [
+  "C0114",
+  "Ibuprofeno",
+  "Inyectable",
+  "5 mg/ml",
+  "C01EB16"
+ ],
+ [
+  "M0104",
+  "Ibuprofeno",
+  "Suspensión",
+  "100 mg/5 mi",
+  "M01AE01"
+ ],
+ [
+  "M0105",
+  "Ibuprofeno",
+  "Comprimido",
+  "400 mg",
+  "M01AE01"
+ ],
+ [
+  "L0120",
+  "Ifosfamida",
+  "Inyectable",
+  "ig",
+  "L01AA06"
+ ],
+ [
+  "L0149",
+  "Imatinib",
+  "Comprimido",
+  "100 mg",
+  "L01EA01"
+ ],
+ [
+  "L0150",
+  "Imatinib",
+  "Comprimido",
+  "400 mg",
+  "L01EA01"
+ ],
+ [
+  "J0150",
+  "Imipenem + Cilastatina",
+  "Inyectable",
+  "500 mg + 500 mg",
+  "J01DH51"
+ ],
+ [
+  "N0605",
+  "Imipramina clorhidrato",
+  "Comprimido",
+  "25 mg",
+  "N06AA02"
+ ],
+ [
+  "M0106",
+  "Indometacina",
+  "Cápsula o Comprimido",
+  "25 mg",
+  "M01AB01"
+ ],
+ [
+  "M0107",
+  "Indometacina",
+  "Supositorio",
+  "100 mg",
+  "M01AB01"
+ ],
+ [
+  "J0602",
+  "Inmunoglobulina anti D (RH +)",
+  "Inyectable",
+  "0,1 mg/ml a 0,2 mg/ml",
+  "J06BB01"
+ ],
+ [
+  "J0603",
+  "Inmunoglobulina humana normal",
+  "Inyectable",
+  "5 g IV",
+  "J06BA02"
+ ],
+ [
+  "A1005",
+  "Insulina Glargina",
+  "Inyectable",
+  "100 U.l/ml",
+  "A10AE04"
+ ],
+ [
+  "A1006",
+  "Insulina Glulisina",
+  "Inyectable",
+  "100 U.l/ml",
+  "A10AB06"
+ ],
+ [
+  "A1002",
+  "Insulina recombinante humana NPH",
+  "Inyectable",
+  "100 Ul/ml",
+  "A10AC01"
+ ],
+ [
+  "A1003",
+  "Insulina zinc cristalina recombinante humana",
+  "Inyectable",
+  "100 Ul/ml",
+  "A10AC01"
+ ],
+ [
+  "L0302",
+  "Inferieron alfa 2 b recombinante",
+  "Inyectable",
+  "10.000.000 Ul con diluyente (1 mi)",
+  "L03AB05"
+ ],
+ [
+  "L0303",
+  "Inferieron alia 2 b recombinante",
+  "Inyectable",
+  "3.000.000 Ul con diluyente (1 mi)",
+  "L03AB05"
+ ],
+ [
+  "L0304",
+  "Inferieron beta",
+  "Inyectable",
+  "0,3 mg",
+  "L03AB07"
+ ],
+ [
+  "D0806",
+  "lodo (Yodo)",
+  "Solución hidroalcohólica",
+  "2%",
+  "D08AG03"
+ ],
+ [
+  "D0807",
+  "lodo povidona (Yodopovidona)",
+  "Crema o Pomada",
+  "10% (500 g)",
+  "D08AG02"
+ ],
+ [
+  "D0808",
+  "lodo povidona (Yodopovidona)",
+  "Solución",
+  "10%",
+  "D08AG02"
+ ],
+ [
+  "R0309",
+  "Ipratropio bromuro",
+  "Aerosol",
+  "20 mcg/dosis",
+  "R03BB01"
+ ],
+ [
+  "L0140",
+  "Irinotecan",
+  "Inyectable",
+  "100 mg/5 mi",
+  "L01CE02"
+ ],
+ [
+  "J0426",
+  "Isoniazida",
+  "Comprimido dispersable",
+  "100 mg",
+  "J04AC01"
+ ],
+ [
+  "J0407",
+  "Isoniazlda (INH)",
+  "Comprimido",
+  "100 mg",
+  "J04AC01"
+ ],
+ [
+  "C0111",
+  "Isosorbida Mononitrato",
+  "Comprimido",
+  "20 mg",
+  "C01DA14"
+ ],
+ [
+  "P0213",
+  "Ivermectina",
+  "Comprimido",
+  "3mg",
+  "P02CF01"
+ ],
+ [
+  "P0214",
+  "Ivermectina",
+  "Comprimido",
+  "6mg",
+  "P02CF01"
+ ],
+ [
+  "J0413",
+  "Kanamicina",
+  "Inyectable",
+  "ig",
+  "J01GB04"
+ ],
+ [
+  "N0108",
+  "Ketamina (Cetamlna)",
+  "Inyectable",
+  "50 mg/ml",
+  "N01AX03"
+ ],
+ [
+  "M0110",
+  "Ketoprofeno",
+  "Inyectable",
+  "100 mg",
+  "M01AE03"
+ ],
+ [
+  "M0109",
+  "Ketorolaco",
+  "Inyectable",
+  "30 mg/ml",
+  "M01AB15"
+ ],
+ [
+  "R0604",
+  "Ketotifeno",
+  "Comprimido",
+  "1 mg",
+  "R06AX17"
+ ],
+ [
+  "S0117",
+  "Ketotiíeno",
+  "Solución oftálmica",
+  "0,25 mg/ml",
+  "S01GX08"
+ ],
+ [
+  "C0707",
+  "Labetalol",
+  "Inyectable",
+  "20 mg",
+  "C07AG01"
+ ],
+ [
+  "A0607",
+  "Lactulosa",
+  "Solución oral",
+  "65% a 67%",
+  "A06AD11"
+ ],
+ [
+  "S0118",
+  "Lágrimas artificiales",
+  "Solución oftálmica",
+  "0,3% o1%",
+  "S01XA20"
+ ],
+ [
+  "S0126",
+  "Lágrimas artificiales",
+  "Gel",
+  "0,3% o1%",
+  "S01XA20"
+ ],
+ [
+  "J0515",
+  "Lamivudina",
+  "Comprimido",
+  "150 mg",
+  "J05AF05"
+ ],
+ [
+  "J0516",
+  "Lamivudina",
+  "Jarabe o Solución oral",
+  "10 mg/ml",
+  "J05AF05"
+ ],
+ [
+  "N0315",
+  "Lamotrigina",
+  "Comprimido",
+  "25 mg",
+  "N03AX09"
+ ],
+ [
+  "N0316",
+  "Lamotrigina",
+  "Comprimido",
+  "50 mg",
+  "N03AX09"
+ ],
+ [
+  "N0317",
+  "Lamotrigina",
+  "Comprimido",
+  "100 mg",
+  "N03AX09"
+ ],
+ [
+  "N0318",
+  "Lamotrigina",
+  "Comprimido",
+  "200 mg",
+  "N03AX09"
+ ],
+ [
+  "S0127",
+  "Latanoprost",
+  "Solución oftálmica",
+  "50 mcg/ml",
+  "S01EE01"
+ ],
+ [
+  "J0546",
+  "Ledipasvir + Sofosbuvir",
+  "Comprimido",
+  "90 mg +400 mg",
+  "J05AP51"
+ ],
+ [
+  "L0412",
+  "Leflunomida",
+  "Comprimido",
+  "20 mg",
+  "L04AK01"
+ ],
+ [
+  "L0413",
+  "Leflunomlda",
+  "Comprimido",
+  "100 mg",
+  "L04AK01"
+ ],
+ [
+  "L0414",
+  "Lenalidomida",
+  "Cápsula",
+  "5mg",
+  "L04AX04"
+ ],
+ [
+  "L0415",
+  "Lenalidomida",
+  "Cápsula",
+  "10 mg",
+  "L04AX04"
+ ],
+ [
+  "L0416",
+  "Lenalidomida",
+  "Cápsula",
+  "15mg",
+  "L04AX04"
+ ],
+ [
+  "L0417",
+  "Lenalidomida",
+  "Cápsula",
+  "25 mg",
+  "L04AX04"
+ ],
+ [
+  "L0204",
+  "Letrozol",
+  "Comprimido",
+  "2,5 mg",
+  "L02BG04"
+ ],
+ [
+  "V0307",
+  "Leucovorina",
+  "Inyectable",
+  "50 mg",
+  "V03AF03"
+ ],
+ [
+  "V0314",
+  "Leucovorina (Folinato de calcio)",
+  "Comprimido",
+  "15mg",
+  "V03AF03"
+ ],
+ [
+  "L0210",
+  "Leuprolide",
+  "Inyectable",
+  "7,5 mg",
+  "L02AE02"
+ ],
+ [
+  "N0402",
+  "Levodopa + Carbidopa",
+  "Comprimido",
+  "250 mg + 25 mg",
+  "N04BA02"
+ ],
+ [
+  "J0166",
+  "Levofloxacina",
+  "Comprimido",
+  "500 mg",
+  "J01MA12"
+ ],
+ [
+  "J0168",
+  "Levofloxacina",
+  "Inyectable",
+  "500 mg",
+  "J01MA12"
+ ],
+ [
+  "G0311",
+  "Levonorgestrel",
+  "Comprimido",
+  "0,75 mg",
+  "G03AD01"
+ ],
+ [
+  "G0319",
+  "Levonorgestrel",
+  "Implante subdérmico",
+  "150 mg",
+  "G03AC03"
+ ],
+ [
+  "G0320",
+  "Levonorgestrel",
+  "Comprimido",
+  "1,5 mg",
+  "G03AD01"
+ ],
+ [
+  "G0312",
+  "Levonorgestrel + Etinilestradiol",
+  "Comprimido",
+  "0,150 mg +0,03 mg",
+  "G03FB09"
+ ],
+ [
+  "H0303",
+  "Levotiroxina sódica",
+  "Comprimido",
+  "0,05 mg",
+  "H03AA01"
+ ],
+ [
+  "H0301",
+  "Levotiroxina sódica",
+  "Comprimido ranurado",
+  "0,1 mg",
+  "H03AA01"
+ ],
+ [
+  "D0401",
+  "Lidocaina",
+  "Gel o Jalea",
+  "2%",
+  "D04AB01"
+ ],
+ [
+  "N0109",
+  "Lidocaina",
+  "Cartucho dental",
+  "2%",
+  "N01BB52"
+ ],
+ [
+  "D0402",
+  "Lidocaina clorhidrato",
+  "Solución para atomización",
+  "10%",
+  "D04AB01"
+ ],
+ [
+  "N0110",
+  "Lidocaina clorhidrato + Epinefrina",
+  "Inyectable",
+  "2% 1:200.000",
+  "N01BB52"
+ ],
+ [
+  "N0111",
+  "Lidocaina clorhidrato + Epinefrina",
+  "Cartucho dental",
+  "2% 1:200.000",
+  "N01BB52"
+ ],
+ [
+  "N0112",
+  "Lidocaina clorhidrato sin conservante",
+  "Inyectable",
+  "2%",
+  "N01BB52"
+ ],
+ [
+  "J0170",
+  "Linezolid",
+  "Comprimido",
+  "600 mg",
+  "J01XX08"
+ ],
+ [
+  "N0510",
+  "Litio carbonato",
+  "Comprimido",
+  "300 mg",
+  "N05AN01"
+ ],
+ [
+  "A0702",
+  "Loperamida",
+  "Cápsula o Comprimido",
+  "2mg",
+  "A07DA03"
+ ],
+ [
+  "C0902",
+  "Losartán",
+  "Comprimido",
+  "50 mg",
+  "C09CA01"
+ ],
+ [
+  "C0903",
+  "Losartán + hidroclorotiazlda",
+  "Comprimido",
+  "50 mg + 12.5 mg",
+  "C09DA01"
+ ],
+ [
+  "C0904",
+  "Losartán + hidroclorotiazlda",
+  "Comprimido",
+  "100 mg+25 mg",
+  "C09DA01"
+ ],
+ [
+  "P0203",
+  "Mebendazol",
+  "Comprimido",
+  "100 mg",
+  "P02CA01"
+ ],
+ [
+  "P0204",
+  "Mebendazol",
+  "Suspensión",
+  "100 mg/5 mi",
+  "P02CA01"
+ ],
+ [
+  "P0205",
+  "Mebendazol",
+  "Comprimido",
+  "500 mg",
+  "P02CA01"
+ ],
+ [
+  "G0313",
+  "Medroxiprogesterona acetato",
+  "Inyectable",
+  "150 mg/ml",
+  "G03AC06"
+ ],
+ [
+  "G0314",
+  "Medroxiprogesterona acetato",
+  "Comprimido",
+  "10 mg",
+  "G03DA06"
+ ],
+ [
+  "G0321",
+  "Medroxiprogesterona acetato",
+  "Inyectable",
+  "104mg/0,65 mi",
+  "G03AC06"
+ ],
+ [
+  "P0104",
+  "Mefloquina (clorhidrato)",
+  "Comprimido",
+  "250 mg",
+  "P01BC02"
+ ],
+ [
+  "P0105",
+  "Meglumina antimoniato",
+  "Inyectable",
+  "1,5 g/5 mi",
+  "P01CB01"
+ ],
+ [
+  "V0806",
+  "Meglumina diatrizoato",
+  "Inyectable",
+  "70% 0 76% (20 mi)",
+  "V08AA01"
+ ],
+ [
+  "V0807",
+  "Meglumina diatrizoato",
+  "Inyectable",
+  "70% o 76% (50 mi)",
+  "V08AA01"
+ ],
+ [
+  "L0122",
+  "Melfalán",
+  "Comprimido",
+  "2mg",
+  "L01AA03"
+ ],
+ [
+  "L0163",
+  "Melfalán",
+  "Inyectable",
+  "50 mg",
+  "L01AA03"
+ ],
+ [
+  "M0111",
+  "Meloxicam",
+  "Comprimido",
+  "15 mg",
+  "M01AC06"
+ ],
+ [
+  "L0123",
+  "Mercaptopurina",
+  "Comprimido ranurado",
+  "50 mg",
+  "L01BB02"
+ ],
+ [
+  "J0169",
+  "Meropenem",
+  "Inyectable",
+  "500 mg",
+  "J01DH02"
+ ],
+ [
+  "A0707",
+  "Mesalazina",
+  "Comprimido",
+  "500 mg",
+  "A07EC02"
+ ],
+ [
+  "A0708",
+  "Mesalazina",
+  "Supositorio",
+  "ig",
+  "A07EC02"
+ ],
+ [
+  "V0308",
+  "Mesna (Mercapto etilsulfonato sódico)",
+  "Inyectable",
+  "400 mg",
+  "V03AF01"
+ ],
+ [
+  "N0204",
+  "Metadona",
+  "Comprimido",
+  "5mg",
+  "N07BC02"
+ ],
+ [
+  "N0205",
+  "Metamizol (Dipirona)",
+  "Inyectable",
+  "1 g",
+  "N02BB02"
+ ],
+ [
+  "A1004",
+  "Metformina",
+  "Comprimido",
+  "850 mg",
+  "A10BA02"
+ ],
+ [
+  "A1007",
+  "Metformina",
+  "Comprimido",
+  "500 mg",
+  "A10BA02"
+ ],
+ [
+  "C0204",
+  "Metildopa (Alfametildopa)",
+  "Comprimido",
+  "500 mg",
+  "C02AB02"
+ ],
+ [
+  "N0606",
+  "Metilfenidato",
+  "Comprimido",
+  "10 mg",
+  "N06BA04"
+ ],
+ [
+  "H0207",
+  "Metilprednisolona succinato sódico",
+  "Inyectable",
+  "500 mg",
+  "H02AB04"
+ ],
+ [
+  "A0307",
+  "Metoclopramida",
+  "Comprimido",
+  "10 mg",
+  "A03FA01"
+ ],
+ [
+  "A0308",
+  "Metoclopramida",
+  "Inyectable",
+  "10mg/2ml",
+  "A03FA01"
+ ],
+ [
+  "A0309",
+  "Metoclopramida",
+  "Solución oral gotas",
+  "0,35% o 0,5%",
+  "A03FA01"
+ ],
+ [
+  "L0124",
+  "Metotrexato",
+  "Inyectable",
+  "50 mg",
+  "L01BA01"
+ ],
+ [
+  "L0125",
+  "Metotrexato",
+  "Inyectable",
+  "500 mg",
+  "L01BA01"
+ ],
+ [
+  "L0126",
+  "Metotrexato",
+  "Comprimido",
+  "2,5 mg",
+  "L01BA01"
+ ],
+ [
+  "G0104",
+  "Metronidazol",
+  "Óvulo",
+  "500 mg",
+  "G01AF01"
+ ],
+ [
+  "P0106",
+  "Metronidazol",
+  "Suspensión",
+  "250 mg/5 mi",
+  "P01AB01"
+ ],
+ [
+  "P0107",
+  "Metronidazol",
+  "Inyectable",
+  "500 mg",
+  "P01AB01"
+ ],
+ [
+  "P0108",
+  "Metronidazol",
+  "Suspensión",
+  "125 mg/5 mi",
+  "P01AB01"
+ ],
+ [
+  "P0109",
+  "Metronidazol",
+  "Comprimido",
+  "500 mg",
+  "P01AB01"
+ ],
+ [
+  "L0407",
+  "Micofenolato de mofetilo",
+  "Comprimido",
+  "500 mg",
+  "L04AA06"
+ ],
+ [
+  "B0305",
+  "Micronutrientes (Vit. C + Vit A + Fe + Zn + Ac. Fólico) (Chispitas nutricionales)",
+  "Polvo",
+  "Según concentración estándar",
+  "B03AE10"
+ ],
+ [
+  "N0511",
+  "Midazolam",
+  "Inyectable",
+  "15 mg/3 mi",
+  "N05CD08"
+ ],
+ [
+  "G0210",
+  "Mifepristona",
+  "Comprimido",
+  "200 mg",
+  "G03XB01"
+ ],
+ [
+  "C0116",
+  "Milrinona",
+  "Inyectable",
+  "1 mg/ml",
+  "C01CE02"
+ ],
+ [
+  "J0173",
+  "Minociclina",
+  "Comprimido",
+  "100 mg",
+  "J01AA08"
+ ],
+ [
+  "A0206",
+  "Misoprostol",
+  "Comprimido",
+  "200 mcg",
+  "A02BB01"
+ ],
+ [
+  "G0208",
+  "Misoprostol",
+  "Comprimido vaginal",
+  "25 mcg",
+  "G02AD06"
+ ],
+ [
+  "L0127",
+  "Mitomicina",
+  "Inyectable",
+  "20 mg",
+  "L01DC03"
+ ],
+ [
+  "M0302",
+  "Mivacuronio",
+  "Inyectable",
+  "2 mg/ml",
+  "M03AC10"
+ ],
+ [
+  "R0313",
+  "Montelukast",
+  "Comprimido o Cápsula",
+  "10 mg",
+  "R03DC03"
+ ],
+ [
+  "R0314",
+  "Montelukast",
+  "Comprimido",
+  "5mg",
+  "R03DC03"
+ ],
+ [
+  "N0206",
+  "Morfina",
+  "Cápsula o Comprimido",
+  "10 mg",
+  "N02AA01"
+ ],
+ [
+  "N0207",
+  "Morfina (con y sin conservante)",
+  "Inyectable",
+  "10 mg/ml",
+  "N02AA01"
+ ],
+ [
+  "J0172",
+  "Moxifloxacina",
+  "Comprimido",
+  "400 mg",
+  "J01MA14"
+ ],
+ [
+  "A1109",
+  "Multivitaminas",
+  "Comprimido",
+  "Según concentración estándar",
+  "A11AA03"
+ ],
+ [
+  "A1110",
+  "Multivitaminas",
+  "Jarabe",
+  "Según concentración estándar",
+  "A11AA03"
+ ],
+ [
+  "A1120",
+  "Multivitaminas",
+  "Polvo liofilizado",
+  "Según disponibilidad",
+  "A11AA03"
+ ],
+ [
+  "V0315",
+  "N-acetilcisteina",
+  "Polvo para solución oral",
+  "200 mg",
+  "V03AB23"
+ ],
+ [
+  "V0316",
+  "N-acetilcisteina",
+  "Polvo para solución oral",
+  "600 mg",
+  "V03AB23"
+ ],
+ [
+  "S0119",
+  "Nafazolina clorhidrato",
+  "Solución oftálmica",
+  "0,1%",
+  "S01GA01"
+ ],
+ [
+  "V0309",
+  "Naloxona",
+  "Inyectable",
+  "0,4 mg/ml",
+  "V03AB15"
+ ],
+ [
+  "N0216",
+  "Naratriptan",
+  "Comprimido",
+  "2,5 mg",
+  "N02CC02"
+ ],
+ [
+  "N0705",
+  "Neostigmina",
+  "Inyectable",
+  "0,5 mg/ml",
+  "N07AA01"
+ ],
+ [
+  "J0521",
+  "Neviraplna",
+  "Suspensión",
+  "10 mg/ml",
+  "J05AG01"
+ ],
+ [
+  "P0206",
+  "Niclosamida",
+  "Comprimido",
+  "500 mg",
+  "P02DA01"
+ ],
+ [
+  "C0808",
+  "Nifedipino",
+  "Comprimido o Cápsula",
+  "10 mg",
+  "C08CA05"
+ ],
+ [
+  "P0110",
+  "Nlfurtimox",
+  "Comprimido",
+  "120 mg",
+  "P01CC01"
+ ],
+ [
+  "P0129",
+  "Nifurtimox",
+  "Comprimido",
+  "30 mg",
+  "P01CC01"
+ ],
+ [
+  "P0130",
+  "Nifurtimox",
+  "Comprimido",
+  "250 mg",
+  "P01CC01"
+ ],
+ [
+  "C0802",
+  "Nimodipina",
+  "Comprimido",
+  "30 mg",
+  "C08CA06"
+ ],
+ [
+  "C0803",
+  "Nimodipina",
+  "Inyectable",
+  "0,2 mg/ml",
+  "C08CA06"
+ ],
+ [
+  "L0154",
+  "Nimotuzumab",
+  "Inyectable",
+  "50 mg",
+  "L01XC99"
+ ],
+ [
+  "A0703",
+  "Nistatina",
+  "Comprimido",
+  "500.000 Ul",
+  "A07AA02"
+ ],
+ [
+  "A0704",
+  "Nistatina",
+  "Suspensión",
+  "500.000 UI/5 mi",
+  "A07AA02"
+ ],
+ [
+  "D0104",
+  "Nistatina",
+  "Crema o Pomada",
+  "100.000 Ul/g",
+  "D01AA01"
+ ],
+ [
+  "G0105",
+  "Nistatina",
+  "Óvulo",
+  "100.000 Ul",
+  "G01AA01"
+ ],
+ [
+  "P0111",
+  "Nitazoxanida",
+  "Comprimido",
+  "500 mg",
+  "P01AX11"
+ ],
+ [
+  "P0126",
+  "Nitazoxanida",
+  "Jarabe",
+  "100 mg/5 mi",
+  "P01AX11"
+ ],
+ [
+  "D0809",
+  "Nitrofural (Nitrofurazona)",
+  "Crema o Pomada",
+  "0,2% (450 g)",
+  "D08AF01"
+ ],
+ [
+  "J0151",
+  "Nitrofurantoina",
+  "Comprimido",
+  "100 mg",
+  "J01XE01"
+ ],
+ [
+  "J0152",
+  "Nitrofurantoína",
+  "Suspensión",
+  "25 mg/5 mi",
+  "J01XE01"
+ ],
+ [
+  "C0112",
+  "Nitroglicerina (Trlnitrato de glicerol)",
+  "Inyectable",
+  "5 mg/ml",
+  "C01DA02"
+ ],
+ [
+  "C0205",
+  "Nitroprusiato de sodio",
+  "Inyectable",
+  "25 mg/ml",
+  "C02DD01"
+ ],
+ [
+  "C0115",
+  "Noradrenalina",
+  "Inyectable",
+  "1 mg/ml",
+  "C01CA03"
+ ],
+ [
+  "G0315",
+  "Noretisterona",
+  "Comprimido",
+  "5mg",
+  "G03DC02"
+ ],
+ [
+  "G0316",
+  "Norgestrel + Etinilestradiol",
+  "Comprimido",
+  "0,3 mg + 0,03 mg ó 0,5 mq +0,05 mq",
+  "G03FB01"
+ ],
+ [
+  "J0153",
+  "Ofloxacina",
+  "Comprimido",
+  "400 mg",
+  "J01MA01"
+ ],
+ [
+  "J0159",
+  "Ofloxacina",
+  "Comprimido",
+  "200 mg",
+  "J01MA01"
+ ],
+ [
+  "B0511",
+  "Oligoelementos para nutrición parenteral",
+  "Solución parenteral de gran volúmen",
+  "Según disponibilidad",
+  "B05BA10"
+ ],
+ [
+  "A0202",
+  "Omeprazol",
+  "Cápsula",
+  "20 mg",
+  "A02BC01"
+ ],
+ [
+  "A0205",
+  "Omeprazol",
+  "Inyectable",
+  "40 mg/ml",
+  "A02BC01"
+ ],
+ [
+  "A0401",
+  "Ondansetrón",
+  "Inyectable",
+  "8mg",
+  "A04AA01"
+ ],
+ [
+  "A0402",
+  "Ondansetrón",
+  "Comprimido",
+  "8mg",
+  "A04AA01"
+ ],
+ [
+  "J0536",
+  "Oseltamivir",
+  "Cápsula",
+  "75 mg",
+  "J05AH02"
+ ],
+ [
+  "J0547",
+  "Oseltamivir",
+  "Suspensión",
+  "30 mg/5 mi",
+  "J05AH02"
+ ],
+ [
+  "J0548",
+  "Oseltamivir",
+  "Suspensión",
+  "12 mg/ml",
+  "J05AH02"
+ ],
+ [
+  "L0134",
+  "Oxaliplatino",
+  "Inyectable",
+  "50 mg",
+  "L01XA03"
+ ],
+ [
+  "L0135",
+  "Oxaliplatino",
+  "Inyectable",
+  "100 mg",
+  "L01XA03"
+ ],
+ [
+  "D0202",
+  "Oxido de Zinc con o sin aceite",
+  "Pasta o Pomada",
+  "Según disponibilidad",
+  "D02AB"
+ ],
+ [
+  "V0310",
+  "Oxigeno",
+  "Gas",
+  "93%-99%",
+  "V03AN01"
+ ],
+ [
+  "G0209",
+  "Oxitocina",
+  "Inyectable",
+  "5 Ul/ml o 10 Ul/ml",
+  "H01BB02"
+ ],
+ [
+  "L0128",
+  "Paclitaxel",
+  "Inyectable",
+  "30 mg/5 mi",
+  "L01CD01"
+ ],
+ [
+  "L0160",
+  "Paclitaxel",
+  "Inyectable",
+  "300 mg/50 mi",
+  "L01CD01"
+ ],
+ [
+  "N0208",
+  "Paracetamol (Acetaminofeno)",
+  "Comprimido",
+  "500 mg",
+  "N02BE01"
+ ],
+ [
+  "N0209",
+  "Paracetamol (Acetaminofeno)",
+  "Jarabe",
+  "120 mg/5 mío 125 mg/5 mi",
+  "N02BE01"
+ ],
+ [
+  "N0210",
+  "Paracetamol (Acetaminofeno)",
+  "Gotas",
+  "100 mg/ml",
+  "N02BE01"
+ ],
+ [
+  "N0211",
+  "Paracetamol (Acetaminofeno)",
+  "Supositorio",
+  "100 mg",
+  "N02BE01"
+ ],
+ [
+  "N0212",
+  "Paracetamol (Acetaminofeno)",
+  "Comprimido",
+  "100 mg",
+  "N02BE01"
+ ],
+ [
+  "N0218",
+  "Paracetamol (Acetaminofeno)",
+  "Inyectable",
+  "1 gr",
+  "N02BE01"
+ ],
+ [
+  "L0157",
+  "Pazopanib",
+  "Comprimido",
+  "200 mg",
+  "L01EX03"
+ ],
+ [
+  "L0161",
+  "Pegaspargasa",
+  "Plegable Frasco Vial",
+  "750 mg/ml",
+  "L01XX24"
+ ],
+ [
+  "M0108",
+  "Penicilamina",
+  "Comprimido",
+  "250 mg",
+  "M01CC01"
+ ],
+ [
+  "P0112",
+  "Pentamidina",
+  "Inyectable",
+  "200 mg",
+  "P01CX01"
+ ],
+ [
+  "P0113",
+  "Pentamidina",
+  "Inyectable",
+  "300 mg",
+  "P01CX01"
+ ],
+ [
+  "P0302",
+  "Permetrina",
+  "Loción",
+  "1%",
+  "P03AC04"
+ ],
+ [
+  "P0303",
+  "Permetrina",
+  "Crema o Pomada",
+  "5%",
+  "P03AC04"
+ ],
+ [
+  "D1002",
+  "Peróxido de Benzoilo",
+  "Loción",
+  "5%",
+  "D10AE01"
+ ],
+ [
+  "D1003",
+  "Peróxido de Benzoilo",
+  "Crema, Pomada o Gel",
+  "5%",
+  "D10AE01"
+ ],
+ [
+  "D0810",
+  "Peróxido de hidrógeno (Agua oxigenada)",
+  "Solución",
+  "2% o 3%",
+  "D08AX01"
+ ],
+ [
+  "L0158",
+  "Pertuzumab",
+  "Inyectable",
+  "420 mg/14 mi",
+  "L01FD02"
+ ],
+ [
+  "N0213",
+  "Petidina (Meperidina)",
+  "Inyectable",
+  "100 mg",
+  "N02AB02"
+ ],
+ [
+  "J0175",
+  "Piperacilina + Tazobactam",
+  "Inyectable",
+  "4 g/500 mg",
+  "J01CR05"
+ ],
+ [
+  "P0207",
+  "Pirantel pamoato",
+  "Comprimido",
+  "250 mg",
+  "P02CC01"
+ ],
+ [
+  "P0208",
+  "Pirante! pamoato",
+  "Suspensión",
+  "250 mg/5 mi",
+  "P02CC01"
+ ],
+ [
+  "J0408",
+  "Pirazinamida",
+  "Comprimido",
+  "500 mg",
+  "J04AK01"
+ ],
+ [
+  "J0427",
+  "Pirazinamida",
+  "Comprimido dispersadle",
+  "150 mg",
+  "J04AK01"
+ ],
+ [
+  "N0706",
+  "Piridostigmina",
+  "Comprimido",
+  "60 mg",
+  "N07AA02"
+ ],
+ [
+  "A1111",
+  "Piridoxina clorhidrato (Vitamina B6)",
+  "Comprimido",
+  "300 mg",
+  "A11HA02"
+ ],
+ [
+  "A1112",
+  "Piridoxina clorhidrato (Vitamina B6)",
+  "Inyectable",
+  "300 mg",
+  "A11HA02"
+ ],
+ [
+  "P0114",
+  "Pirimetamina",
+  "Comprimido",
+  "25 mg",
+  "P01BD01"
+ ],
+ [
+  "P0209",
+  "Prazicuantel",
+  "Comprimido",
+  "600 mg",
+  "P02BA01"
+ ],
+ [
+  "H0208",
+  "Prednisona",
+  "Comprimido",
+  "5mg",
+  "H02AB07"
+ ],
+ [
+  "H0209",
+  "Prednisona",
+  "Comprimido ranurado",
+  "20 mg",
+  "H02AB07"
+ ],
+ [
+  "H0210",
+  "Prednisona",
+  "Suspensión",
+  "1 mg/ml",
+  "H02AB07"
+ ],
+ [
+  "N0319",
+  "Pregabalina",
+  "Comprimido o Cápsula",
+  "50 mg",
+  "N02BF02"
+ ],
+ [
+  "N0320",
+  "Pregabalina",
+  "Comprimido o Cápsula",
+  "75 mg",
+  "N02BF02"
+ ],
+ [
+  "N0321",
+  "Pregabalina",
+  "Comprimido o Cápsula",
+  "150 mg",
+  "N02BF02"
+ ],
+ [
+  "P0115",
+  "Primaquina (base)",
+  "Comprimido",
+  "15 mg",
+  "P01BA03"
+ ],
+ [
+  "P0116",
+  "Primaquina (base)",
+  "Suspensión",
+  "15 mg/5 mi",
+  "P01BA03"
+ ],
+ [
+  "P0120",
+  "Primaquina (base)",
+  "Comprimido",
+  "5mg",
+  "P01BA03"
+ ],
+ [
+  "G0322",
+  "Progesterona",
+  "Cápsula",
+  "200 mg",
+  "G03DA04"
+ ],
+ [
+  "H0302",
+  "Propiltiouracllo",
+  "Comprimido",
+  "50 mg",
+  "H03BA02"
+ ],
+ [
+  "A0310",
+  "Propinoxato",
+  "Comprimido",
+  "10 mg",
+  "A03AC**"
+ ],
+ [
+  "A0311",
+  "Propinoxato",
+  "Inyectable",
+  "5 mg/ml",
+  "A03AC”"
+ ],
+ [
+  "N0113",
+  "Propofol",
+  "Inyectable",
+  "10 mg/ml",
+  "N01AX10"
+ ],
+ [
+  "C0702",
+  "Propranolol",
+  "Comprimido",
+  "40 mg",
+  "C07AA05"
+ ],
+ [
+  "C0703",
+  "Propranolol",
+  "Inyectable",
+  "1 mg/ml",
+  "C07AA05"
+ ],
+ [
+  "V0313",
+  "Protamina Sulfato",
+  "Inyectable",
+  "10 mg/ml",
+  "V03AB14"
+ ],
+ [
+  "V0601",
+  "Proteínas para alimentación enteral (alimento)",
+  "Polvo",
+  "Según disponibilidad",
+  "V06DB**"
+ ],
+ [
+  "S0120",
+  "Proximetacaina (Proparacaina)",
+  "Solución oftálmica",
+  "0,5%",
+  "S01HA04"
+ ],
+ [
+  "N0518",
+  "Quetiapina",
+  "Comprimido",
+  "100 mg",
+  "N05AH04"
+ ],
+ [
+  "P0117",
+  "Quinina (bisulfato o sulfato)",
+  "Comprimido",
+  "300 mg",
+  "P01BC01"
+ ],
+ [
+  "P0118",
+  "Quinina (diclorhidrato)",
+  "Inyectable",
+  "600 mg",
+  "P01BC01"
+ ],
+ [
+  "N0116",
+  "Remifentanilo",
+  "Inyectable",
+  "5mg",
+  "N01AH06"
+ ],
+ [
+  "□0601",
+  "Resina de Podofilo (Podofilina)",
+  "Solución tópica",
+  "10% o 25%",
+  "D06BB04"
+ ],
+ [
+  "D1004",
+  "Resorcinol",
+  "Crema o Pomada",
+  "10%",
+  "D10AX02"
+ ],
+ [
+  "A1113",
+  "Retino! (Vitamina A)",
+  "Cápsula o Perla",
+  "10.000 Ul",
+  "A11CA01"
+ ],
+ [
+  "A1114",
+  "Retinol (Vitamina A)",
+  "Cápsula o Perla",
+  "25.000 Ul",
+  "A11CA01"
+ ],
+ [
+  "A1115",
+  "Retinol (Vitamina A)",
+  "Cápsula o Perla",
+  "100.000 Ul",
+  "A11CA01"
+ ],
+ [
+  "A1116",
+  "Retinol (Vitamina A)",
+  "Cápsula o Perla",
+  "200.000 Ul",
+  "A11CA01"
+ ],
+ [
+  "J0409",
+  "Rifampicina",
+  "Suspensión",
+  "100 mg/5 mi",
+  "J04AB02"
+ ],
+ [
+  "J0410",
+  "Rifampicina",
+  "Cápsula o Comprimido",
+  "300 mg",
+  "J04AB02"
+ ],
+ [
+  "J0417",
+  "Rifampicina",
+  "Cápsula o Comprimido",
+  "150 mg",
+  "J04AB02"
+ ],
+ [
+  "J0428",
+  "Rifampicina",
+  "Solución oral",
+  "20 mg/ml",
+  "J04AB02"
+ ],
+ [
+  "J0429",
+  "Rifampicina + Isioniazlda",
+  "Comprimido dispersadle",
+  "75 mg + 50 mg",
+  "J04AM02"
+ ],
+ [
+  "J0414",
+  "Rifampicina + Isoniazida (INH)",
+  "Comprimido",
+  "300 mg + 150 mg",
+  "J04AM02"
+ ],
+ [
+  "J0422",
+  "Rifampicina, Clofazimina, Dapsona",
+  "Comprimido",
+  "300 mg +50 mg +50 mq",
+  "J04BA51"
+ ],
+ [
+  "J0423",
+  "Rifampicina, Clofazimina, Dapsona",
+  "Comprimido",
+  "300 mg + 100 mg + 100 mq",
+  "J04BA51"
+ ],
+ [
+  "J0420",
+  "Rifampicina, Dapsona",
+  "Comprimido",
+  "300 mg +50 mg",
+  "J04BA50"
+ ],
+ [
+  "J0421",
+  "Rifampicina, Dapsona",
+  "Comprimido",
+  "300 mg + 100 mg",
+  "J04BA50"
+ ],
+ [
+  "N0512",
+  "Risperidona",
+  "Comprimido",
+  "3mg",
+  "N05AX08"
+ ],
+ [
+  "J0522",
+  "Ritonavir",
+  "Cápsula blanda",
+  "100 mg",
+  "J05AE03"
+ ],
+ [
+  "L0141",
+  "Rituximab",
+  "Inyectable",
+  "500 mg/50 mi",
+  "L01FA01"
+ ],
+ [
+  "L0156",
+  "Rituximab",
+  "Inyectable",
+  "100 mg/10ml",
+  "L01FA01"
+ ],
+ [
+  "B0107",
+  "Rivaroxabán",
+  "Comprimido",
+  "10 mg",
+  "B01AF01"
+ ],
+ [
+  "M0303",
+  "Rocuronio bromuro",
+  "Inyectable",
+  "10 mg/ml",
+  "M03AC09"
+ ],
+ [
+  "C1003",
+  "Rosuvastatina",
+  "Comprimido",
+  "20 mg",
+  "C10AA07"
+ ],
+ [
+  "R0304",
+  "Salbutamol",
+  "Solución para nebulización",
+  "5 mg/ml",
+  "R03AC02"
+ ],
+ [
+  "R0305",
+  "Salbutamol",
+  "Comprimido",
+  "4mg",
+  "R03CC02"
+ ],
+ [
+  "R0306",
+  "Salbutamol",
+  "Aerosol",
+  "0,1 mg/inhalacíón",
+  "R03AC02"
+ ],
+ [
+  "A0706",
+  "Sales de rehidratación oral (SRO) baja osmolaridad",
+  "Sobres",
+  "Según concentración estándar",
+  "A07CA**"
+ ],
+ [
+  "R0311",
+  "Salmeterol + Fluticasona",
+  "Aerosol",
+  "25 mcg+125 mcg",
+  "R03AK06"
+ ],
+ [
+  "N0114",
+  "Sevoflurano (Trifluorometil etil)",
+  "Solución",
+  "250 mi",
+  "N01AB08"
+ ],
+ [
+  "C0208",
+  "Sildenafilo",
+  "Comprimido",
+  "50 mg",
+  "G04BE03"
+ ],
+ [
+  "A0312",
+  "Simeticona",
+  "Suspensión",
+  "3% o 4%",
+  "A03AX13"
+ ],
+ [
+  "A0313",
+  "Simeticona",
+  "Comprimido",
+  "100 mg",
+  "A03AX13"
+ ],
+ [
+  "J0541",
+  "Sofosbuvir",
+  "Comprimido",
+  "400 mg",
+  "J05AP08"
+ ],
+ [
+  "B0513",
+  "Solución Acida",
+  "Solución",
+  "Según disponibilidad",
+  "B05Z**"
+ ],
+ [
+  "B0514",
+  "Solución Básica",
+  "Solución",
+  "Según disponibilidad",
+  "B05Z**"
+ ],
+ [
+  "B0515",
+  "Solución de glucosa",
+  "Solución parenteral de gran volumen",
+  "5% (500 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0516",
+  "Solución de glucosa",
+  "Solución parenteral de gran volumen",
+  "5% (1.000 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0517",
+  "Solución de glucosa",
+  "Solución parenteral de gran volumen",
+  "10% (500 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0518",
+  "Solución de glucosa",
+  "Solución parenteral de gran volumen",
+  "10% (1.000 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0519",
+  "Solución de glucosa",
+  "Solución parenteral de gran volumen",
+  "50% (500 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0520",
+  "Solución de glucosa",
+  "Inyectable",
+  "50% (20 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0536",
+  "Solución de glucosa",
+  "Solución parenteral",
+  "10% (250 mi)",
+  "B05CX01"
+ ],
+ [
+  "B0521",
+  "Solución de Manitol",
+  "Solución parenteral de gran volumen",
+  "20% (500 mi)",
+  "B05CX04"
+ ],
+ [
+  "V0701",
+  "Solución de preservación de órganos sólidos HTK",
+  "Solución",
+  "Según disponibilidad",
+  "V07AB"
+ ],
+ [
+  "B0522",
+  "Solución Fisiológica",
+  "Solución parenteral de gran volumen",
+  "0,9% (500 mi)",
+  "B05CB01"
+ ],
+ [
+  "B0523",
+  "Solución Fisiológica",
+  "Solución parenteral de gran volumen",
+  "0,9% (1.000 mi)",
+  "B05CB01"
+ ],
+ [
+  "B0534",
+  "Solución Fisiológica",
+  "Solución parenteral",
+  "0,9% (150 mi)",
+  "B05CB01"
+ ],
+ [
+  "B0537",
+  "Solución Fisiológica",
+  "Solución parenteral",
+  "0,9% (100 mi)",
+  "B05CB01"
+ ],
+ [
+  "S0121",
+  "Solución Fisiológica",
+  "Solución nasal",
+  "0,9% (15 a 30 mi)",
+  "S01X\""
+ ],
+ [
+  "B0524",
+  "Solución glucosada clorurada",
+  "Solución parenteral de gran volumen",
+  "500 mi",
+  "B05CB10"
+ ],
+ [
+  "B0525",
+  "Solución glucosada clorurada",
+  "Solución parenteral de gran volumen",
+  "1.000 mi",
+  "B05CB10"
+ ],
+ [
+  "B0535",
+  "Solución para diálisis intraperitoneal (de acuerdo a composición apropiada)",
+  "Solución parenteral",
+  "Según disponibilidad",
+  "B05D**"
+ ],
+ [
+  "B0526",
+  "Solución para diálisis peritoneal I",
+  "Solución parenteral de gran volumen",
+  "1.000 mi",
+  "B05DB**"
+ ],
+ [
+  "B0527",
+  "Solución para diálisis peritoneal II",
+  "Solución parenteral de gran volumen",
+  "1.000 mi",
+  "B05DB**"
+ ],
+ [
+  "B0529",
+  "Solución ringer lactato",
+  "Solución parenteral de gran volumen",
+  "500 mi",
+  "B05BB01"
+ ],
+ [
+  "B0530",
+  "Solución ringer lactato",
+  "Solución parenteral de gran volumen",
+  "1.000 mi",
+  "B05BB01"
+ ],
+ [
+  "B0531",
+  "Solución ringer normal",
+  "Solución parenteral de gran volumen",
+  "500 mi",
+  "B05BB01"
+ ],
+ [
+  "B0532",
+  "Solución ringer normal",
+  "Solución parenteral de gran volumen",
+  "1.000 mi",
+  "B05BB01"
+ ],
+ [
+  "H0104",
+  "Somatropina",
+  "Inyectable",
+  "4UI (1,33 mg)",
+  "H01AC01"
+ ],
+ [
+  "A0207",
+  "Sucralfato",
+  "Suspensión",
+  "1g/5 mi",
+  "A02BX02"
+ ],
+ [
+  "J0610",
+  "Suero Antiescorpionico",
+  "Inyectable",
+  "Según disponibilidad",
+  "J06B**"
+ ],
+ [
+  "J0606",
+  "Suero Antilatrodectus",
+  "Inyectable",
+  "Según disponibilidad",
+  "J06****"
+ ],
+ [
+  "J0607",
+  "Suero Antiofídico Botróplco Crotálico",
+  "Inyectable",
+  "Según disponibilidad",
+  "J06AA03"
+ ],
+ [
+  "J0608",
+  "Suero Antiofídico Botrópico Laquésico",
+  "Inyectable",
+  "Según disponibilidad",
+  "J06AA03"
+ ],
+ [
+  "J0609",
+  "Suero Antirrábico (heterólogo)",
+  "Inyectable",
+  "Según disponibilidad",
+  "J06AA06"
+ ],
+ [
+  "D0602",
+  "Sulfadiazina de plata",
+  "Crema o Pomada",
+  "1%",
+  "D06BA01"
+ ],
+ [
+  "P0119",
+  "Sulfadoxina + Pirimetamina",
+  "Comprimido",
+  "500 mg + 25 mg",
+  "P01BD51"
+ ],
+ [
+  "V0808",
+  "Sulfato de Bario",
+  "Suspensión",
+  "Según disponibilidad",
+  "V08BA02"
+ ],
+ [
+  "V0809",
+  "Sulfato de Bario",
+  "Polvo para enema",
+  "Según disponibilidad",
+  "V08BA02"
+ ],
+ [
+  "A0608",
+  "Sulfato de Magnesio",
+  "Granulado",
+  "20 g a 30 g",
+  "A06AD04"
+ ],
+ [
+  "B0533",
+  "Sulfato de Magnesio",
+  "Inyectable",
+  "10%",
+  "B05XA05"
+ ],
+ [
+  "B0306",
+  "Sulfato ferroso",
+  "Comprimido",
+  "200 mg",
+  "B03AA07"
+ ],
+ [
+  "B0307",
+  "Sulfato ferroso",
+  "Solución oral",
+  "125 mg/ml",
+  "B03AA07"
+ ],
+ [
+  "B0308",
+  "Sulfato ferroso + Ac. Fólico + Vitamina C",
+  "Comprimido",
+  "200 mg+0,5 mg + 150 mq",
+  "B03AE10"
+ ],
+ [
+  "B0309",
+  "Sulfato ferroso + Ac. Fólico + Vitamina C",
+  "Solución oral",
+  "125 mg +0,25 mg +30 mq",
+  "B03AE10"
+ ],
+ [
+  "R0701",
+  "Surfactante pulmonar",
+  "Inyectable",
+  "25 a 35 mg/ml",
+  "R07AA02"
+ ],
+ [
+  "M0304",
+  "Suxametonio (Succinil colina)",
+  "Inyectable",
+  "500 mg",
+  "M03AB01"
+ ],
+ [
+  "L0410",
+  "Tacrolimus",
+  "Cápsula",
+  "1 mg",
+  "L04AD02"
+ ],
+ [
+  "L0408",
+  "Talidomida",
+  "Comprimido",
+  "100 mg",
+  "L04AX02"
+ ],
+ [
+  "L0205",
+  "Tamoxifeno",
+  "Comprimido",
+  "20 mg",
+  "L02BA01"
+ ],
+ [
+  "C0905",
+  "Telmisartán",
+  "Comprimido",
+  "40 mg",
+  "C09CA07"
+ ],
+ [
+  "C0906",
+  "Telmisartán",
+  "Comprimido",
+  "80 mg",
+  "C09CA07"
+ ],
+ [
+  "C0907",
+  "Telmisartán + hidroclorotiazlda",
+  "Comprimido",
+  "40 mg + 12.5 mg",
+  "C09DA07"
+ ],
+ [
+  "C0908",
+  "Telmisartan + hidroclorotiazida",
+  "Comprimido",
+  "80 mg + 12.5 mg",
+  "C09DA07"
+ ],
+ [
+  "C0909",
+  "Telmisartan + hidroclorotiazida",
+  "Comprimido",
+  "80 mg + 25 mg",
+  "C09DA07"
+ ],
+ [
+  "L0151",
+  "Temozolomlda",
+  "Cápsula",
+  "20 mg",
+  "L01AX03"
+ ],
+ [
+  "L0152",
+  "Temozolomida",
+  "Cápsula",
+  "100 mg",
+  "L01AX03"
+ ],
+ [
+  "L0153",
+  "Temozolomlda",
+  "Cápsula",
+  "250 mg",
+  "L01AX03"
+ ],
+ [
+  "B0108",
+  "Tenecteplasa",
+  "Polvo para inyectable",
+  "50 mg",
+  "B01AD11"
+ ],
+ [
+  "J0554",
+  "Tenofovir disoproxil fumarate + Lamivudine",
+  "Comprimido recubierto",
+  "300 mg + 300 mg",
+  "J05AR12"
+ ],
+ [
+  "J0528",
+  "Tenofovir disoproxilo",
+  "Comprimido",
+  "245 mg (Equiv. a 300 mq como fumarato)",
+  "J05AF07"
+ ],
+ [
+  "R0308",
+  "Teofillna",
+  "Comprimido",
+  "300 mg",
+  "R03DA04"
+ ],
+ [
+  "D0108",
+  "Terbinafina",
+  "Comprimido",
+  "250 mg",
+  "D01AE15"
+ ],
+ [
+  "H0103",
+  "Terlipresina",
+  "Inyectable",
+  "1 mg",
+  "H01BA04"
+ ],
+ [
+  "G0318",
+  "Testosterona undecanoato",
+  "Inyectable",
+  "1.000 mg",
+  "G03BA03"
+ ],
+ [
+  "J0154",
+  "Tetraciclina",
+  "Cápsula o Comprimido",
+  "500 mg",
+  "J01AA07"
+ ],
+ [
+  "D0105",
+  "Tiabendazol",
+  "Crema o Pomada",
+  "5%",
+  "D01AC06"
+ ],
+ [
+  "P0210",
+  "Tiabendazol",
+  "Comprimido",
+  "500 mg",
+  "P02CA02"
+ ],
+ [
+  "P0211",
+  "Tiabendazol",
+  "Suspensión",
+  "500 mg/5 mi",
+  "P02CA02"
+ ],
+ [
+  "H0304",
+  "Tiamazol (Metimazol)",
+  "Comprimido",
+  "20 mg",
+  "H03BB02"
+ ],
+ [
+  "A1117",
+  "Tiamina (Vitamina B1)",
+  "Comprimido",
+  "300 mg",
+  "A11DA01"
+ ],
+ [
+  "A1118",
+  "Tiamina (Vitamina B1)",
+  "Inyectable",
+  "100 mg/ml",
+  "A11DA01"
+ ],
+ [
+  "S0122",
+  "Timolol maleato",
+  "Solución oftálmica",
+  "0,5%",
+  "S01ED01"
+ ],
+ [
+  "N0115",
+  "Tiopental sódico",
+  "Inyectable",
+  "1 g",
+  "N01AF03"
+ ],
+ [
+  "N0513",
+  "Tioridazina",
+  "Suspensión",
+  "100 mg/5 mi",
+  "N05AC02"
+ ],
+ [
+  "N0514",
+  "Tioridazina",
+  "Comprimido",
+  "100 mg",
+  "N05AC02"
+ ],
+ [
+  "A1119",
+  "Tocoferol (Vitamina E)",
+  "Cápsula blanda",
+  "1.000 Ul",
+  "A11HA03"
+ ],
+ [
+  "J0701",
+  "Toxoide tetánico adsorbido",
+  "Inyectable",
+  "120 Ul/ml",
+  "J07AM01"
+ ],
+ [
+  "N0215",
+  "Tramadol",
+  "Comprimido",
+  "50 mg",
+  "N02AX02"
+ ],
+ [
+  "N0214",
+  "Tramado!",
+  "Inyectable",
+  "100 mg/2ml",
+  "N02AX02"
+ ],
+ [
+  "N0217",
+  "Tramadol",
+  "Solución para gotas orales",
+  "100 mg/ml",
+  "N02AX02"
+ ],
+ [
+  "L0142",
+  "Trastuzumab",
+  "Inyectable",
+  "440 mg",
+  "L01FD01"
+ ],
+ [
+  "L0143",
+  "Trastuzumab",
+  "Inyectable",
+  "600 mg",
+  "L01FD01"
+ ],
+ [
+  "P0212",
+  "Triclabendazol",
+  "Comprimido",
+  "250 mg",
+  "P02BX04"
+ ],
+ [
+  "L0207",
+  "Triptorelina",
+  "Inyectable",
+  "11,25 mg",
+  "L02AE04"
+ ],
+ [
+  "L0208",
+  "Triptorelina",
+  "Inyectable",
+  "22,5 mg",
+  "L02AE04"
+ ],
+ [
+  "D0301",
+  "Trolamina",
+  "Emulsión dérmica",
+  "0,67%",
+  "D03AX12"
+ ],
+ [
+  "S0123",
+  "Tropicamida",
+  "Solución oftálmica",
+  "1%",
+  "S01FA06"
+ ],
+ [
+  "D0203",
+  "Ungüento dérmico eucalipto mentol",
+  "Ungüento o crema",
+  "Según disponibilidad",
+  "D02AX**"
+ ],
+ [
+  "J0702",
+  "Vacuna antiamarílica",
+  "Inyectable",
+  "Norma PAI (20 dosis)",
+  "J07BL01"
+ ],
+ [
+  "J0703",
+  "Vacuna antiamarílica",
+  "Inyectable",
+  "Norma PAI (10 dosis)",
+  "J07BL01"
+ ],
+ [
+  "J0704",
+  "Vacuna antiamarílica",
+  "Inyectable",
+  "Norma PAI (5 dosis)",
+  "J07BL01"
+ ],
+ [
+  "J0705",
+  "Vacuna antihepatitis B",
+  "Inyectable",
+  "Norma PAI",
+  "J07BC01"
+ ],
+ [
+  "J0722",
+  "Vacuna antineumococo (13valente)",
+  "Inyectable",
+  "Norma PAI (Unidosis)",
+  "J07AL02"
+ ],
+ [
+  "J0723",
+  "Vacuna antipoliomielítica bivalente",
+  "Solución oral",
+  "Norma PAI",
+  "J07BF04"
+ ],
+ [
+  "J0724",
+  "Vacuna antipoliomielítica inactivada",
+  "Inyectable",
+  "Norma PAI",
+  "J07BF03"
+ ],
+ [
+  "J0718",
+  "Vacuna Antirotavirica",
+  "Solución oral",
+  "Norma PAI Multidosis",
+  "J07BH01"
+ ],
+ [
+  "J0719",
+  "Vacuna Antirotavirica",
+  "Solución oral",
+  "Norma PAI (Unidosis)",
+  "J07BH01"
+ ],
+ [
+  "J0708",
+  "Vacuna Antirrábica",
+  "Inyectable",
+  "1 Ul/ml",
+  "J07BG01"
+ ],
+ [
+  "J0725",
+  "Vacuna Antirrábica de uso Humano (Cultivo Celular)",
+  "Inyectable",
+  "2,5U.I./0,5 mi",
+  "J07BG01"
+ ],
+ [
+  "J0711",
+  "Vacuna BCG",
+  "Inyectable",
+  "Norma PAI",
+  "J07AN01"
+ ],
+ [
+  "J0727",
+  "Vacuna contra COVID-19",
+  "Inyectable",
+  "Norma PAI",
+  "J07BN"
+ ],
+ [
+  "J0721",
+  "Vacuna contra Influenza (Adulto)",
+  "Inyectable",
+  "Norma PAI (10 dosis)",
+  "J07BB"
+ ],
+ [
+  "J0720",
+  "Vacuna contra Influenza (Pediátrica)",
+  "Inyectable",
+  "Norma PAI (10 dosis)",
+  "J07BB"
+ ],
+ [
+  "J0726",
+  "Vacuna cuadrivalente recombinante contra el Virus del Papiloma Humano",
+  "Inyectable",
+  "Norma PAI",
+  "J07BM01"
+ ],
+ [
+  "J0712",
+  "Vacuna doble dT (difteria, Tétanos)",
+  "Inyectable",
+  "Norma PAI",
+  "J07AM51"
+ ],
+ [
+  "J0713",
+  "Vacuna pentavalente (DPT + Hep. B + H. Influenzae B)",
+  "Inyectable",
+  "Norma PAI",
+  "J07X**"
+ ],
+ [
+  "J0714",
+  "Vacuna SR (Sarampión, Rubéola)",
+  "Inyectable",
+  "Norma PAI",
+  "J07BD53"
+ ],
+ [
+  "J0715",
+  "Vacuna SRP (Sarampión, Rubéola; Paperas)",
+  "Inyectable",
+  "Norma PAI Multidosis",
+  "J07BD01"
+ ],
+ [
+  "J0716",
+  "Vacuna SRP (Sarampión, Rubéola; Paperas)",
+  "Inyectable",
+  "Norma PAI (Unidosis)",
+  "J07BD01"
+ ],
+ [
+  "J0717",
+  "Vacuna Triple DPT (Difteria, Pertusis, Tétanos)",
+  "Inyectable",
+  "Norma PAI",
+  "J07X**"
+ ],
+ [
+  "J0529",
+  "Valganciclovir",
+  "Comprimido",
+  "450 mg",
+  "J05AB14"
+ ],
+ [
+  "J0155",
+  "Vancomicina",
+  "Inyectable",
+  "500 mg",
+  "J01XA01"
+ ],
+ [
+  "D0204",
+  "Vaselina liquida",
+  "Solución 11",
+  "Según disponibilidad",
+  "D02AC”"
+ ],
+ [
+  "D0205",
+  "Vaselina sólida",
+  "Pasta 1 kg",
+  "Según disponibilidad",
+  "D02AC**"
+ ],
+ [
+  "C0804",
+  "Verapamilo",
+  "Comprimido",
+  "80 mg",
+  "C08DA01"
+ ],
+ [
+  "L0139",
+  "Vinblastina",
+  "Inyectable",
+  "10 mg",
+  "L01CA01"
+ ],
+ [
+  "L0130",
+  "Vincristina",
+  "Inyectable",
+  "1 mg/ml",
+  "L01CA02"
+ ],
+ [
+  "L0131",
+  "Vinorelbina",
+  "Inyectable",
+  "50 mg",
+  "L01CA04"
+ ],
+ [
+  "D0107",
+  "Violeta de genciana (Cloruro de metilrosanllina)",
+  "Solución",
+  "1%",
+  "D01AE02"
+ ],
+ [
+  "J0209",
+  "Voriconazol",
+  "Polvo para inyectable",
+  "200 mg",
+  "J02AC03"
+ ],
+ [
+  "B0105",
+  "Warfarina",
+  "Comprimido ranurado",
+  "5mg",
+  "B01AA03"
+ ],
+ [
+  "J0524",
+  "Zidovudina",
+  "Inyectable",
+  "10 mg/ml",
+  "J05AF01"
+ ],
+ [
+  "J0525",
+  "Zldovudina",
+  "Suspensión oral",
+  "10 mg/ml",
+  "J05AF01"
+ ],
+ [
+  "J0527",
+  "Zidovudina + Lamivudina",
+  "Comprimido",
+  "300 mg + 150 mg",
+  "J05AR01"
+ ],
+ [
+  "A1205",
+  "Zinc (como sulfato)",
+  "Jarabe",
+  "20 mg/5 mi",
+  "A12CB01"
+ ],
+ [
+  "A1206",
+  "Zinc (como sulfato)",
+  "Comprimido",
+  "20 mg",
+  "A12CB01"
+ ]
+]

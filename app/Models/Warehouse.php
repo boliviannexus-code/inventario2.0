@@ -41,6 +41,11 @@ class Warehouse extends Model implements Auditable
         return $this->belongsTo(Company::class);
     }
 
+    public function locations(): HasMany
+    {
+        return $this->hasMany(WarehouseLocation::class);
+    }
+
     public function inventoryMovements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);

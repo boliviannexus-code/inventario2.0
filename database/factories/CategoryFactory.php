@@ -17,7 +17,7 @@ class CategoryFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'company_id' => Company::factory(),
             'description' => fake()->optional()->sentence(),
-            'is_active' => true,
+            'active' => true,
         ];
     }
 }

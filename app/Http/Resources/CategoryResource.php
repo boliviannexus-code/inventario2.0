@@ -13,7 +13,9 @@ class CategoryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'is_active' => $this->is_active,
+            'parent_id' => $this->parent_id,
+            'active' => $this->active,
+            'is_active' => $this->active,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

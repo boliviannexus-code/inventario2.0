@@ -31,11 +31,10 @@
                     <th>ID</th>
                     <th>Imagen</th>
                     <th>Producto</th>
-                    <th>Categoria</th>
-                    <th>Unidad</th>
-                    <th>Barcode</th>
-                    <th>Compra</th>
-                    <th>Venta</th>
+                    <th>Marca</th>
+                    <th>Laboratorio</th>
+                    <th>Tipo</th>
+                    <th>Categoría</th>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
                 </tr>
@@ -47,12 +46,11 @@
                 {"data":"id","name":"products.id"},
                 {"data":"image","name":"image","orderable":false,"searchable":false},
                 {"data":"name","name":"products.name"},
+                {"data":"brand_name","name":"brands.name","defaultContent":"—"},
+                {"data":"manufacturer_name","name":"manufacturers.name","defaultContent":"—"},
+                {"data":"type_name","name":"product_types.name","defaultContent":"-"},
                 {"data":"category_name","name":"categories.name","defaultContent":"-"},
-                {"data":"measurement_unit_abbreviation","name":"measurement_units.abbreviation","defaultContent":"-"},
-                {"data":"barcode","name":"products.barcode","defaultContent":"-"},
-                {"data":"purchase_price","name":"products.purchase_price","className":"text-end"},
-                {"data":"sale_price","name":"products.sale_price","className":"text-end"},
-                {"data":"is_active","name":"products.is_active","orderable":false,"searchable":false},
+                {"data":"active","name":"products.active","orderable":false,"searchable":false},
                 {"data":"actions","name":"actions","orderable":false,"searchable":false,"className":"text-end"}
             ]
         </script>

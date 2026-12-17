@@ -38,7 +38,7 @@ class InventoryLocationsTest extends TestCase
     public function test_user_can_create_a_warehouse_for_a_branch(): void
     {
         $user = $this->userWithPermissions(['warehouses.create']);
-        $branch = Branch::factory()->create();
+        $branch = Branch::factory()->recycle($user->company)->create();
 
         $response = $this
             ->actingAs($user)
@@ -60,7 +60,7 @@ class InventoryLocationsTest extends TestCase
     public function test_deleting_a_branch_soft_deletes_its_warehouses(): void
     {
         $user = $this->userWithPermissions(['branches.delete']);
-        $branch = Branch::factory()
+        $branch = Branch::factory()->recycle($user->company)
             ->has(Warehouse::factory()->count(2))
             ->create();
 
@@ -81,7 +81,7 @@ class InventoryLocationsTest extends TestCase
      */
     private function userWithPermissions(array $permissions): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
 
         foreach ($permissions as $permission) {
             Permission::findOrCreate($permission);

@@ -8,8 +8,8 @@
         <select class="form-select @error('items.'.$index.'.product_id') is-invalid @enderror" name="items[{{ $index }}][product_id]" data-tom-select data-purchase-product data-placeholder="Producto">
             <option value="">Seleccionar</option>
             @foreach ($products as $product)
-                <option value="{{ $product->id }}" data-price="{{ $product->purchase_price }}" data-unit="{{ $product->measurementUnit?->abbreviation ?? 'u' }}" @selected($selectedProductId == $product->id)>
-                    {{ $product->name }}
+                <option value="{{ $product->id }}" data-price="{{ $product->legacyDetail?->purchase_price }}" data-unit="{{ $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u' }}" @selected($selectedProductId == $product->id)>
+                    {{ $product->display_name }}
                 </option>
             @endforeach
         </select>

@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Warehouse;
 use App\Support\CompanyContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class WarehouseRepository
@@ -20,13 +21,17 @@ class WarehouseRepository
 
     public function active(): Collection
     {
+        return $this->activeQuery()->get();
+    }
+
+    public function activeQuery(): Builder
+    {
         return Warehouse::query()
             ->with(['branch', 'company'])
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
             ->where('is_active', true)
             ->whereHas('branch', fn ($query) => $query->where('is_active', true))
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name')->orderBy('id');
     }
 
     public function create(array $data): Warehouse

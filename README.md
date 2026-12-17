@@ -1,3 +1,28 @@
+# Inventario POS
+
+## Instalación local con PostgreSQL 18
+
+Con Docker Compose, PHP y Composer disponibles, desde un clon nuevo ejecuta
+
+```bash
+cp .env.example .env
+composer install
+./vendor/bin/sail up -d --wait
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm ci
+./vendor/bin/sail npm run build
+./vendor/bin/sail artisan test
+```
+
+Sail conecta Laravel a `pgsql:5432` con el controlador `pdo_pgsql`. Desde el equipo anfitrión usa `127.0.0.1` y el puerto publicado por `FORWARD_DB_PORT` (5432 por defecto). Si ya tienes un archivo `.env`, conserva tu clave de aplicación y adapta las variables de conexión según `.env.example`. Ejecuta `./vendor/bin/sail artisan config:clear` después de cambiarlas.
+
+La primera inicialización del volumen `sail-pgsql` crea `inventario` y la base aislada `testing`. Las pruebas reconstruyen las tablas de `testing`. Para conservar los datos al parar los servicios usa `./vendor/bin/sail down` sin `-v`.
+
+Los seeders generan catálogos, un producto de ejemplo y el administrador local `admin@example.com` con contraseña `password`. Usa estas credenciales únicamente en desarrollo.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

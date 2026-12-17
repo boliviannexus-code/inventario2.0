@@ -14,7 +14,7 @@ class SupplierCrudTest extends TestCase
 
     public function test_user_can_manage_suppliers(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
         $permissions = [
             'suppliers.view',
             'suppliers.create',

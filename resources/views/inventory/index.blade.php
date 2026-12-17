@@ -93,7 +93,7 @@
                 {"data":"product_name","name":"products.name"},
                 {"data":"category_name","name":"categories.name","defaultContent":"-"},
                 {"data":"presentations","name":"presentations","orderable":false,"searchable":false},
-                {"data":"status","name":"products.is_active","orderable":false,"searchable":false},
+                {"data":"status","name":"products.active","orderable":false,"searchable":false},
                 {"data":"stock","name":"stock","className":"text-end","searchable":false},
                 {"data":"actions","name":"actions","className":"text-end","orderable":false,"searchable":false}
             ]

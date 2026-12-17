@@ -56,10 +56,10 @@
             <tbody>
                 @foreach ($purchase->details as $detail)
                     <tr>
-                        <td>{{ $detail->product?->name }}</td>
+                        <td>{{ $detail->product?->display_name }}</td>
                         <td>{{ $detail->presentation_name }} x {{ $detail->units_per_package }}</td>
                         <td class="text-end">{{ $detail->package_quantity }}</td>
-                        <td class="text-end">{{ $detail->quantity }} {{ $detail->product?->measurementUnit?->abbreviation }}</td>
+                        <td class="text-end">{{ $detail->quantity }} {{ $detail->product?->legacyDetail?->measurementUnit?->abbreviation }}</td>
                         <td class="text-end">{{ money_format_decimal($detail->unit_price) }}</td>
                         <td class="text-end">{{ money_format_decimal($detail->subtotal) }}</td>
                     </tr>

@@ -8,6 +8,8 @@ use App\Support\CompanyContext;
 
 class StoreCategoryRequest extends FormRequest
 {
+    use ValidatesCategoryParent;
+
     public function authorize(): bool
     {
         return ($this->user()?->can('categories.create') ?? false) && CompanyContext::canOperate($this->user());
@@ -25,7 +27,8 @@ class StoreCategoryRequest extends FormRequest
                 Rule::unique('categories', 'name')->where(fn ($query) => $query->where('company_id', $companyId)),
             ],
             'description' => ['nullable', 'string'],
-            'is_active' => ['sometimes', 'boolean'],
+            'parent_id' => $this->parentRules($companyId),
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 }

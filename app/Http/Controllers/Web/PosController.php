@@ -55,9 +55,9 @@ class PosController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name']),
             'products' => Product::query()
-                ->with('measurementUnit')
+                ->with(['legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
                 ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('is_active', true)
+                ->where('active', true)
                 ->orderBy('name')
                 ->get(),
             'quickSaleCategories' => $this->quickSaleCategories($companyId),
@@ -123,15 +123,15 @@ class PosController extends Controller
     {
         return Category::query()
             ->with(['products' => fn ($products) => $products
-                ->with(['measurementUnit', 'media'])
+                ->with(['legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration', 'media'])
                 ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('is_active', true)
+                ->where('active', true)
                 ->orderBy('name')])
             ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->where('active', true)
             ->whereHas('products', fn ($products) => $products
                 ->when($companyId, fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('is_active', true))
+                ->where('active', true))
             ->orderBy('name')
             ->get();
     }

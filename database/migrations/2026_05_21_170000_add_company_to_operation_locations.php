@@ -41,11 +41,11 @@ return new class extends Migration
 
         DB::table('warehouses')
             ->join('branches', 'branches.id', '=', 'warehouses.branch_id')
-            ->update(['warehouses.company_id' => DB::raw('branches.company_id')]);
+            ->updateFrom(['company_id' => DB::raw('branches.company_id')]);
 
         DB::table('point_of_sales')
             ->join('branches', 'branches.id', '=', 'point_of_sales.branch_id')
-            ->update(['point_of_sales.company_id' => DB::raw('branches.company_id')]);
+            ->updateFrom(['company_id' => DB::raw('branches.company_id')]);
     }
 
     public function down(): void

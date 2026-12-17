@@ -404,7 +404,7 @@ function updatePurchaseRow(row) {
     const shouldAutoPrice = unitPrice && (unitPrice.dataset.autoPrice === '1' || !unitPrice.value);
 
     if (unitPrice && shouldAutoPrice && basePrice >= 0 && unitsPerPackage > 0) {
-        unitPrice.value = (basePrice * unitsPerPackage).toFixed(2);
+        unitPrice.value = productOption?.dataset.price ? (basePrice * unitsPerPackage).toFixed(2) : '';
         unitPrice.dataset.autoPrice = '1';
         price = Math.max(0, rowNumberValue(row, '[data-unit-price]'));
     }
@@ -788,7 +788,7 @@ function initPosSaleForm() {
             row.querySelector('[data-pos-presentation-name]').textContent = presentationName;
             row.querySelector('[data-pos-line-quantity]').value = String(quantity);
             row.querySelector('[data-pos-line-quantity]').max = String(availablePackages);
-            row.querySelector('[data-pos-line-price]').value = Number(unitPrice).toFixed(2);
+            row.querySelector('[data-pos-line-price]').value = unitPrice == null ? '' : Number(unitPrice).toFixed(2);
 
             items.append(row);
             updateTotals();
@@ -837,7 +837,7 @@ function initPosSaleForm() {
                 productName: product.dataset.name || product.textContent.trim(),
                 presentationName: presentationData?.baseName || presentation.dataset.baseName || presentation.textContent.trim(),
                 quantity,
-                unitPrice: basePrice * units,
+                unitPrice: product.dataset.price ? basePrice * units : null,
                 units,
                 unitLabel: product.dataset.unit || 'u',
                 availablePackages,
@@ -885,7 +885,7 @@ function initPosSaleForm() {
                 productName: tile.dataset.productName || tile.textContent.trim(),
                 presentationName: tile.dataset.presentationName || 'Unidad',
                 quantity: 1,
-                unitPrice: Number(tile.dataset.price || 0),
+                unitPrice: tile.dataset.price ? Number(tile.dataset.price) : null,
                 units: 1,
                 unitLabel: tile.dataset.unit || 'u',
                 availablePackages,
@@ -1694,4 +1694,11 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
         confirmDelete(deleteForm);
     }
+});
+
+document.querySelector('[data-sale-search]')?.addEventListener('input', (event) => {
+    const term = event.target.value.trim().toLocaleLowerCase('es');
+    document.querySelectorAll('[data-sale-row]').forEach((row) => {
+        row.hidden = !row.textContent.toLocaleLowerCase('es').includes(term);
+    });
 });

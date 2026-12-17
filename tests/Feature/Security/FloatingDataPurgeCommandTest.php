@@ -47,7 +47,7 @@ class FloatingDataPurgeCommandTest extends TestCase
         $unit = MeasurementUnit::factory()->create(['company_id' => null]);
         $product = Product::factory()
             ->for($category)
-            ->for($unit, 'measurementUnit')
+            ->withLegacyDetails(['measurement_unit_id' => $unit->id])
             ->create(['company_id' => null]);
         $presentation = Presentation::factory()->create(['company_id' => null]);
         $paymentMethod = PaymentMethod::query()->create([

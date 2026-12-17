@@ -1,0 +1,2116 @@
+{
+  "date": "2026-12-17",
+  "sources": [
+    "https://apiwww.agemed.gob.bo/api/listautcom/reporte/reg-san_med_nac_imp.xlsx",
+    "https://apiwww.agemed.gob.bo/api/listautcom/reporte/reg_san_inicio_comercializacion.xlsx"
+  ],
+  "criteria": "Registros II de medicamentos importados con fabricante y país coincidentes y notificación de comercialización fechada. Una referencia por laboratorio y país de origen.",
+  "manufacturers": [
+    {
+      "country": "AE",
+      "name": "QUEST VITAMINS LIMITED EN EL SITIO QUEST VITAMINS MIDDLE EAST",
+      "registration": "II-81041",
+      "start_date": "2023-10-24"
+    },
+    {
+      "country": "AR",
+      "name": "ABBOTT LABORATORIES ARGENTINA S.A.",
+      "registration": "II-88688",
+      "start_date": "2024-10-11"
+    },
+    {
+      "country": "AR",
+      "name": "BALIARDA S.A.",
+      "registration": "II-92663",
+      "start_date": "2026-10-20"
+    },
+    {
+      "country": "AR",
+      "name": "BAYER S.A.",
+      "registration": "II-86330",
+      "start_date": "2024-02-02"
+    },
+    {
+      "country": "AR",
+      "name": "BRIA PHARMA S.A",
+      "registration": "II-71205",
+      "start_date": "2024-07-29"
+    },
+    {
+      "country": "AR",
+      "name": "CATALENT ARGENTINA S.A.I.C.",
+      "registration": "II-66242",
+      "start_date": "2024-05-24"
+    },
+    {
+      "country": "AR",
+      "name": "CRAVERI S.A.I.C.",
+      "registration": "II-72831",
+      "start_date": "2024-08-14"
+    },
+    {
+      "country": "AR",
+      "name": "DENVER FARMA S.A.",
+      "registration": "II-95098",
+      "start_date": "2025-11-28"
+    },
+    {
+      "country": "AR",
+      "name": "DROMEX S.R.L.",
+      "registration": "II-85629",
+      "start_date": "2024-11-04"
+    },
+    {
+      "country": "AR",
+      "name": "EUROFARMA ARGENTINA S.A.",
+      "registration": "II-90615",
+      "start_date": "2025-06-26"
+    },
+    {
+      "country": "AR",
+      "name": "GADOR S.A.",
+      "registration": "II-79552",
+      "start_date": "2025-03-10"
+    },
+    {
+      "country": "AR",
+      "name": "KASDORF S.A.",
+      "registration": "II-37231",
+      "start_date": "2025-09-17"
+    },
+    {
+      "country": "AR",
+      "name": "KLONAL S.R.L",
+      "registration": "II-94479",
+      "start_date": "2025-09-29"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO DE HEMODERIVADOS “PRESIDENTE ILLIA” DE LA UNIVERSIDAD NACIONAL DE CORDOBA",
+      "registration": "II-23009",
+      "start_date": "2024-07-08"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO ECZANE PHARMA S.A.",
+      "registration": "II-82036",
+      "start_date": "2024-11-04"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO ELEA PHOENIX S.A",
+      "registration": "II-96271",
+      "start_date": "2026-11-09"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO KEMEX S.A.",
+      "registration": "II-94147",
+      "start_date": "2025-12-09"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO LKM S.A.",
+      "registration": "II-89863",
+      "start_date": "2025-12-09"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIO VARIFARMA S.A.",
+      "registration": "II-39098",
+      "start_date": "2026-01-09"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS BAGÓ S.A.",
+      "registration": "II-94089",
+      "start_date": "2025-10-27"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS FABRA S.A.",
+      "registration": "II-88374",
+      "start_date": "2024-11-25"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS FRASCA S.R.L.",
+      "registration": "II-85605",
+      "start_date": "2024-11-04"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS K-DIAL S.R.L.",
+      "registration": "II-48638",
+      "start_date": "2024-12-20"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS POEN S.A.U.",
+      "registration": "II-89653",
+      "start_date": "2025-12-05"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS RICHET S.A.",
+      "registration": "II-95789",
+      "start_date": "2025-11-19"
+    },
+    {
+      "country": "AR",
+      "name": "LABORATORIOS TEMIS LOSTALÓ S.A.",
+      "registration": "II-89070",
+      "start_date": "2025-06-18"
+    },
+    {
+      "country": "AR",
+      "name": "MONTE VERDE S.A.",
+      "registration": "II-87749",
+      "start_date": "2025-03-27"
+    },
+    {
+      "country": "AR",
+      "name": "NOVOCAP S.A.",
+      "registration": "II-95172",
+      "start_date": "2025-09-30"
+    },
+    {
+      "country": "AR",
+      "name": "ROEMMERS S.A.I.C.F.",
+      "registration": "II-80930",
+      "start_date": "2025-11-19"
+    },
+    {
+      "country": "AR",
+      "name": "S.A. LA SIBILA",
+      "registration": "II-92972",
+      "start_date": "2025-02-05"
+    },
+    {
+      "country": "AR",
+      "name": "SANCOR COOPERATIVAS UNIDAS LIMITADA",
+      "registration": "II-91992",
+      "start_date": "2025-01-08"
+    },
+    {
+      "country": "AR",
+      "name": "SAVANT PHARM S.A.",
+      "registration": "II-87984",
+      "start_date": "2024-08-08"
+    },
+    {
+      "country": "AR",
+      "name": "SINERGIUM BIOTECH S.A.",
+      "registration": "II-84875",
+      "start_date": "2024-11-04"
+    },
+    {
+      "country": "AR",
+      "name": "SOUBEIRAN CHOBET S.R.L.",
+      "registration": "II-84332",
+      "start_date": "2024-09-20"
+    },
+    {
+      "country": "BD",
+      "name": "BEXIMCO PHARMACEUTICALS LIMITED",
+      "registration": "II-96728",
+      "start_date": "2026-01-29"
+    },
+    {
+      "country": "BD",
+      "name": "ESKAYEF PHARMACEUTICALS LIMITED",
+      "registration": "II-83447",
+      "start_date": "2023-05-25"
+    },
+    {
+      "country": "BD",
+      "name": "INCEPTA PHARMACEUTICALS LTD.",
+      "registration": "II-91196",
+      "start_date": "2025-03-14"
+    },
+    {
+      "country": "BD",
+      "name": "POPULAR PHARMACEUTICALS LTD.",
+      "registration": "II-97243",
+      "start_date": "2026-03-12"
+    },
+    {
+      "country": "BD",
+      "name": "RENATA LIMITED",
+      "registration": "II-80510",
+      "start_date": "2025-05-20"
+    },
+    {
+      "country": "BD",
+      "name": "ZISKA PHARMACEUTICALS LTD.",
+      "registration": "II-96434",
+      "start_date": "2026-03-12"
+    },
+    {
+      "country": "BR",
+      "name": "ANOVIS INDUSTRIAL FARMACEUTICA LTDA.",
+      "registration": "II-80037",
+      "start_date": "2023-08-08"
+    },
+    {
+      "country": "BR",
+      "name": "EMS S.A.",
+      "registration": "II-80209",
+      "start_date": "2023-05-29"
+    },
+    {
+      "country": "BR",
+      "name": "EUROFARMA LABORATORIOS S.A.",
+      "registration": "II-54860",
+      "start_date": "2026-03-24"
+    },
+    {
+      "country": "BR",
+      "name": "GUERBET PRODUCTOS RADIOLOGICOS LTDA.",
+      "registration": "II-35925",
+      "start_date": "2023-08-24"
+    },
+    {
+      "country": "BR",
+      "name": "MOMENTA FARMACEUTICA LTDA",
+      "registration": "II-92528",
+      "start_date": "2025-11-25"
+    },
+    {
+      "country": "BR",
+      "name": "UNIAO QUIMICA FARMACEUTICA NACIONAL S/A",
+      "registration": "II-84858",
+      "start_date": "2024-04-19"
+    },
+    {
+      "country": "BR",
+      "name": "UNIAO QUÍMICA INTERNACIONAL LTDA",
+      "registration": "II-29781",
+      "start_date": "2023-08-31"
+    },
+    {
+      "country": "BR",
+      "name": "ZODIAC PRODUCTOS FARMACEUTICOS S.A.",
+      "registration": "II-81980",
+      "start_date": "2023-09-14"
+    },
+    {
+      "country": "CH",
+      "name": "CSL BEHRING AG",
+      "registration": "II-85946",
+      "start_date": "2023-12-22"
+    },
+    {
+      "country": "CH",
+      "name": "F. HOFFMANN LA ROCHE S.A.",
+      "registration": "II-54541",
+      "start_date": "2024-05-03"
+    },
+    {
+      "country": "CH",
+      "name": "HOCHDORF SWISS NUTRITION LTD",
+      "registration": "II-95894",
+      "start_date": "2026-03-12"
+    },
+    {
+      "country": "CL",
+      "name": "ITF- LABOMED FARMACÉUTICA LTDA.",
+      "registration": "II-86842",
+      "start_date": "2024-07-04"
+    },
+    {
+      "country": "CL",
+      "name": "LABORATORIO BAGÓ DE CHILE S.A.",
+      "registration": "II-86044",
+      "start_date": "2023-08-21"
+    },
+    {
+      "country": "CL",
+      "name": "LABORATORIO MAVER S.A.",
+      "registration": "II-20692",
+      "start_date": "2025-07-30"
+    },
+    {
+      "country": "CL",
+      "name": "LABORATORIO PRATER S.A.",
+      "registration": "II-87892",
+      "start_date": "2025-02-21"
+    },
+    {
+      "country": "CL",
+      "name": "LABORATORIOS GARDEN HOUSE FARMACEUTICA S.A.",
+      "registration": "II-84337",
+      "start_date": "2023-11-30"
+    },
+    {
+      "country": "CL",
+      "name": "LABORATORIOS SAVAL S.A. DIV. OFTALMER NICOLICH",
+      "registration": "II-91390",
+      "start_date": "2025-07-21"
+    },
+    {
+      "country": "CN",
+      "name": "ABBOTT (JIAXING) NUTRITION CO. LTD",
+      "registration": "II-94889",
+      "start_date": "2026-01-07"
+    },
+    {
+      "country": "CN",
+      "name": "ANHUI CHENGSHI PHARMACEUTICAL CO. LTD",
+      "registration": "II-92904",
+      "start_date": "2026-01-14"
+    },
+    {
+      "country": "CN",
+      "name": "BEIJING BEILU PHARMACEUTICAL CO., LTD.",
+      "registration": "II-95379",
+      "start_date": "2026-01-22"
+    },
+    {
+      "country": "CN",
+      "name": "CALEB PHARMACEUTICAL INC",
+      "registration": "II-83448",
+      "start_date": "2024-04-04"
+    },
+    {
+      "country": "CN",
+      "name": "CHINA RESOURCES ZIZHU PHARMACEUTICAL CO. LTD",
+      "registration": "II-65348",
+      "start_date": "2023-06-20"
+    },
+    {
+      "country": "CN",
+      "name": "CISEN PHARMACEUTICAL CO., LTD.",
+      "registration": "II-79723",
+      "start_date": "2023-11-24"
+    },
+    {
+      "country": "CN",
+      "name": "GAN & LEE PHARMACEUTICALS",
+      "registration": "II-87550",
+      "start_date": "2025-04-23"
+    },
+    {
+      "country": "CN",
+      "name": "GUANGDONG YICHAO BIOLOGICAL CO., LTD.",
+      "registration": "II-88634",
+      "start_date": "2024-10-26"
+    },
+    {
+      "country": "CN",
+      "name": "GUIZHOU TIANDI PHARMACEUTICAL CO., LTD.",
+      "registration": "II-86802",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "HEBEI CHANGSHAN BIOCHEMICAL PHARMACEUTICAL CO., LTD.",
+      "registration": "II-93186",
+      "start_date": "2025-08-14"
+    },
+    {
+      "country": "CN",
+      "name": "HEILONGJIANG PROVINCE FULEKANG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-88368",
+      "start_date": "2024-08-15"
+    },
+    {
+      "country": "CN",
+      "name": "HUAZHONG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-91191",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "IVC NUTRITION CORPORATION",
+      "registration": "II-78167",
+      "start_date": "2024-08-23"
+    },
+    {
+      "country": "CN",
+      "name": "JIANGSU HANDIAN BIOTECHNOLOGY CO., LTD.",
+      "registration": "II-78444",
+      "start_date": "2024-08-23"
+    },
+    {
+      "country": "CN",
+      "name": "JIANGSU HENGRUI PHARMACEUTICALS CO., LTD.",
+      "registration": "II-89076",
+      "start_date": "2024-04-17"
+    },
+    {
+      "country": "CN",
+      "name": "JIANGSU PENGYAO PHARMACEUTICAL CO., LTD.",
+      "registration": "II-94618",
+      "start_date": "2025-09-15"
+    },
+    {
+      "country": "CN",
+      "name": "JIANGSU RUINIAN QIANJIN PHARMACEUTICAL CO., LTD.",
+      "registration": "II-87669",
+      "start_date": "2024-09-27"
+    },
+    {
+      "country": "CN",
+      "name": "JIANGXI XIER KANGTAI PHARMACEUTICAL CO., LTD.",
+      "registration": "II-62493",
+      "start_date": "2025-09-23"
+    },
+    {
+      "country": "CN",
+      "name": "JINZHOU JIUYANG PHARMACEUTICAL CO., LTD:",
+      "registration": "II-89555",
+      "start_date": "2025-02-10"
+    },
+    {
+      "country": "CN",
+      "name": "KEXING BIOPHARM CO., LTD",
+      "registration": "II-92712",
+      "start_date": "2025-06-26"
+    },
+    {
+      "country": "CN",
+      "name": "LIAONING HUARUI UNION PHARMACEUTICAL CO., LTD.",
+      "registration": "II-93400",
+      "start_date": "2025-09-15"
+    },
+    {
+      "country": "CN",
+      "name": "LIAONING LUDAN PHARMACEUTICAL CO., LTD.",
+      "registration": "II-90675",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "NINGBO SHUANGWEI PHARMACEUTICAL CO., LTD.",
+      "registration": "II-94724",
+      "start_date": "2025-09-15"
+    },
+    {
+      "country": "CN",
+      "name": "NORTH CHINA PHARMAEUTICAL.CO.LTD.",
+      "registration": "II-80313",
+      "start_date": "2025-05-30"
+    },
+    {
+      "country": "CN",
+      "name": "REYOUNG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-73339",
+      "start_date": "2025-10-27"
+    },
+    {
+      "country": "CN",
+      "name": "SHANDONG XIER KANGTAI PHARMACEUTICAL CO., LTD.",
+      "registration": "II-91819",
+      "start_date": "2026-11-11"
+    },
+    {
+      "country": "CN",
+      "name": "SHANDONG YUWANG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-88981",
+      "start_date": "2024-10-29"
+    },
+    {
+      "country": "CN",
+      "name": "SHANGHAI PUJIN LINZHOU PHARMACEUTICAL CO.LTD",
+      "registration": "II-87619",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "SHANXI SHUGUANG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-89482",
+      "start_date": "2024-09-09"
+    },
+    {
+      "country": "CN",
+      "name": "SHOUGUANG FUKANG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-90559",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "SINOPHARM WEIQIDA PHARMACEUTICAL CO., LTD.",
+      "registration": "II-87569",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "TOT BIOPHARM CO., LTD",
+      "registration": "II-95828",
+      "start_date": "2026-11-04"
+    },
+    {
+      "country": "CN",
+      "name": "YICHANG HUMANWELL PHARMACEUTICAL CO. LTD.",
+      "registration": "II-93399",
+      "start_date": "2025-10-15"
+    },
+    {
+      "country": "CN",
+      "name": "ZHEJIANG DONGRI PHARMACEUTICAL CO., LTD.",
+      "registration": "II-91990",
+      "start_date": "2025-12-18"
+    },
+    {
+      "country": "CN",
+      "name": "ZHEJIANG JINGXIN PHARMACEUTICAL CO., LTD.",
+      "registration": "II-93643",
+      "start_date": "2025-12-03"
+    },
+    {
+      "country": "CN",
+      "name": "ZHEJIANG ZHONGTONG PHARMACEUTICAL CO., LTD.",
+      "registration": "II-90770",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "CN",
+      "name": "ZHONGSHAN LEAN & LEAP PHARMACEUTICAL CO., LTD.",
+      "registration": "II-93195",
+      "start_date": "2025-08-14"
+    },
+    {
+      "country": "CO",
+      "name": "ALTEA FARMACEUTICA S.A.",
+      "registration": "II-88395",
+      "start_date": "2024-06-19"
+    },
+    {
+      "country": "CO",
+      "name": "COLOMPACK S.A.",
+      "registration": "II-82754",
+      "start_date": "2024-01-18"
+    },
+    {
+      "country": "CO",
+      "name": "EUROFARMA COLOMBIA S.A.S.",
+      "registration": "II-69057",
+      "start_date": "2024-08-13"
+    },
+    {
+      "country": "CO",
+      "name": "LABORATORIO FRANCO COLONBIANO – LAFRANCOL S.A.S",
+      "registration": "II-96200",
+      "start_date": "2026-03-02"
+    },
+    {
+      "country": "CO",
+      "name": "LABORATORIOS LA SANTE S.A.",
+      "registration": "II-87788",
+      "start_date": "2025-01-30"
+    },
+    {
+      "country": "CO",
+      "name": "LABORATORIOS RETY DE COLOMBIA S.A.S. RETYCOL S.A.S.",
+      "registration": "II-86284",
+      "start_date": "2023-09-05"
+    },
+    {
+      "country": "CO",
+      "name": "LABORATORIOS SYNTOFARMA",
+      "registration": "II-90216",
+      "start_date": "2025-07-21"
+    },
+    {
+      "country": "CO",
+      "name": "PROCAPS S.A.",
+      "registration": "II-92548",
+      "start_date": "2025-12-16"
+    },
+    {
+      "country": "CO",
+      "name": "VITALIS S.A.C.I.",
+      "registration": "II-41767",
+      "start_date": "2023-09-12"
+    },
+    {
+      "country": "DE",
+      "name": "ADVANCE PHARMA GMBH",
+      "registration": "II-87262",
+      "start_date": "2024-02-16"
+    },
+    {
+      "country": "DE",
+      "name": "B. BRAUN MELSUNGEN AG",
+      "registration": "II-26775",
+      "start_date": "2025-07-18"
+    },
+    {
+      "country": "DE",
+      "name": "BAYER AG",
+      "registration": "II-27591",
+      "start_date": "2025-05-29"
+    },
+    {
+      "country": "DE",
+      "name": "BAYER WEIMAR GMBH UND CO. KG",
+      "registration": "II-87852",
+      "start_date": "2025-02-03"
+    },
+    {
+      "country": "DE",
+      "name": "C. HEDENKAMP GMBH & CO. KG",
+      "registration": "II-73340",
+      "start_date": "2024-10-29"
+    },
+    {
+      "country": "DE",
+      "name": "DERK PHARMA GMBH & CO.KG.",
+      "registration": "II-85353",
+      "start_date": "2024-02-16"
+    },
+    {
+      "country": "DE",
+      "name": "HAUPT PHARMA MÜNSTER GMBH",
+      "registration": "II-87882",
+      "start_date": "2024-02-16"
+    },
+    {
+      "country": "DE",
+      "name": "LOSAN PHARMA GMBH",
+      "registration": "II-91124",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "DE",
+      "name": "MERCK HEALTHCARE KGAA",
+      "registration": "II-43577",
+      "start_date": "2023-12-13"
+    },
+    {
+      "country": "DE",
+      "name": "NESTLÉ DEUTSCHLAND AG",
+      "registration": "II-93356",
+      "start_date": "2026-04-01"
+    },
+    {
+      "country": "DE",
+      "name": "OCTAPHARMA PRODUKTIONSGESELLSCHAFT DEUTSCHLAND M.B.H.",
+      "registration": "II-81506",
+      "start_date": "2023-11-09"
+    },
+    {
+      "country": "DE",
+      "name": "PFIZER MANUFACTURING DEUTSCHLAND GMBH",
+      "registration": "II-80579",
+      "start_date": "2024-06-20"
+    },
+    {
+      "country": "DE",
+      "name": "ROCHE DIAGNOSTICS GMBH",
+      "registration": "II-41017",
+      "start_date": "2024-05-03"
+    },
+    {
+      "country": "DE",
+      "name": "SIEGFRIED HAMELN GMBH",
+      "registration": "II-90234",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "DE",
+      "name": "SOLUPHARM PHARMAZEUTISCHE ERZEUGNISSE GMBH",
+      "registration": "II-92042",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "DO",
+      "name": "LABORATORIOS ROWE S.R.L.",
+      "registration": "II-90672",
+      "start_date": "2025-06-17"
+    },
+    {
+      "country": "EC",
+      "name": "ACROMAX LABORATORIO QUIMICO FARMACEUTICO S.A.",
+      "registration": "II-85024",
+      "start_date": "2025-04-28"
+    },
+    {
+      "country": "EG",
+      "name": "AMRIYA FOR PHARMACEUTICAL INDUSTRIES",
+      "registration": "II-82870",
+      "start_date": "2024-03-11"
+    },
+    {
+      "country": "ES",
+      "name": "ABBOTT LABORATORIES S.A.",
+      "registration": "II-92454",
+      "start_date": "2025-08-21"
+    },
+    {
+      "country": "ES",
+      "name": "ALIPHARM S.A.",
+      "registration": "II-88928",
+      "start_date": "2025-03-21"
+    },
+    {
+      "country": "ES",
+      "name": "B BRAUN MEDICAL SA",
+      "registration": "II-80101",
+      "start_date": "2025-04-28"
+    },
+    {
+      "country": "ES",
+      "name": "FAES FARMA, S.A. ESPANA-SPAIN",
+      "registration": "II-94620",
+      "start_date": "2026-03-13"
+    },
+    {
+      "country": "ES",
+      "name": "INDUSTRIAS LACTEAS ASTURIANAS S.A.",
+      "registration": "II-81906",
+      "start_date": "2023-06-15"
+    },
+    {
+      "country": "ES",
+      "name": "KERN PHARMA, S.L.",
+      "registration": "II-88084",
+      "start_date": "2025-02-07"
+    },
+    {
+      "country": "ES",
+      "name": "KOROTT S.L.",
+      "registration": "II-83612",
+      "start_date": "2023-10-05"
+    },
+    {
+      "country": "ES",
+      "name": "LABORATORIOS ADMIRA S.L.",
+      "registration": "II-92629",
+      "start_date": "2026-02-18"
+    },
+    {
+      "country": "ES",
+      "name": "LABORATORIOS ALCALA FARMA, S.L.",
+      "registration": "II-90164",
+      "start_date": "2025-11-13"
+    },
+    {
+      "country": "ES",
+      "name": "LABORATORIOS LEON FARMA S.A.",
+      "registration": "II-82755",
+      "start_date": "2024-01-18"
+    },
+    {
+      "country": "ES",
+      "name": "LABORATORIOS LICONSA S.A.",
+      "registration": "II-83430",
+      "start_date": "2024-07-09"
+    },
+    {
+      "country": "ES",
+      "name": "NEURAXPHARM PHARMACEUTICALS S.L.",
+      "registration": "II-81661",
+      "start_date": "2024-05-10"
+    },
+    {
+      "country": "ES",
+      "name": "SAG.MANUFACTURING S.L.U.",
+      "registration": "II-80702",
+      "start_date": "2023-07-13"
+    },
+    {
+      "country": "ES",
+      "name": "SIEGFRIED BARBERA S.L.",
+      "registration": "II-82231",
+      "start_date": "2025-04-15"
+    },
+    {
+      "country": "ES",
+      "name": "TOWA PHARMACEUTICALS EUROPE, S.L.",
+      "registration": "II-93301",
+      "start_date": "2025-09-11"
+    },
+    {
+      "country": "ES",
+      "name": "UNIVERSAL FARMA, S.L.",
+      "registration": "II-83909",
+      "start_date": "2023-08-24"
+    },
+    {
+      "country": "FR",
+      "name": "GUERBET",
+      "registration": "II-35186",
+      "start_date": "2023-08-25"
+    },
+    {
+      "country": "FR",
+      "name": "MERCK SANTE S.A.S.",
+      "registration": "II-28208",
+      "start_date": "2025-09-17"
+    },
+    {
+      "country": "FR",
+      "name": "MYLAN LABORATORIES SAS.",
+      "registration": "II-88988",
+      "start_date": "2024-11-06"
+    },
+    {
+      "country": "GB",
+      "name": "SHS INTERNATIONAL LIMITED",
+      "registration": "II-82035",
+      "start_date": "2023-06-23"
+    },
+    {
+      "country": "GR",
+      "name": "DEMO SA PHARMACEUTICAL INDUSTRY",
+      "registration": "II-78320",
+      "start_date": "2024-04-05"
+    },
+    {
+      "country": "GT",
+      "name": "FARMAQUILA S.A.",
+      "registration": "II-69134",
+      "start_date": "2024-07-22"
+    },
+    {
+      "country": "GT",
+      "name": "LABORATORIOS LAMFER",
+      "registration": "II-67869",
+      "start_date": "2024-07-22"
+    },
+    {
+      "country": "GT",
+      "name": "PHARMACROSS S.A.",
+      "registration": "II-86550",
+      "start_date": "2025-06-16"
+    },
+    {
+      "country": "ID",
+      "name": "PT HARSEN LABORATORIES",
+      "registration": "II-87165",
+      "start_date": "2025-02-27"
+    },
+    {
+      "country": "IE",
+      "name": "CHANELLE MEDICAL",
+      "registration": "II-84556",
+      "start_date": "2025-08-13"
+    },
+    {
+      "country": "IN",
+      "name": "AAN LIFESCIENCE PRIVATE LIMITED",
+      "registration": "II-90115",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "ABARIS HEALTHCARE PVT. LTD.",
+      "registration": "II-92004",
+      "start_date": "2025-10-08"
+    },
+    {
+      "country": "IN",
+      "name": "ACCRETION PHARMACEUTICALS",
+      "registration": "II-85312",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "IN",
+      "name": "ACULIFE HEALTHCARE PRIVATE LIMITED",
+      "registration": "II-79835",
+      "start_date": "2024-09-24"
+    },
+    {
+      "country": "IN",
+      "name": "ADMAC LIFESCIENCES",
+      "registration": "II-78546",
+      "start_date": "2025-05-27"
+    },
+    {
+      "country": "IN",
+      "name": "AERON LIFESCIENCE PVT. LTD.",
+      "registration": "II-88625",
+      "start_date": "2024-08-19"
+    },
+    {
+      "country": "IN",
+      "name": "ALAINA HEALTHCARE PVT. L TD.",
+      "registration": "II-90807",
+      "start_date": "2025-05-08"
+    },
+    {
+      "country": "IN",
+      "name": "ALIANNCE BIOTECH",
+      "registration": "II-83540",
+      "start_date": "2025-01-15"
+    },
+    {
+      "country": "IN",
+      "name": "AMBICA PHARMA SALES",
+      "registration": "II-89625",
+      "start_date": "2025-09-05"
+    },
+    {
+      "country": "IN",
+      "name": "ANTILA LIFESCIENCES PVT. LTD.",
+      "registration": "II-90431",
+      "start_date": "2025-06-27"
+    },
+    {
+      "country": "IN",
+      "name": "APEX DRUG HOUSE",
+      "registration": "II-93126",
+      "start_date": "2026-02-18"
+    },
+    {
+      "country": "IN",
+      "name": "APPASAMY OCULAR DEVICES PVT LTD",
+      "registration": "II-91941",
+      "start_date": "2025-05-03"
+    },
+    {
+      "country": "IN",
+      "name": "ARCO LIFESCIENCES (I) PVT. LTD.",
+      "registration": "II-86563",
+      "start_date": "2025-01-01"
+    },
+    {
+      "country": "IN",
+      "name": "ARISTO PHARMACEUTICALS PRIVATE LIMITED",
+      "registration": "II-86940",
+      "start_date": "2024-07-29"
+    },
+    {
+      "country": "IN",
+      "name": "ASCOT BIOLABS PVT LTD.",
+      "registration": "II-91121",
+      "start_date": "2025-11-10"
+    },
+    {
+      "country": "IN",
+      "name": "ASMOH LABORATORIES LTD.",
+      "registration": "II-86629",
+      "start_date": "2025-01-28"
+    },
+    {
+      "country": "IN",
+      "name": "ASOJ SOFT CAPS PVT. LTD",
+      "registration": "II-91192",
+      "start_date": "2025-03-13"
+    },
+    {
+      "country": "IN",
+      "name": "ATHENS LIFE SCIENCES",
+      "registration": "II-84044",
+      "start_date": "2023-05-25"
+    },
+    {
+      "country": "IN",
+      "name": "ATSS PHARMA PVT. LTD.",
+      "registration": "II-86621",
+      "start_date": "2025-05-06"
+    },
+    {
+      "country": "IN",
+      "name": "BDR PHARMACEUTICALS INTERNATIONAL PVT.LTD.",
+      "registration": "II-81424",
+      "start_date": "2025-04-23"
+    },
+    {
+      "country": "IN",
+      "name": "BETA DRUGS LTD.",
+      "registration": "II-89558",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "BHARAT SERUMS AND VACCINES LIMITED",
+      "registration": "II-90162",
+      "start_date": "2025-03-14"
+    },
+    {
+      "country": "IN",
+      "name": "BIOCON BIOLOGICS LIMITED",
+      "registration": "II-67052",
+      "start_date": "2024-07-17"
+    },
+    {
+      "country": "IN",
+      "name": "BIODEAL PHARMACEUTICALS PVT.LTD.",
+      "registration": "II-79745",
+      "start_date": "2024-10-23"
+    },
+    {
+      "country": "IN",
+      "name": "BIOZENTA LIFESCIENCE PVT. LTD.",
+      "registration": "II-86096",
+      "start_date": "2025-08-05"
+    },
+    {
+      "country": "IN",
+      "name": "BRAWN LABORATORIES LIMITED",
+      "registration": "II-82046",
+      "start_date": "2024-07-02"
+    },
+    {
+      "country": "IN",
+      "name": "BRIYOSIS SOFT CAPS PVT. LTD.",
+      "registration": "II-86179",
+      "start_date": "2024-03-28"
+    },
+    {
+      "country": "IN",
+      "name": "CADILA PHARMACEUTICALS LIMITED",
+      "registration": "II-43364",
+      "start_date": "2023-06-28"
+    },
+    {
+      "country": "IN",
+      "name": "CENTURION HEALTHCARE PVT. LTD.",
+      "registration": "II-95046",
+      "start_date": "2025-09-15"
+    },
+    {
+      "country": "IN",
+      "name": "CENTURION LABORATORIES PVT. LTD.",
+      "registration": "II-89354",
+      "start_date": "2024-09-10"
+    },
+    {
+      "country": "IN",
+      "name": "CENTURION REMEDIES PVT. LTD.",
+      "registration": "II-84080",
+      "start_date": "2024-02-26"
+    },
+    {
+      "country": "IN",
+      "name": "CIAN HEALTHCARE LIMITED",
+      "registration": "II-72728",
+      "start_date": "2023-10-24"
+    },
+    {
+      "country": "IN",
+      "name": "DAGON PHARMACEUTICALS PVT.LTD.",
+      "registration": "II-84560",
+      "start_date": "2024-02-07"
+    },
+    {
+      "country": "IN",
+      "name": "DHIGO PHARMA PVT.LTD",
+      "registration": "II-94600",
+      "start_date": "2026-03-13"
+    },
+    {
+      "country": "IN",
+      "name": "DIAL PHARMACEUTICALS",
+      "registration": "II-87327",
+      "start_date": "2024-10-31"
+    },
+    {
+      "country": "IN",
+      "name": "DR. MILTONS LABORATORIES PVT. LTD",
+      "registration": "II-91821",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "EDKEM PHARMACEUTICALS LTD.",
+      "registration": "II-82564",
+      "start_date": "2025-07-18"
+    },
+    {
+      "country": "IN",
+      "name": "EMIL PHARMACEUTICALS INDUSTRIES PVT LTD",
+      "registration": "II-82749",
+      "start_date": "2025-03-07"
+    },
+    {
+      "country": "IN",
+      "name": "ENICAR PHARMACEUTICALS PVT. LTD.",
+      "registration": "II-84156",
+      "start_date": "2023-11-07"
+    },
+    {
+      "country": "IN",
+      "name": "EVOLET PHARMACEUTICALS PVT LTD",
+      "registration": "II-92532",
+      "start_date": "2026-11-05"
+    },
+    {
+      "country": "IN",
+      "name": "EXEMED PHARMACEUTICALS",
+      "registration": "II-92580",
+      "start_date": "2025-03-14"
+    },
+    {
+      "country": "IN",
+      "name": "FARBE FIRMA PVT. LTD.",
+      "registration": "II-84325",
+      "start_date": "2025-07-17"
+    },
+    {
+      "country": "IN",
+      "name": "FRONTLINE PHARMACEUTICALS PVT.LTD.",
+      "registration": "II-84436",
+      "start_date": "2023-07-31"
+    },
+    {
+      "country": "IN",
+      "name": "GANPATI PHARMA",
+      "registration": "II-86156",
+      "start_date": "2024-12-04"
+    },
+    {
+      "country": "IN",
+      "name": "GLOBELA PHARMA PVT. LTD.",
+      "registration": "II-91696",
+      "start_date": "2025-12-05"
+    },
+    {
+      "country": "IN",
+      "name": "GMH ORGANICS",
+      "registration": "II-85092",
+      "start_date": "2026-02-26"
+    },
+    {
+      "country": "IN",
+      "name": "HALEWOOD LABORATORIES PVT. LTD.",
+      "registration": "II-89437",
+      "start_date": "2025-01-21"
+    },
+    {
+      "country": "IN",
+      "name": "HANUCHEM LABORATORIES",
+      "registration": "II-88554",
+      "start_date": "2024-07-02"
+    },
+    {
+      "country": "IN",
+      "name": "HI TECH BIOSCIENCES INDIA PVT LTD.",
+      "registration": "II-90639",
+      "start_date": "2025-08-28"
+    },
+    {
+      "country": "IN",
+      "name": "HOF PHARMACEUTICALS LIMITED",
+      "registration": "II-92612",
+      "start_date": "2026-01-21"
+    },
+    {
+      "country": "IN",
+      "name": "INDUS PHARMA PVT. LTD.",
+      "registration": "II-91422",
+      "start_date": "2025-08-05"
+    },
+    {
+      "country": "IN",
+      "name": "INJECT CARE PARENTERALS PVT.LTD.",
+      "registration": "II-82386",
+      "start_date": "2025-01-15"
+    },
+    {
+      "country": "IN",
+      "name": "INNOVA CAPTAB LIMITED",
+      "registration": "II-81463",
+      "start_date": "2023-10-11"
+    },
+    {
+      "country": "IN",
+      "name": "INTERMED",
+      "registration": "II-80676",
+      "start_date": "2024-06-27"
+    },
+    {
+      "country": "IN",
+      "name": "JAYWIN REMEDIES PVT. LTD.",
+      "registration": "II-84717",
+      "start_date": "2024-04-16"
+    },
+    {
+      "country": "IN",
+      "name": "JODAS EXPOIM PVT LTD",
+      "registration": "II-92746",
+      "start_date": "2025-10-06"
+    },
+    {
+      "country": "IN",
+      "name": "JUVENCIA LIFESCIENCE PRIVATE LIMITED",
+      "registration": "II-97943",
+      "start_date": "2026-10-19"
+    },
+    {
+      "country": "IN",
+      "name": "KAMLA LIFESCIENCES LTD.",
+      "registration": "II-92869",
+      "start_date": "2025-07-07"
+    },
+    {
+      "country": "IN",
+      "name": "KWALITY PHARMACEUTICALS LIMITED",
+      "registration": "II-92672",
+      "start_date": "2026-01-06"
+    },
+    {
+      "country": "IN",
+      "name": "LINCOLN PHARMACEUTICALS LIMITED",
+      "registration": "II-91464",
+      "start_date": "2025-04-22"
+    },
+    {
+      "country": "IN",
+      "name": "LIVEALTH BIPHARMA PVT. LTD.",
+      "registration": "II-94899",
+      "start_date": "2025-12-23"
+    },
+    {
+      "country": "IN",
+      "name": "LUCENT BIOTECH LIMITED",
+      "registration": "II-85914",
+      "start_date": "2024-07-12"
+    },
+    {
+      "country": "IN",
+      "name": "M.J. BIOPHARMA PVT. LTD",
+      "registration": "II-90611",
+      "start_date": "2025-01-07"
+    },
+    {
+      "country": "IN",
+      "name": "M/S VIRCHOW BIOTECH PVT. LTD.",
+      "registration": "II-92903",
+      "start_date": "2025-03-31"
+    },
+    {
+      "country": "IN",
+      "name": "MACKUR PHARMACEUTICALS LTD",
+      "registration": "II-85455",
+      "start_date": "2024-12-03"
+    },
+    {
+      "country": "IN",
+      "name": "MAKCUR LABORATORIES LTD.",
+      "registration": "II-89954",
+      "start_date": "2025-08-05"
+    },
+    {
+      "country": "IN",
+      "name": "MARS REMEDIES PVT. LTD.",
+      "registration": "II-84157",
+      "start_date": "2024-07-30"
+    },
+    {
+      "country": "IN",
+      "name": "MAXMED LIFESCIENCES PVT. LTD.",
+      "registration": "II-94280",
+      "start_date": "2025-07-19"
+    },
+    {
+      "country": "IN",
+      "name": "MAXTAR BIO-GENICS",
+      "registration": "II-85631",
+      "start_date": "2025-03-21"
+    },
+    {
+      "country": "IN",
+      "name": "MAYA BIOTECH PVT. LTD.",
+      "registration": "II-83143",
+      "start_date": "2026-01-29"
+    },
+    {
+      "country": "IN",
+      "name": "MCW HEALTHCARE PVT. LTD",
+      "registration": "II-90188",
+      "start_date": "2024-08-13"
+    },
+    {
+      "country": "IN",
+      "name": "MEDISOL LIFESCIENCE PVT.LTD.",
+      "registration": "II-80925",
+      "start_date": "2023-08-08"
+    },
+    {
+      "country": "IN",
+      "name": "MEDIWIN PHARMACEUTICALS",
+      "registration": "II-80574",
+      "start_date": "2024-09-05"
+    },
+    {
+      "country": "IN",
+      "name": "MEDWISE OVERSEAS PVT. LTD.",
+      "registration": "II-92043",
+      "start_date": "2026-02-23"
+    },
+    {
+      "country": "IN",
+      "name": "MERIT ORGANICS LTD.",
+      "registration": "II-93995",
+      "start_date": "2026-03-10"
+    },
+    {
+      "country": "IN",
+      "name": "MHJ PHARMACONCEPTS PRIVATE LIMITED",
+      "registration": "II-92100",
+      "start_date": "2025-12-03"
+    },
+    {
+      "country": "IN",
+      "name": "MIRUS PHARMA PVT. LTD.",
+      "registration": "II-69298",
+      "start_date": "2025-07-08"
+    },
+    {
+      "country": "IN",
+      "name": "MODERN LABORATORIES",
+      "registration": "II-96625",
+      "start_date": "2026-11-09"
+    },
+    {
+      "country": "IN",
+      "name": "MONTAGE LABORATORIES PVT. LTD.",
+      "registration": "II-90033",
+      "start_date": "2025-04-03"
+    },
+    {
+      "country": "IN",
+      "name": "N.V. PHARMA",
+      "registration": "II-92507",
+      "start_date": "2025-09-17"
+    },
+    {
+      "country": "IN",
+      "name": "NAARI PHARMA PRIVATE LIMITED",
+      "registration": "II-81411",
+      "start_date": "2025-02-27"
+    },
+    {
+      "country": "IN",
+      "name": "NANDANI MEDICAL LABORATORIES PVT. LTD.",
+      "registration": "II-92897",
+      "start_date": "2025-12-19"
+    },
+    {
+      "country": "IN",
+      "name": "NAXPAR PHARMA PVT. LTD.",
+      "registration": "II-69297",
+      "start_date": "2023-09-26"
+    },
+    {
+      "country": "IN",
+      "name": "NEXT WAVE",
+      "registration": "II-85795",
+      "start_date": "2025-03-05"
+    },
+    {
+      "country": "IN",
+      "name": "NUCARE LABS LLP",
+      "registration": "II-85388",
+      "start_date": "2025-05-14"
+    },
+    {
+      "country": "IN",
+      "name": "OM BIOMEDIC PVT. LTD.",
+      "registration": "II-92346",
+      "start_date": "2025-04-23"
+    },
+    {
+      "country": "IN",
+      "name": "OPES HEALTHCARE PRIVATE LIMITED",
+      "registration": "II-94285",
+      "start_date": "2025-09-15"
+    },
+    {
+      "country": "IN",
+      "name": "OTSUKA PHARMACEUTICAL INDIA PRIVATE LIMITED",
+      "registration": "II-61884",
+      "start_date": "2023-08-14"
+    },
+    {
+      "country": "IN",
+      "name": "PARENTERAL DRUGS (INDIA) LIMITED",
+      "registration": "II-79396",
+      "start_date": "2024-11-19"
+    },
+    {
+      "country": "IN",
+      "name": "PELL TECH HEALTH CARE PVT. LTD.",
+      "registration": "II-89688",
+      "start_date": "2024-11-04"
+    },
+    {
+      "country": "IN",
+      "name": "PONTIKA AEROTECH LIMITED",
+      "registration": "II-80472",
+      "start_date": "2025-08-28"
+    },
+    {
+      "country": "IN",
+      "name": "PROCARE PHARMA PVT. LTD.",
+      "registration": "II-94262",
+      "start_date": "2026-11-26"
+    },
+    {
+      "country": "IN",
+      "name": "PROMEA THERAPEUTICS PVT LTD.",
+      "registration": "II-89242",
+      "start_date": "2025-07-04"
+    },
+    {
+      "country": "IN",
+      "name": "PROTECH BIOSYSTEMS PVT. LTD.",
+      "registration": "II-83678",
+      "start_date": "2023-08-31"
+    },
+    {
+      "country": "IN",
+      "name": "RAVENBHEL HEALTHCARE PVT. LTD.",
+      "registration": "II-89005",
+      "start_date": "2025-04-04"
+    },
+    {
+      "country": "IN",
+      "name": "RAVI CHEM PHARMA",
+      "registration": "II-88233",
+      "start_date": "2025-08-04"
+    },
+    {
+      "country": "IN",
+      "name": "REALCADE LIFESCIENCE PVT. LTD.",
+      "registration": "II-84134",
+      "start_date": "2024-06-12"
+    },
+    {
+      "country": "IN",
+      "name": "REGAIN LABORATORIES",
+      "registration": "II-89773",
+      "start_date": "2024-11-29"
+    },
+    {
+      "country": "IN",
+      "name": "RELAX BIOTECH PVT. LTD.",
+      "registration": "II-93019",
+      "start_date": "2025-08-14"
+    },
+    {
+      "country": "IN",
+      "name": "RELIANCE LIFE SCIENCIES PVT. LTD.",
+      "registration": "II-86276",
+      "start_date": "2025-05-29"
+    },
+    {
+      "country": "IN",
+      "name": "REMUS PHARMACEUTICALS LTD.",
+      "registration": "II-93205",
+      "start_date": "2026-02-27"
+    },
+    {
+      "country": "IN",
+      "name": "RENOWN PHARMACEUTICALS PVT. LTD.",
+      "registration": "II-94446",
+      "start_date": "2025-12-05"
+    },
+    {
+      "country": "IN",
+      "name": "RHOMBUS PHARMA PVT. LTD.",
+      "registration": "II-87872",
+      "start_date": "2024-11-06"
+    },
+    {
+      "country": "IN",
+      "name": "RHR MEDICARE PVT. LTD",
+      "registration": "II-90627",
+      "start_date": "2026-10-28"
+    },
+    {
+      "country": "IN",
+      "name": "RONALD PHARMACEUTICALS PVT. LTD.",
+      "registration": "II-91876",
+      "start_date": "2025-06-18"
+    },
+    {
+      "country": "IN",
+      "name": "SAGA LIFESCIENCES LIMITED",
+      "registration": "II-81249",
+      "start_date": "2023-11-23"
+    },
+    {
+      "country": "IN",
+      "name": "SAVORITE PHARMACEUTICALS PRIVATE LIMITED",
+      "registration": "II-92766",
+      "start_date": "2025-09-11"
+    },
+    {
+      "country": "IN",
+      "name": "SCOTT-EDIL PHARMACIA LTD.",
+      "registration": "II-58743",
+      "start_date": "2023-07-11"
+    },
+    {
+      "country": "IN",
+      "name": "SERUM INSTITUTE OF INDIA PVT. LTD",
+      "registration": "II-85020",
+      "start_date": "2024-02-08"
+    },
+    {
+      "country": "IN",
+      "name": "SEVATTO PHARMA",
+      "registration": "II-94558",
+      "start_date": "2026-11-03"
+    },
+    {
+      "country": "IN",
+      "name": "SG HEALTHCARE PRIVATE LIMITED",
+      "registration": "II-87427",
+      "start_date": "2024-03-18"
+    },
+    {
+      "country": "IN",
+      "name": "SHREE VENKATESH INTERNATIONAL LTD.",
+      "registration": "II-94451",
+      "start_date": "2025-11-20"
+    },
+    {
+      "country": "IN",
+      "name": "SIDHBALI FORMULATIONS",
+      "registration": "II-90331",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "SOFTGEL HEALTHCARE PVT. LTD",
+      "registration": "II-83862",
+      "start_date": "2025-11-17"
+    },
+    {
+      "country": "IN",
+      "name": "STALLION LABORATORIES PVT LTD",
+      "registration": "II-94452",
+      "start_date": "2026-10-28"
+    },
+    {
+      "country": "IN",
+      "name": "STERIL-GENE LIFE SCIENCES (P) LTD.",
+      "registration": "II-83468",
+      "start_date": "2025-11-17"
+    },
+    {
+      "country": "IN",
+      "name": "SUNLOVIS PHARMACEUTICALS LLP",
+      "registration": "II-93099",
+      "start_date": "2025-08-14"
+    },
+    {
+      "country": "IN",
+      "name": "SYNOKEM PHARMACEUTICALS LTD",
+      "registration": "II-92419",
+      "start_date": "2025-07-23"
+    },
+    {
+      "country": "IN",
+      "name": "TASHI PHARMA",
+      "registration": "II-94890",
+      "start_date": "2025-12-19"
+    },
+    {
+      "country": "IN",
+      "name": "THE MADRAS PHARMACEUTICALS",
+      "registration": "II-84191",
+      "start_date": "2026-01-14"
+    },
+    {
+      "country": "IN",
+      "name": "TIL HEALTHCARE PVT. LTD.",
+      "registration": "II-62672",
+      "start_date": "2023-07-19"
+    },
+    {
+      "country": "IN",
+      "name": "TITAN LABORATORIES PVT. LTD.",
+      "registration": "II-87473",
+      "start_date": "2024-09-30"
+    },
+    {
+      "country": "IN",
+      "name": "TITAN NUTRA",
+      "registration": "II-92716",
+      "start_date": "2025-10-31"
+    },
+    {
+      "country": "IN",
+      "name": "TORRENT PHARMACEUTICALS LTD.",
+      "registration": "II-84100",
+      "start_date": "2024-09-18"
+    },
+    {
+      "country": "IN",
+      "name": "TRIDENT LIFELINE LTD",
+      "registration": "II-87338",
+      "start_date": "2024-10-09"
+    },
+    {
+      "country": "IN",
+      "name": "TRIMAYA HEALTHCARE PVT. LTD.",
+      "registration": "II-92597",
+      "start_date": "2026-02-20"
+    },
+    {
+      "country": "IN",
+      "name": "U SQUARE LIFESCIENCE PVT.LTD",
+      "registration": "II-78874",
+      "start_date": "2023-08-11"
+    },
+    {
+      "country": "IN",
+      "name": "UNIJULES LIFE SCIENCES LTD",
+      "registration": "II-92465",
+      "start_date": "2025-09-01"
+    },
+    {
+      "country": "IN",
+      "name": "UNIQUE BIOTECH LIMITED",
+      "registration": "II-82634",
+      "start_date": "2026-01-14"
+    },
+    {
+      "country": "IN",
+      "name": "UNISON PHARMACEUTICALS PVT.LTD.",
+      "registration": "II-85733",
+      "start_date": "2026-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "UNITED BIOTECH (P) LIMITED",
+      "registration": "II-88876",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "UNIZA LIFECARE PRIVATE LIMITED",
+      "registration": "II-87127",
+      "start_date": "2025-02-06"
+    },
+    {
+      "country": "IN",
+      "name": "VARDHMAN EXPORTS",
+      "registration": "II-63946",
+      "start_date": "2023-05-15"
+    },
+    {
+      "country": "IN",
+      "name": "VEE EXCEL DRUGS AND PHARMACEUTICALS (P) LTD.",
+      "registration": "II-94788",
+      "start_date": "2025-12-23"
+    },
+    {
+      "country": "IN",
+      "name": "VELLINTON HEALTHCARE",
+      "registration": "II-85761",
+      "start_date": "2026-01-14"
+    },
+    {
+      "country": "IN",
+      "name": "VITAEGISS WELLNESS PRIVATE LIMITED.",
+      "registration": "II-91472",
+      "start_date": "2025-05-29"
+    },
+    {
+      "country": "IN",
+      "name": "VIVIMED LABS. LTD. UNIT -I",
+      "registration": "II-92569",
+      "start_date": "2025-03-14"
+    },
+    {
+      "country": "IN",
+      "name": "WALLACE PHARMACEUTICALS PVT. LTD.",
+      "registration": "II-49253",
+      "start_date": "2024-06-04"
+    },
+    {
+      "country": "IN",
+      "name": "WEST-COAST PHARMACEUTICAL WORKS LTD.",
+      "registration": "II-86526",
+      "start_date": "2024-09-19"
+    },
+    {
+      "country": "IN",
+      "name": "WEXFORD LABORATORIES PVT. LTD.",
+      "registration": "II-92299",
+      "start_date": "2025-10-22"
+    },
+    {
+      "country": "IN",
+      "name": "YAARI HEALTHCARE LLP.",
+      "registration": "II-95813",
+      "start_date": "2026-11-19"
+    },
+    {
+      "country": "IN",
+      "name": "YASHVI LIFESCIENCES PVT. LTD.",
+      "registration": "II-95168",
+      "start_date": "2025-12-23"
+    },
+    {
+      "country": "IN",
+      "name": "ZEE LABORATORIES",
+      "registration": "II-92617",
+      "start_date": "2026-01-05"
+    },
+    {
+      "country": "IN",
+      "name": "ZENITH HEALTHCARE LTD.",
+      "registration": "II-84374",
+      "start_date": "2023-12-21"
+    },
+    {
+      "country": "IN",
+      "name": "ZYDUS HEALTHCARE LIMITED",
+      "registration": "II-92819",
+      "start_date": "2025-04-23"
+    },
+    {
+      "country": "IN",
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "registration": "II-96336",
+      "start_date": "2026-03-25"
+    },
+    {
+      "country": "IS",
+      "name": "ALVOTECH HF",
+      "registration": "II-85564",
+      "start_date": "2024-06-19"
+    },
+    {
+      "country": "IT",
+      "name": "ABBVIE S.R.L",
+      "registration": "II-87809",
+      "start_date": "2024-10-11"
+    },
+    {
+      "country": "IT",
+      "name": "BSB PHARMACEUTICALS S.P.A.",
+      "registration": "II-81422",
+      "start_date": "2024-06-10"
+    },
+    {
+      "country": "IT",
+      "name": "NOVARTIS FARMA S.P.A.",
+      "registration": "II-84561",
+      "start_date": "2025-04-15"
+    },
+    {
+      "country": "JP",
+      "name": "CHUGAI PHARMA MANUFACTURING CO.LTD.",
+      "registration": "II-72008",
+      "start_date": "2025-09-30"
+    },
+    {
+      "country": "KR",
+      "name": "KOREA PHARMA CO., LTD.",
+      "registration": "II-90297",
+      "start_date": "2025-04-22"
+    },
+    {
+      "country": "KR",
+      "name": "MEDYTOX INC",
+      "registration": "II-95226",
+      "start_date": "2026-01-27"
+    },
+    {
+      "country": "KR",
+      "name": "YOO YOUNG PHARM. CO., LTD.",
+      "registration": "II-91193",
+      "start_date": "2024-12-19"
+    },
+    {
+      "country": "LV",
+      "name": "PHARMIDEA (SIA PHARMIDEA)",
+      "registration": "II-92968",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "MT",
+      "name": "ACTAVIS LTD",
+      "registration": "II-88503",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "MT",
+      "name": "COMBINO PHARM (MALTA) LTD.",
+      "registration": "II-92599",
+      "start_date": "2025-02-14"
+    },
+    {
+      "country": "MX",
+      "name": "AAA COSMETICA S.A. DE C.V.",
+      "registration": "II-48940",
+      "start_date": "2024-12-02"
+    },
+    {
+      "country": "MX",
+      "name": "BAYER DE MEXICO S.A. DE C.V",
+      "registration": "II-88042",
+      "start_date": "2024-06-17"
+    },
+    {
+      "country": "MX",
+      "name": "LABORATORIOS SOPHIA S.A DE C.V.",
+      "registration": "II-88515",
+      "start_date": "2024-12-20"
+    },
+    {
+      "country": "MX",
+      "name": "MERCK, S.A. DE C.V.",
+      "registration": "II-55174",
+      "start_date": "2023-08-24"
+    },
+    {
+      "country": "MX",
+      "name": "NESTLÉ MÉXICO S.A. DE C.V.",
+      "registration": "II-85977",
+      "start_date": "2024-04-19"
+    },
+    {
+      "country": "MY",
+      "name": "BIOCON SDN.BHD",
+      "registration": "II-85847",
+      "start_date": "2025-03-07"
+    },
+    {
+      "country": "NL",
+      "name": "ABBOTT BIOLOGICALS B.V.",
+      "registration": "II-88363",
+      "start_date": "2025-03-21"
+    },
+    {
+      "country": "NL",
+      "name": "ABBOTT LABORATORIES B.V.",
+      "registration": "II-90453",
+      "start_date": "2025-06-10"
+    },
+    {
+      "country": "NL",
+      "name": "NUTRICIA CUIJK B.V.",
+      "registration": "II-87507",
+      "start_date": "2025-01-24"
+    },
+    {
+      "country": "PE",
+      "name": "CIFARMA S.A.C.",
+      "registration": "II-49548",
+      "start_date": "2025-05-02"
+    },
+    {
+      "country": "PE",
+      "name": "FARMACEUTICA OTARVASQ S.A.C.",
+      "registration": "II-82488",
+      "start_date": "2024-10-09"
+    },
+    {
+      "country": "PE",
+      "name": "LABORATORIO VITALINE SOCIEDAD ANONIMA CERRADA",
+      "registration": "II-83666",
+      "start_date": "2025-02-26"
+    },
+    {
+      "country": "PE",
+      "name": "LABORATORIOS AC FARMA S.A",
+      "registration": "II-92128",
+      "start_date": "2025-04-29"
+    },
+    {
+      "country": "PE",
+      "name": "LABORATORIOS FARMACEUTICOS MARKOS S.A.",
+      "registration": "II-90841",
+      "start_date": "2024-11-27"
+    },
+    {
+      "country": "PE",
+      "name": "LABORATORIOS PORTUGAL S.R.L.",
+      "registration": "II-92527",
+      "start_date": "2025-12-03"
+    },
+    {
+      "country": "PE",
+      "name": "MEDIFARMA S.A.",
+      "registration": "II-92275",
+      "start_date": "2026-10-09"
+    },
+    {
+      "country": "PE",
+      "name": "VITA PHARMA S.A.C.",
+      "registration": "II-60521",
+      "start_date": "2024-03-28"
+    },
+    {
+      "country": "PL",
+      "name": "ADAMED PHARMA S.A.",
+      "registration": "II-92035",
+      "start_date": "2025-08-26"
+    },
+    {
+      "country": "PL",
+      "name": "NUTRICIA ZAKLADY PRODUKCYJNE SP. Z O.O.",
+      "registration": "II-87102",
+      "start_date": "2025-09-17"
+    },
+    {
+      "country": "PY",
+      "name": "DUTRIEC S.A.",
+      "registration": "II-28667",
+      "start_date": "2024-07-08"
+    },
+    {
+      "country": "PY",
+      "name": "FARMACEUTICA PARAGUAYA S.A.",
+      "registration": "II-94339",
+      "start_date": "2026-01-15"
+    },
+    {
+      "country": "PY",
+      "name": "INDUFAR C.I.S.A.",
+      "registration": "II-93049",
+      "start_date": "2025-03-25"
+    },
+    {
+      "country": "PY",
+      "name": "LABORATORIOS CATEDRAL DE SCAVONE HNOS. S.A.",
+      "registration": "II-99036",
+      "start_date": "2026-11-27"
+    },
+    {
+      "country": "PY",
+      "name": "LABORATORIOS GALENO S.A.",
+      "registration": "II-86419",
+      "start_date": "2024-04-15"
+    },
+    {
+      "country": "PY",
+      "name": "PHARMA INDUSTRIES S.A.",
+      "registration": "II-64640",
+      "start_date": "2025-02-27"
+    },
+    {
+      "country": "PY",
+      "name": "QUIMFA S.A.",
+      "registration": "II-92620",
+      "start_date": "2026-02-05"
+    },
+    {
+      "country": "PY",
+      "name": "SWISS PHARMA GROUP S.A.",
+      "registration": "II-95094",
+      "start_date": "2026-01-26"
+    },
+    {
+      "country": "PY",
+      "name": "VICENTE SCAVONE & CIA S.A.E. - LABORATORIOS LASCA",
+      "registration": "II-33206",
+      "start_date": "2025-12-11"
+    },
+    {
+      "country": "RU",
+      "name": "BIOCAD SAC",
+      "registration": "II-84322",
+      "start_date": "2024-02-19"
+    },
+    {
+      "country": "SE",
+      "name": "ASTRAZENECA AB",
+      "registration": "II-85298",
+      "start_date": "2024-01-19"
+    },
+    {
+      "country": "SE",
+      "name": "OCTAPHARMA AB",
+      "registration": "II-60886",
+      "start_date": "2023-06-15"
+    },
+    {
+      "country": "SI",
+      "name": "NOVARTIS PHARMACEUTICAL MANUFACTURING LLC",
+      "registration": "II-89135",
+      "start_date": "2025-04-15"
+    },
+    {
+      "country": "SI",
+      "name": "WOOSHIN LAPACHE D.O.O.",
+      "registration": "II-85049",
+      "start_date": "2023-12-21"
+    },
+    {
+      "country": "UA",
+      "name": "LABORATORIOS PRJSC INDAR",
+      "registration": "II-91465",
+      "start_date": "2025-01-07"
+    },
+    {
+      "country": "US",
+      "name": "21ST CENTURY HEALTHCARE, INC.",
+      "registration": "II-71558",
+      "start_date": "2025-02-12"
+    },
+    {
+      "country": "US",
+      "name": "ALCON RESEARCH LLC",
+      "registration": "II-88881",
+      "start_date": "2025-05-08"
+    },
+    {
+      "country": "US",
+      "name": "ALFA VITAMINS LABORATORIES, INC",
+      "registration": "II-86341",
+      "start_date": "2023-09-26"
+    },
+    {
+      "country": "US",
+      "name": "ASTRAZENECA PHARMACEUTICALS LP",
+      "registration": "II-84680",
+      "start_date": "2024-03-05"
+    },
+    {
+      "country": "US",
+      "name": "AVANTI NUTRITIONAL LABORATORIES LLC",
+      "registration": "II-84896",
+      "start_date": "2024-06-10"
+    },
+    {
+      "country": "US",
+      "name": "CATALENT GREENVILLE, INC.",
+      "registration": "II-90831",
+      "start_date": "2025-03-24"
+    },
+    {
+      "country": "US",
+      "name": "MASON VITAMINS,INC",
+      "registration": "II-84796",
+      "start_date": "2023-10-16"
+    },
+    {
+      "country": "UY",
+      "name": "EUROFARMA URUGUAY S.A",
+      "registration": "II-34113",
+      "start_date": "2024-10-18"
+    },
+    {
+      "country": "UY",
+      "name": "GRAMÓN BAGÓ DE URUGUAY S.A.",
+      "registration": "II-86218",
+      "start_date": "2025-08-11"
+    },
+    {
+      "country": "UY",
+      "name": "ICLOS URUGUAY S.A.",
+      "registration": "II-85697",
+      "start_date": "2025-08-20"
+    },
+    {
+      "country": "UY",
+      "name": "LABORATORIO PROLAB S.A.",
+      "registration": "II-71285",
+      "start_date": "2024-12-09"
+    },
+    {
+      "country": "UY",
+      "name": "MEGA LABS S.A.",
+      "registration": "II-94693",
+      "start_date": "2026-11-25"
+    },
+    {
+      "country": "UY",
+      "name": "SPEFAR S.A.",
+      "registration": "II-21547",
+      "start_date": "2024-12-09"
+    }
+  ]
+}

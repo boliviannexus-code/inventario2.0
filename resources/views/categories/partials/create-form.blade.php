@@ -1,4 +1,4 @@
-<form method="POST" action="{{ route('categories.store') }}" data-ajax-form data-refresh-url="{{ route('categories.index') }}" novalidate>
+<form method="POST" action="{{ route('categories.store') }}" data-ajax-form novalidate>
     @csrf
 
     @include('categories.partials.fields', ['category' => null])

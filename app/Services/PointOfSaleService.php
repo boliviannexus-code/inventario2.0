@@ -159,10 +159,10 @@ class PointOfSaleService
 
     private function nextSequence(int $warehouseId): int
     {
+        // Writers already hold the warehouse row lock, including for the first number.
         return ((int) PointOfSale::query()
             ->withTrashed()
             ->where('warehouse_id', $warehouseId)
-            ->lockForUpdate()
             ->max('sequence_number')) + 1;
     }
 

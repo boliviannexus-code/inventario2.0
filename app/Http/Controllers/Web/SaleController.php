@@ -43,9 +43,12 @@ class SaleController extends Controller
 
         $cashRegister->load(['pointOfSale', 'branch', 'user']);
 
+        $cashSummary = $this->cashRegisters->cashSummary($cashRegister);
+        $cashSummary['sales']->load(['details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration']);
+
         return view('sales.show', [
             'cashRegister' => $cashRegister,
-            'cashSummary' => $this->cashRegisters->cashSummary($cashRegister),
+            'cashSummary' => $cashSummary,
         ]);
     }
 

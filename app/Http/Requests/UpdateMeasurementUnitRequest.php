@@ -21,6 +21,7 @@ class UpdateMeasurementUnitRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('measurement_units', 'name')->where(fn ($query) => $query->where('company_id', $companyId))->ignore($unitId)],
             'abbreviation' => ['required', 'string', 'max:20', Rule::unique('measurement_units', 'abbreviation')->where(fn ($query) => $query->where('company_id', $companyId))->ignore($unitId)],
+            'type' => ['sometimes', 'required', Rule::in(\App\Models\MeasurementUnit::TYPES)],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

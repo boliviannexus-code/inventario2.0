@@ -21,7 +21,8 @@ class CategoryRepository
     {
         return Category::query()
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->with('parent:id,name')
+            ->where('active', true)
             ->orderBy('name')
             ->get();
     }

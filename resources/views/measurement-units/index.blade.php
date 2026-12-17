@@ -23,7 +23,7 @@
             class="table table-hover align-middle"
             data-datatable
             data-url="{{ route('datatables.measurement-units') }}"
-            data-order='[[0,"desc"]]'
+            data-page-length="15" data-order='[[0,"asc"]]'
             data-columns-id="measurement-units-table-columns"
         >
             <thead>
@@ -31,6 +31,7 @@
                     <th>ID</th>
                     <th>Nombre</th>
                     <th>Abreviatura</th>
+                    <th>Tipo</th>
                     <th>Estado</th>
                     <th>Creado</th>
                     <th class="text-end">Acciones</th>
@@ -43,6 +44,7 @@
                 {"data":"id","name":"measurement_units.id"},
                 {"data":"name","name":"measurement_units.name"},
                 {"data":"abbreviation","name":"measurement_units.abbreviation"},
+                {"data":"type","name":"measurement_units.type"},
                 {"data":"is_active","name":"measurement_units.is_active","orderable":false,"searchable":false},
                 {"data":"created_at","name":"measurement_units.created_at"},
                 {"data":"actions","name":"actions","orderable":false,"searchable":false,"className":"text-end"}

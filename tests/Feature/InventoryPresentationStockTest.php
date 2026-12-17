@@ -25,7 +25,7 @@ class InventoryPresentationStockTest extends TestCase
         $companyId = $warehouse->company_id;
         $product = Product::factory()
             ->for(Category::factory(['company_id' => $companyId]))
-            ->for(MeasurementUnit::factory(['company_id' => $companyId, 'abbreviation' => 'un']), 'measurementUnit')
+            ->withLegacyDetails(['measurement_unit_id' => MeasurementUnit::factory()->create(['company_id' => $companyId, 'abbreviation' => 'un'])->id])
             ->create(['company_id' => $companyId]);
 
         $box10 = Presentation::factory()->create([
@@ -75,6 +75,13 @@ class InventoryPresentationStockTest extends TestCase
             'quantity' => 60,
         ]);
 
+        $user->update(['company_id' => $companyId]);
+        $user->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('inventory.view'));
+        $this->actingAs($user)->getJson(route('datatables.stock', ['product_id' => $product->id]))
+            ->assertOk()
+            ->assertJsonPath('data.0.presentations', fn (string $html) => str_contains($html, '5 Caja x 10')
+                && str_contains($html, '3 Caja x 20'));
+
         $this->assertSame(110, (int) $product->inventoryMovements()->sum('quantity'));
     }
 
@@ -85,7 +92,7 @@ class InventoryPresentationStockTest extends TestCase
         $companyId = $warehouse->company_id;
         $product = Product::factory()
             ->for(Category::factory(['company_id' => $companyId]))
-            ->for(MeasurementUnit::factory(['company_id' => $companyId, 'abbreviation' => 'un']), 'measurementUnit')
+            ->withLegacyDetails(['measurement_unit_id' => MeasurementUnit::factory()->create(['company_id' => $companyId, 'abbreviation' => 'un'])->id])
             ->create(['company_id' => $companyId]);
         $unit = Presentation::factory()->create([
             'company_id' => $companyId,
@@ -150,7 +157,7 @@ class InventoryPresentationStockTest extends TestCase
         $companyId = $warehouse->company_id;
         $product = Product::factory()
             ->for(Category::factory(['company_id' => $companyId]))
-            ->for(MeasurementUnit::factory(['company_id' => $companyId, 'abbreviation' => 'un']), 'measurementUnit')
+            ->withLegacyDetails(['measurement_unit_id' => MeasurementUnit::factory()->create(['company_id' => $companyId, 'abbreviation' => 'un'])->id])
             ->create(['company_id' => $companyId]);
         $box = Presentation::factory()->create([
             'company_id' => $companyId,

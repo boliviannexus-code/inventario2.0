@@ -14,7 +14,7 @@ class PaymentMethodCrudTest extends TestCase
 
     public function test_user_can_manage_payment_methods(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->for(\App\Models\Company::factory())->create();
         $permissions = [
             'payment-methods.view',
             'payment-methods.create',

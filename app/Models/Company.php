@@ -15,6 +15,12 @@ class Company extends Model implements Auditable
     /** @use HasFactory<CompanyFactory> */
     use AuditsCompanyChanges, HasFactory;
 
+    protected static function booted(): void
+    {
+        static::created(fn (Company $company) => ProductType::initialize($company->id));
+        static::created(fn (Company $company) => app(\App\Services\LinameCatalog::class)->initialize($company->id));
+    }
+
     protected $fillable = [
         'name',
         'legal_name',

@@ -20,14 +20,30 @@ class Category extends Model implements Auditable
         'name',
         'company_id',
         'description',
-        'is_active',
+        'parent_id',
+        'active',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'active' => 'boolean',
         ];
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->parent ? $this->parent->name.' › '.$this->name : $this->name;
     }
 
     public function products(): HasMany

@@ -53,9 +53,9 @@ class PurchaseController extends Controller
 
         return view('purchases.create', [
             'products' => Product::query()
-                ->with('measurementUnit')
+                ->with(['legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
                 ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->where('is_active', true)
+                ->where('active', true)
                 ->orderBy('name')
                 ->get(),
             'presentations' => Presentation::query()
@@ -91,7 +91,7 @@ class PurchaseController extends Controller
         abort_unless(CompanyContext::belongsToUser($purchase->warehouse?->company_id, auth()->user()), 403);
 
         return view('purchases.show', [
-            'purchase' => $purchase->load(['supplier', 'warehouse.branch', 'user', 'details.product.measurementUnit', 'details.presentation']),
+            'purchase' => $purchase->load(['supplier', 'warehouse.branch', 'user', 'details.product.legacyDetail.measurementUnit', 'details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration', 'details.presentation']),
         ]);
     }
 

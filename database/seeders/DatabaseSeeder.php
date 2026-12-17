@@ -17,9 +17,13 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             UserPermissionSeeder::class,
             CategorySeeder::class,
+            BrandSeeder::class,
+            ManufacturerSeeder::class,
             MeasurementUnitSeeder::class,
             PresentationSeeder::class,
-            ProductSeeder::class,
+            PharmaceuticalFormSeeder::class,
+            ConcentrationSeeder::class,
+            ProductTypeSeeder::class,
         ]);
 
         $admin = User::firstOrCreate(

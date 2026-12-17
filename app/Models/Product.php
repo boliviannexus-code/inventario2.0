@@ -26,27 +26,40 @@ class Product extends Model implements HasMedia, Auditable
     use AuditsCompanyChanges, HasFactory, InteractsWithMedia, SoftDeletes;
 
     protected $fillable = [
-        'name',
-        'company_id',
-        'barcode',
-        'category_id',
-        'measurement_unit_id',
-        'description',
-        'image_path',
-        'purchase_price',
-        'sale_price',
-        'minimum_stock',
-        'is_active',
+        'company_id', 'product_type_id', 'category_id', 'brand_id', 'manufacturer_id',
+        'name', 'description', 'image', 'active',
     ];
 
     protected function casts(): array
     {
-        return [
-            'purchase_price' => 'decimal:2',
-            'sale_price' => 'decimal:2',
-            'minimum_stock' => 'integer',
-            'is_active' => 'boolean',
-        ];
+        return ['active' => 'boolean'];
+    }
+
+    public function legacyDetail(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LegacyProductDetail::class);
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return implode(' · ', array_filter([$this->name, $this->brand?->name,
+            $this->legacyDetail?->pharmaceuticalForm?->name, $this->legacyDetail?->concentration?->name,
+            $this->manufacturer?->name], fn ($value) => $value !== null));
+    }
+
+    public function manufacturer(): BelongsTo
+    {
+        return $this->belongsTo(Manufacturer::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function productType(): BelongsTo
+    {
+        return $this->belongsTo(ProductType::class);
     }
 
     public function category(): BelongsTo
@@ -57,11 +70,6 @@ class Product extends Model implements HasMedia, Auditable
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
-    }
-
-    public function measurementUnit(): BelongsTo
-    {
-        return $this->belongsTo(MeasurementUnit::class);
     }
 
     public function inventoryMovements(): HasMany
@@ -77,7 +85,7 @@ class Product extends Model implements HasMedia, Auditable
             return $mediaUrl;
         }
 
-        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 
     public function registerMediaCollections(): void

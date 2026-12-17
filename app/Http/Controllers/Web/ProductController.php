@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Models\MeasurementUnit;
+use App\Models\Brand;
+use App\Models\Manufacturer;
+use App\Models\ProductType;
 use App\Models\Product;
 use App\Services\CategoryService;
 use App\Services\ProductService;
@@ -35,17 +37,7 @@ class ProductController extends Controller
     {
         $this->authorize('create', Product::class);
 
-        if ($request->ajax()) {
-            return view('products.partials.create-form', [
-                'categories' => $this->categories->active(),
-                'measurementUnits' => $this->activeMeasurementUnits(),
-            ]);
-        }
-
-        return view('products.create', [
-            'categories' => $this->categories->active(),
-            'measurementUnits' => $this->activeMeasurementUnits(),
-        ]);
+        return view($request->ajax() ? 'products.partials.create-form' : 'products.create', $this->formOptions());
     }
 
     public function store(StoreProductRequest $request): JsonResponse|RedirectResponse
@@ -73,12 +65,12 @@ class ProductController extends Controller
 
         if ($request->ajax()) {
             return view('products.partials.show', [
-                'product' => $product->load(['category', 'measurementUnit', 'company']),
+                'product' => $product->load(['category', 'productType', 'brand', 'manufacturer', 'company']),
             ]);
         }
 
         return view('products.show', [
-            'product' => $product->load(['category', 'measurementUnit', 'company']),
+            'product' => $product->load(['category', 'productType', 'brand', 'manufacturer', 'company']),
         ]);
     }
 
@@ -86,19 +78,7 @@ class ProductController extends Controller
     {
         $this->authorize('update', $product);
 
-        if ($request->ajax()) {
-            return view('products.partials.edit-form', [
-                'product' => $product,
-                'categories' => $this->categories->active(),
-                'measurementUnits' => $this->activeMeasurementUnits(),
-            ]);
-        }
-
-        return view('products.edit', [
-            'product' => $product,
-            'categories' => $this->categories->active(),
-            'measurementUnits' => $this->activeMeasurementUnits(),
-        ]);
+        return view($request->ajax() ? 'products.partials.edit-form' : 'products.edit', $this->formOptions($product));
     }
 
     public function update(UpdateProductRequest $request, Product $product): JsonResponse|RedirectResponse
@@ -133,12 +113,19 @@ class ProductController extends Controller
             ->with('success', 'Producto eliminado correctamente.');
     }
 
-    private function activeMeasurementUnits()
+    private function formOptions(?Product $product = null): array
     {
-        return MeasurementUnit::query()
-            ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'abbreviation']);
+        $company = $product?->company_id ?? CompanyContext::id();
+        $options = fn ($model, $current) => $model::where('company_id', $company)
+            ->where(fn ($query) => $query->where('active', true)->orWhere('id', $current))
+            ->orderBy('name')->get();
+
+        return [
+            'product' => $product,
+            'categories' => $this->categories->active(),
+            'types' => $options(ProductType::class, $product?->product_type_id),
+            'brands' => $options(Brand::class, $product?->brand_id),
+            'manufacturers' => $options(Manufacturer::class, $product?->manufacturer_id)->load('country:id,name'),
+        ];
     }
 }

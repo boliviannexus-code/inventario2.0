@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\InventoryMovementController;
 use App\Http\Controllers\Web\KardexController;
 use App\Http\Controllers\Web\MeasurementUnitController;
+use App\Http\Controllers\Web\MedicineCatalogController;
 use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\PermissionController;
 use App\Http\Controllers\Web\PointOfSaleController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Web\SaleController;
 use App\Http\Controllers\Web\SupplierController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\WarehouseController;
+use App\Http\Controllers\Web\WarehouseLocationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -54,6 +56,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('pos/sales', [PosController::class, 'sale'])->middleware('permission:pos.access')->name('pos.sales.store');
     Route::post('pos/expenses', [PosController::class, 'expense'])->middleware('permission:pos.access')->name('pos.expenses.store');
     Route::get('inventory', [InventoryMovementController::class, 'index'])->middleware('permission:inventory.view')->name('inventory.index');
+    Route::prefix('inventory/locations')->name('inventory.locations.')->middleware('permission:inventory.view')->group(function (): void {
+        Route::get('/', [WarehouseLocationController::class, 'index'])->name('index');
+        Route::get('{warehouse}', [WarehouseLocationController::class, 'show'])->whereNumber('warehouse')->name('show');
+        Route::get('{warehouse}/{location}/edit', [WarehouseLocationController::class, 'edit'])->whereNumber(['warehouse', 'location'])->middleware('permission:inventory.movements')->name('edit');
+        Route::put('{warehouse}/{location}', [WarehouseLocationController::class, 'update'])->whereNumber(['warehouse', 'location'])->middleware('permission:inventory.movements')->name('update');
+        Route::post('{warehouse}', [WarehouseLocationController::class, 'store'])->whereNumber('warehouse')->middleware('permission:inventory.movements')->name('store');
+    });
     Route::get('inventory/transfers/create', [InventoryMovementController::class, 'createTransfer'])->middleware('permission:inventory.movements')->name('inventory.transfers.create');
     Route::post('inventory/transfers', [InventoryMovementController::class, 'storeTransfer'])->middleware('permission:inventory.movements')->name('inventory.transfers.store');
     Route::get('inventory/adjustment', [InventoryMovementController::class, 'adjustment'])->middleware('permission:inventory.movements')->name('inventory.adjustment');
@@ -83,6 +92,10 @@ Route::middleware('auth')->group(function (): void {
         Route::get('measurement-units', [AdminDataTableController::class, 'measurementUnits'])->name('measurement-units');
         Route::get('payment-methods', [AdminDataTableController::class, 'paymentMethods'])->name('payment-methods');
     });
+    foreach (array_keys(MedicineCatalogController::CATALOGS) as $catalog) {
+        Route::get("$catalog/data", [MedicineCatalogController::class, 'data'])->name("datatables.$catalog");
+        Route::resource($catalog, MedicineCatalogController::class)->parameters([$catalog => 'id']);
+    }
     Route::resource('categories', CategoryController::class);
     Route::resource('measurement-units', MeasurementUnitController::class);
     Route::resource('payment-methods', PaymentMethodController::class);

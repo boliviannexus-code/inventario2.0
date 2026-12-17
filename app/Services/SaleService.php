@@ -227,7 +227,7 @@ class SaleService
         $products = Product::query()
             ->whereIn('id', $productIds)
             ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
-            ->where('is_active', true)
+            ->where('active', true)
             ->get()
             ->keyBy('id');
         $presentations = Presentation::query()

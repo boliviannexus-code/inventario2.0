@@ -1,4 +1,4 @@
-<form method="POST" action="{{ route('categories.update', $category) }}" data-ajax-form data-refresh-url="{{ route('categories.index') }}" novalidate>
+<form method="POST" action="{{ route('categories.update', $category) }}" data-ajax-form novalidate>
     @csrf
     @method('PUT')
 

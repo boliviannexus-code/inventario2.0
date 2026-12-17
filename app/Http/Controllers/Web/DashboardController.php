@@ -35,9 +35,9 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'dashboardCompany' => CompanyContext::activeCompany(),
             'totalProducts' => (clone $products)->count(),
-            'activeProducts' => (clone $products)->where('is_active', true)->count(),
+            'activeProducts' => (clone $products)->where('active', true)->count(),
             'totalCategories' => (clone $categories)->count(),
-            'activeCategories' => (clone $categories)->where('is_active', true)->count(),
+            'activeCategories' => (clone $categories)->where('active', true)->count(),
             'totalWarehouses' => (clone $warehouses)->count(),
             'todaySalesTotal' => (float) (clone $todaySales)->sum('total'),
             'todaySalesCount' => (clone $todaySales)->count(),

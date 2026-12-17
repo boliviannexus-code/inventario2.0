@@ -63,6 +63,7 @@
                     <th>ID</th>
                     <th>Fecha</th>
                     <th>Referencia</th>
+                    <th>Productos</th>
                     <th>Proveedor</th>
                     <th>Almacen</th>
                     <th>Usuario</th>
@@ -78,6 +79,7 @@
                 {"data":"id","name":"purchases.id"},
                 {"data":"purchase_date","name":"purchases.purchase_date"},
                 {"data":"reference","name":"purchases.reference","defaultContent":"-"},
+                {"data":"medicines","name":"medicines","orderable":false},
                 {"data":"supplier_name","name":"suppliers.name","defaultContent":"-"},
                 {"data":"warehouse_name","name":"warehouses.name"},
                 {"data":"user_name","name":"users.name","defaultContent":"-"},

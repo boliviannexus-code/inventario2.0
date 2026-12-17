@@ -27,7 +27,16 @@ class CompanyService
 
         unset($data['logo'], $data['remove_logo']);
 
-        return Company::query()->create($data);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
+            $company = Company::query()->create($data);
+            \App\Models\Country::initialize();
+            app(MeasurementUnitCatalog::class)->initialize($company->id);
+            app(PharmacyManufacturers::class)->initialize($company->id);
+            app(PharmacyBrands::class)->initialize($company->id);
+            app(PharmacyCategories::class)->initialize($company->id);
+
+            return $company;
+        });
     }
 
     public function update(Company $company, array $data): Company
