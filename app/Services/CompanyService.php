@@ -31,6 +31,7 @@ class CompanyService
             $company = Company::query()->create($data);
             \App\Models\Country::initialize();
             app(MeasurementUnitCatalog::class)->initialize($company->id);
+            app(PresentationCatalog::class)->initialize($company->id);
             app(PharmacyManufacturers::class)->initialize($company->id);
             app(PharmacyBrands::class)->initialize($company->id);
             app(PharmacyCategories::class)->initialize($company->id);
