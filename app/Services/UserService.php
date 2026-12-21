@@ -36,12 +36,14 @@ class UserService
         $data['password'] = Hash::make($data['password']);
         $data['is_active'] = array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true;
 
-        $user = $this->users->create($data);
-        $user->syncRoles($roles);
+        return DB::transaction(function () use ($data, $roles): User {
+            $user = $this->users->create($data);
+            $user->syncRoles($roles);
 
-        Log::info('User created', ['user_id' => $user->id, 'roles' => $roles]);
+            Log::info('User created', ['user_id' => $user->id, 'roles' => $roles]);
 
-        return $user->refresh()->load('roles');
+            return $user->refresh()->load('roles');
+        });
     }
 
     public function update(User $user, array $data): User
@@ -57,14 +59,16 @@ class UserService
             $this->ensureCanDeactivate($user);
         }
 
-        $user = $this->users->update($user, $data);
-        $this->removePointOfSaleAssignmentsOutsideCompany($user, $originalCompanyId);
+        return DB::transaction(function () use ($user, $data, $roles, $originalCompanyId): User {
+            $user = $this->users->update($user, $data);
+            $this->removePointOfSaleAssignmentsOutsideCompany($user, $originalCompanyId);
 
-        if (is_array($roles)) {
-            $this->syncRoles($user, $roles);
-        }
+            if (is_array($roles)) {
+                $this->syncRoles($user, $roles);
+            }
 
-        return $user->refresh()->load('roles');
+            return $user->refresh()->load('roles');
+        });
     }
 
     public function toggleStatus(User $user): User

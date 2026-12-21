@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InventoryMovementType;
 use App\Models\Concerns\AuditsCompanyChanges;
+use App\Models\Concerns\HasStockOrigin;
 use App\Services\StockLedger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 
 class InventoryMovement extends Model implements Auditable
 {
-    use AuditsCompanyChanges;
+    use AuditsCompanyChanges, HasStockOrigin;
 
     protected static function booted(): void
     {
@@ -20,6 +21,7 @@ class InventoryMovement extends Model implements Auditable
     }
 
     protected $fillable = [
+        'source_supplier_id', 'source_manufacturer_id',
         'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'inventory_value', 'average_cost',
         'product_id',
         'presentation_id',
@@ -43,6 +45,11 @@ class InventoryMovement extends Model implements Auditable
             'package_quantity' => 'integer',
             'units_per_package' => 'integer',
         ];
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
 
     public function batch(): BelongsTo

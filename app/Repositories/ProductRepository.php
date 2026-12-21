@@ -12,7 +12,7 @@ class ProductRepository
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
         return Product::query()
-            ->with(['category', 'productType', 'brand', 'manufacturer', 'media'])
+            ->with(['category', 'additionalCategories', 'productType', 'brand', 'manufacturer', 'media'])
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
             ->latest()
             ->paginate($perPage);

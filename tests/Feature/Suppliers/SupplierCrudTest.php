@@ -32,7 +32,7 @@ class SupplierCrudTest extends TestCase
             ->actingAs($user)
             ->get(route('suppliers.index'))
             ->assertOk()
-            ->assertSee('Proveedores');
+            ->assertSee('Distribuidores');
 
         $createResponse = $this
             ->actingAs($user)

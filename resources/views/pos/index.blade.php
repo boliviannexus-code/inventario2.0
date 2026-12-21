@@ -15,7 +15,8 @@
                     'sales_count' => $customer->sales_count,
                 ];
             })->values();
-            $cashPaymentMethod = $paymentMethods->firstWhere('name', 'Efectivo') ?? $paymentMethods->first();
+            $cashMethod = $paymentMethods->first(fn ($method) => strtolower(trim($method->name)) === 'efectivo');
+            $cashPaymentMethod = $cashMethod ?? $paymentMethods->first();
         @endphp
 
         <form
@@ -67,38 +68,39 @@
 
                     <div class="card mb-2 pos-entry-card" data-pos-mode-panel="normal">
                         <div class="card-header py-2">
-                            <h3 class="card-title mb-0">Producto</h3>
-                            <div class="card-actions">
-                                <button class="btn btn-primary btn-sm" type="button" data-add-pos-item>
-                                    <i class="ti ti-plus"></i>
-                                    Agregar
-                                </button>
-                            </div>
+                            <h3 class="card-title mb-0">Agregar producto</h3>
+                            <small class="ms-auto text-secondary">El lote con vencimiento más próximo se sugiere primero.</small>
                         </div>
                         <div class="card-body py-2">
                             <div class="row g-3 align-items-end" data-pos-picker>
-                                <div class="col-lg-5">
+                                <div class="col-lg-7">
                                     <label class="form-label" for="pos-product-picker">Producto</label>
-                                    <select class="form-select" id="pos-product-picker" data-tom-select data-pos-product-picker data-placeholder="Buscar producto">
+                                    <select class="form-select" id="pos-product-picker" data-tom-select data-pos-product-picker data-placeholder="Producto, variante, laboratorio, principio activo, SKU o código de barras">
                                         <option value="">Seleccionar</option>
                                         @foreach ($products as $product)
                                             @php
                                                 $available = $stockAvailability[$product->id]['stock'] ?? 0;
                                                 $unit = $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u';
+                                                $choices = collect($stockAvailability[$product->id]['presentations'] ?? [])->pluck('variant')->filter()->unique()->count();
                                             @endphp
                                             <option
                                                 value="{{ $product->id }}"
                                                 data-name="{{ $product->display_name }}"
+                                                data-barcode="{{ $product->legacyDetail?->barcode }}"
                                                 data-price="{{ $product->legacyDetail?->sale_price }}"
                                                 data-unit="{{ $unit }}"
                                                 data-stock="{{ $available }}"
                                             >
-                                                {{ $product->display_name }} - {{ $available }} {{ $unit }}
+                                                {{ $product->display_name }} - @if($choices > 1){{ $choices }} variantes @elseif($product->productType?->code === 'SERVICE')Servicio @else{{ $available }} {{ $unit }}@endif
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-lg-3">
+                                <div class="col-lg-5">
+                                    <label class="form-label" for="pos-variant-picker">Variante</label>
+                                    <select id="pos-variant-picker" class="form-select" data-pos-variant-picker data-tom-select data-placeholder="Elegir variante"></select>
+                                </div>
+                                <div class="col-lg-7">
                                     <label class="form-label" for="pos-presentation-picker">Presentación de venta</label>
                                     <select class="form-select" id="pos-presentation-picker" data-tom-select data-pos-presentation-picker data-placeholder="Elegir presentación">
                                         <option value="">Selecciona producto</option>
@@ -110,7 +112,7 @@
                                     <label class="form-label" for="pos-quantity-picker">Cantidad</label>
                                     <input class="form-control text-end" id="pos-quantity-picker" type="number" min="1" step="1" value="1" data-pos-quantity-picker>
                                 </div>
-                                <div class="col-6 col-lg-2">
+                                <div class="col-6 col-lg-3">
                                     <button class="btn btn-primary w-100" type="button" data-add-pos-item>
                                         <i class="ti ti-shopping-cart-plus"></i>
                                         Agregar
@@ -165,14 +167,16 @@
                                             <div class="pos-quick-grid">
                                                 @foreach ($category->products as $product)
                                                     @php
-                                                        $quickPack = $product->packs->firstWhere('kind','base');
+                                                        $availablePacks = collect($stockAvailability[$product->id]['presentations'] ?? []);
+                                                        $quickPack = $product->packs->whereIn('presentation_id', $availablePacks->pluck('id'))->firstWhere('kind','base');
+                                                        $variantCount = $availablePacks->pluck('variant')->filter()->unique()->count();
                                                         $quickId = $quickPack?->presentation_id ?? $quickUnitPresentation->id;
                                                         $quickPrice = $quickPack?->sale_price ?? $product->legacyDetail?->sale_price;
                                                         $unitAvailability = collect($stockAvailability[$product->id]['presentations'] ?? [])->firstWhere('id', $quickId);
                                                         $unitStock = (int) ($unitAvailability['packages'] ?? 0);
                                                         $unitLabel = $product->legacyDetail?->measurementUnit?->abbreviation ?? 'u';
-                                                        $fractional = collect($stockAvailability[$product->id]['presentations'] ?? [])->contains('fractional', true);
-                                                        $enabled = $unitStock > 0 || $fractional;
+                                                        $fractional = $availablePacks->contains('fractional', true);
+                                                        $enabled = $unitStock > 0 || $fractional || $variantCount > 0;
                                                         $words = preg_split('/\s+/', trim($product->display_name)) ?: [];
                                                         $initials = collect($words)->filter()->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
                                                         $initials = $initials !== '' ? $initials : 'P';
@@ -202,8 +206,13 @@
                                                         </span>
                                                         <span class="pos-product-name">{{ $product->display_name }}</span>
                                                         <span class="pos-product-meta">
-                                                            @if($fractional)
+                                                            @if($variantCount > 1)
+                                                                {{ $variantCount }} variantes · Elegir
+                                                            @elseif($fractional)
                                                                 Elegir presentación
+                                                            @elseif($variantCount)
+                                                                {{ $availablePacks->first()['variantName'] }} · {{ money_format_decimal($availablePacks->first()['price']) }}
+
                                                             @else
                                                             {{ $quickPrice !== null ? money_format_decimal($quickPrice) : 'Ingresar precio' }} · {{ ($unitAvailability['service'] ?? false) ? 'Servicio' : $unitStock.' '.$unitLabel }}
                                                             @endif
@@ -391,6 +400,7 @@
                             <div class="mb-1">
                                 <div class="fw-semibold text-primary"><i class="ti ti-map-pin" aria-hidden="true"></i> Ubicación <span data-location></span></div>
                                 <div data-expiry-line>Vencimiento <strong data-expiry></strong></div>
+                                <div data-origin></div>
                                 <div data-available></div>
                                 <div class="text-secondary" data-unpack></div>
                             </div>
@@ -475,6 +485,19 @@
                             @error('detail', 'cashExpense')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label" for="expense_payment_method">Método de pago</label>
+                            <select id="expense_payment_method" name="payment_method_id" required
+                                class="form-select @error('payment_method_id', 'cashExpense') is-invalid @enderror">
+                                <option value="">Selecciona un método de pago</option>
+                                @foreach ($paymentMethods as $method)
+                                    <option value="{{ $method->id }}" @selected(old('payment_method_id', $cashMethod?->id) == $method->id)>{{ $method->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('payment_method_id', 'cashExpense')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-hint">{{ $paymentMethods->isEmpty() ? 'Activa un método de pago para registrar egresos.' : 'Solo los pagos en efectivo reducen el efectivo disponible en caja.' }}</div>
+                        </div>
+
                         <div>
                             <label class="form-label" for="expense_amount">Monto</label>
                             <input
@@ -494,7 +517,7 @@
 
                     <div class="modal-footer">
                         <button class="btn btn-link link-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
-                        <button class="btn btn-danger" type="submit">
+                        <button class="btn btn-danger" type="submit" @disabled($paymentMethods->isEmpty())>
                             <i class="ti ti-check"></i>
                             Registrar egreso
                         </button>
@@ -532,6 +555,7 @@
                                 <div class="border rounded p-3 h-100">
                                     <div class="text-body-secondary small">Egresos</div>
                                     <div class="h3 mb-0">{{ money_format_decimal($cashSummary['expenses'] ?? 0) }}</div>
+                                    <div class="text-body-secondary small">En efectivo {{ money_format_decimal($cashSummary['cash_expenses'] ?? 0) }}</div>
                                 </div>
                             </div>
                             <div class="col-sm-6 col-lg-3">
@@ -635,6 +659,7 @@
                                                     <tr>
                                                         <th>Hora</th>
                                                         <th>Encargado</th>
+                                                        <th>Método de pago</th>
                                                         <th>Detalle</th>
                                                         <th class="text-end">Monto</th>
                                                     </tr>
@@ -644,12 +669,13 @@
                                                         <tr>
                                                             <td>{{ $expense->spent_at?->format('H:i') }}</td>
                                                             <td>{{ $expense->responsible_name }}</td>
+                                                            <td>{{ $expense->payment_method_name }}</td>
                                                             <td>{{ $expense->detail }}</td>
                                                             <td class="text-end fw-semibold">{{ money_format_decimal($expense->amount) }}</td>
                                                         </tr>
                                                     @empty
                                                         <tr>
-                                                            <td class="text-center text-body-secondary" colspan="4">Sin egresos registrados.</td>
+                                                            <td class="text-center text-body-secondary" colspan="5">Sin egresos registrados.</td>
                                                         </tr>
                                                     @endforelse
                                                 </tbody>

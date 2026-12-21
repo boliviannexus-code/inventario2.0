@@ -137,7 +137,7 @@ class SaleService
             $notes = trim('Anulacion de venta '.$sale->receipt_number.'. Motivo: '.$reason);
 
             foreach (InventoryMovement::where('reference_type', 'sale')->where('reference_id', $sale->id)->get() as $movement) {
-                InventoryMovement::create([...$movement->only(['product_id', 'presentation_id', 'presentation_name', 'warehouse_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package', 'reference_id']),
+                InventoryMovement::create([...$movement->only(['source_supplier_id', 'source_manufacturer_id', 'product_id', 'presentation_id', 'presentation_name', 'warehouse_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package', 'reference_id']),
                     'quantity' => -$movement->quantity, 'package_quantity' => -$movement->package_quantity, 'inventory_value' => bcmul(-1, $movement->inventory_value, 12), 'user_id' => $userId, 'notes' => $notes, 'type' => InventoryMovementType::AdjustmentIn, 'reference_type' => 'sale_void']);
             }
             $sale->update([

@@ -27,7 +27,7 @@ class PurchaseListingFilterTest extends TestCase
             ->assertSee('purchase-filters')
             ->assertSee('Desde')
             ->assertSee('Hasta')
-            ->assertSee('Proveedor')
+            ->assertSee('Distribuidor')
             ->assertSee('Usuario')
             ->assertSee(now()->toDateString());
     }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\InventoryMovementType;
 use App\Models\InventoryMovement;
 use App\Models\InventoryStock;
+use App\Models\Manufacturer;
 use App\Models\Presentation;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -50,27 +51,37 @@ class PurchaseService
                 $purchase = new Purchase(['entry_key' => $key, 'warehouse_id' => $warehouse->id, 'user_id' => $userId, 'sequence_number' => $sequence, 'reference' => $this->referenceFor($warehouse, $sequence)]);
             }
             $draft = ($data['action'] ?? 'confirm') === 'draft';
-            $type = $data['entry_type'] ?? (empty($data['supplier_id']) ? 'initial' : 'purchase');
+            $hasLab = ! empty($data['manufacturer_id']);
+            $hasSupplier = ! empty($data['supplier_id']);
+            if ($hasLab && $hasSupplier) {
+                throw ValidationException::withMessages(['supplier_id' => 'Selecciona solo un laboratorio o un distribuidor.']);
+            }
+            $type = $data['entry_type'] ?? ($hasLab || $hasSupplier ? 'purchase' : 'initial');
             // The warehouse lock serializes this check with all stock movements.
             if ($type === 'initial' && ! $this->canInitialize($warehouse)) {
                 throw ValidationException::withMessages(['entry_type' => 'El almacén ya tiene movimientos. Selecciona compra o ajuste positivo.']);
             }
-            if (! $draft && $type === 'purchase' && empty($data['supplier_id'])) {
-                throw ValidationException::withMessages(['supplier_id' => 'Selecciona un proveedor.']);
+            if (! $draft && $type === 'purchase' && ! $hasSupplier && ! $hasLab) {
+                throw ValidationException::withMessages(['supplier_id' => 'Selecciona un laboratorio o distribuidor.']);
             }
             if (! $draft && $type === 'adjustment' && blank($data['notes'] ?? null)) {
                 throw ValidationException::withMessages(['notes' => 'Indica el motivo del ajuste.']);
             }
-            if (! empty($data['supplier_id'])) {
-                $supplier = Supplier::where('company_id', $warehouse->company_id)->where('is_active', true)->lockForUpdate()->find($data['supplier_id']);
-                if (! $supplier) {
-                    throw ValidationException::withMessages(['supplier_id' => 'Proveedor inválido.']);
+            if ($hasLab || $hasSupplier) {
+                $field = $hasLab ? 'manufacturer_id' : 'supplier_id';
+                $label = $hasLab ? 'laboratorio' : 'distribuidor';
+                $query = $hasLab ? Manufacturer::where('active', true) : Supplier::where('is_active', true);
+                $origin = $query->where('company_id', $warehouse->company_id)->lockForUpdate()->find($data[$field]);
+                if (! $origin) {
+                    throw ValidationException::withMessages([$field => "El {$label} seleccionado no está disponible."]);
                 }
-                if (! $draft && $type === 'purchase' && filled($data['document'] ?? null) && Purchase::where('supplier_id', $supplier->id)->where('entry_type', 'purchase')->where('status', 'completed')->whereRaw('lower(document)=lower(?)', [$data['document']])->exists()) {
-                    throw ValidationException::withMessages(['document' => 'Ya existe una compra con este proveedor y documento.']);
+                if (! $draft && $type === 'purchase' && filled($data['document'] ?? null)
+                    && Purchase::where($field, $origin->id)->where('entry_type', 'purchase')->where('status', 'completed')
+                        ->whereRaw('lower(document)=lower(?)', [$data['document']])->exists()) {
+                    throw ValidationException::withMessages(['document' => "Ya existe una compra con este {$label} y documento."]);
                 }
             }
-            $items = $this->normalizeItems($data['items'], $warehouse->company_id, $draft);
+            $items = $this->normalizeItems($data['items'] ?? [], $warehouse->company_id, $draft);
             $total = '0';
             foreach ($items as $item) {
                 $total = bcadd($total, $item['subtotal'], 2);
@@ -79,7 +90,7 @@ class PurchaseService
                 throw ValidationException::withMessages(['items' => 'El total supera el límite del ingreso.']);
             }
             // Keep the original author and sequence when replacing the contents of a draft.
-            $purchase->fill(['entry_type' => $type, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
+            $purchase->fill(['entry_type' => $type, 'manufacturer_id' => $data['manufacturer_id'] ?? null, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
             foreach ($items as $index => $item) {
                 $location = $item['warehouse_location_id'];
                 if ($location && ! WarehouseLocation::where('warehouse_id', $warehouse->id)->whereKey($location)->exists()) {
@@ -93,6 +104,7 @@ class PurchaseService
                     continue;
                 }
                 InventoryMovement::create([...array_intersect_key($item, array_flip(['product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'presentation_id', 'presentation_name', 'quantity', 'package_quantity', 'units_per_package'])),
+                    'source_supplier_id' => $purchase->supplier_id, 'source_manufacturer_id' => $purchase->manufacturer_id,
                     'inventory_value' => $item['subtotal'], 'warehouse_id' => $warehouse->id, 'user_id' => $userId,
                     'type' => match ($type) {
                         'purchase' => InventoryMovementType::Purchase,'initial' => InventoryMovementType::InitialStock,'adjustment' => InventoryMovementType::AdjustmentIn
@@ -141,7 +153,7 @@ class PurchaseService
                 throw $error;
             }
             foreach ($moves as $m) {
-                $identity = $m->only(['warehouse_id', 'product_id', 'presentation_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package']);
+                $identity = $m->only(['source_supplier_id', 'source_manufacturer_id', 'warehouse_id', 'product_id', 'presentation_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package']);
                 if (InventoryMovement::where($m->only(['warehouse_id', 'product_id', 'product_variant_id']))->where('id', '>', $m->id)->whereRaw("NOT (coalesce(reference_type,'') IN ('purchase','purchase_void') AND coalesce(reference_id,0)=?)", [$purchase->id])->exists() ||
                 ! InventoryStock::where($identity)->where('quantity', '>=', $m->quantity)->exists()) {
                     throw $error;
@@ -205,17 +217,31 @@ class PurchaseService
                 throw ValidationException::withMessages(["items.$index.expires_on" => 'Indica el vencimiento.']);
             }
 
-            $packageQuantity = (int) $item['package_quantity'];
+            // An empty draft quantity is stored as zero. Confirmed lines always require at least one package.
+            $packageQuantity = (int) ($item['package_quantity'] ?? 0);
 
-            if (! $draft && ! isset($item['unit_price'])) {
-                throw ValidationException::withMessages(["items.$index.unit_price" => 'Indica el costo.']);
-            }
-            $unitPrice = (string) ($item['unit_price'] ?? 0);
+            $byTotal = isset($item['line_total']);
             $unitsPerPackage = (int) $presentation->units_per_package;
             $quantity = $packageQuantity * $unitsPerPackage;
-            if ($packageQuantity < 1 || $unitsPerPackage < 1 || $quantity > 2147483647 || bccomp($unitPrice, '0', 2) < 0 || bccomp(bcmul($unitPrice, $packageQuantity, 2), '9999999999.99', 2) > 0) {
-                throw ValidationException::withMessages(["items.$index.package_quantity" => 'Cantidad, costo o conversión fuera de rango.']);
+            if (! $draft && ! $byTotal && ! isset($item['unit_price'])) {
+                throw ValidationException::withMessages(["items.$index.unit_price" => 'Indica el costo.']);
             }
+            if (($packageQuantity < 1 && (! $draft || isset($item['package_quantity']))) || $unitsPerPackage < 1 || $quantity > 2147483647) {
+                throw ValidationException::withMessages(["items.$index.package_quantity" => 'Cantidad o conversión fuera de rango.']);
+            }
+
+            // Keep the invoice amount exact even if the average cost per pack has repeating decimals.
+            $unitPrice = (string) ($item['unit_price'] ?? 0);
+            $subtotal = $byTotal ? (string) $item['line_total'] : bcmul($packageQuantity, $unitPrice, 2);
+            if ($byTotal && $packageQuantity) {
+                $unitPrice = bcadd(bcdiv($subtotal, $packageQuantity, 3), '0.005', 2);
+            }
+            if (bccomp($unitPrice, '0', 2) < 0 || bccomp($subtotal, '0', 2) < 0 || bccomp($subtotal, '9999999999.99', 2) > 0) {
+                throw ValidationException::withMessages(["items.$index.unit_price" => 'Costo fuera de rango.']);
+            }
+            $baseCost = $byTotal
+                ? ($quantity ? bcdiv($subtotal, $quantity, 12) : null)
+                : (isset($item['unit_price']) ? bcdiv($unitPrice, $unitsPerPackage, 12) : null);
             $date = $item['expires_on'] ?? null;
             $month = $date && strlen($date) === 7;
             if ($month) {
@@ -224,7 +250,8 @@ class PurchaseService
             $normalized[] = [
                 'product_variant_id' => $pack?->product_variant_id,
                 'warehouse_location_id' => $item['warehouse_location_id'] ?? null,
-                'base_cost' => bcdiv($unitPrice, $unitsPerPackage, 12),
+                'cost_by_total' => $byTotal,
+                'base_cost' => $baseCost,
                 'batch_number' => $item['batch_number'] ?? null,
                 'expires_on' => $date, 'month_only' => $month,
                 'product_id' => $product->id,
@@ -234,7 +261,7 @@ class PurchaseService
                 'units_per_package' => $unitsPerPackage,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
-                'subtotal' => bcmul($packageQuantity, $unitPrice, 2),
+                'subtotal' => $subtotal,
             ];
         }
 

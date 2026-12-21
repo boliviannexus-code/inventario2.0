@@ -37,7 +37,7 @@ class ProductController extends Controller
     {
         $this->authorize('view', $product);
 
-        return $this->successResponse(ProductResource::make($product->load(['category', 'productType', 'brand', 'manufacturer'])));
+        return $this->successResponse(ProductResource::make($product->load(['category', 'additionalCategories', 'productType', 'brand', 'manufacturer'])));
     }
 
     public function update(UpdateProductRequest $request, Product $product): JsonResponse

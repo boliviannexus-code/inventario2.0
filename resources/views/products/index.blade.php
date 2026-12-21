@@ -7,6 +7,9 @@
 @section('content')
     <x-ui.table-card title="Listado de productos" data-refresh-container>
         <x-slot:actions>
+            @can('products.update')
+                <a class="btn btn-outline-primary btn-sm" href="{{ route('prices.index') }}">Gestionar precios</a>
+            @endcan
             @can('products.create')
                 <a
                     class="btn btn-primary btn-sm"

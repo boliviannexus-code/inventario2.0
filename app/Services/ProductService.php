@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Category;
 use App\Models\Product;
 use App\Repositories\ProductRepository;
 use App\Support\CompanyContext;
@@ -19,6 +18,7 @@ class ProductService
 {
     public function __construct(
         private readonly ProductRepository $products,
+        private readonly CategoryService $categories,
         private readonly VariantService $variants
     ) {}
 
@@ -46,43 +46,57 @@ class ProductService
     {
         $company = $product?->company_id ?? CompanyContext::id();
         $type = array_key_exists('product_type_id', $data) ? $data['product_type_id'] : $product?->product_type_id;
-        $selected = $data['subcategory_id'] ?? $data['category_id'];
-        $query = Category::where('company_id', $company)->where('active', true);
-        $root = (clone $query)->find($selected);
-        while ($root?->parent_id) {
-            $root = (clone $query)->find($root->parent_id);
-        }
-        if (! $root) {
+        $options = $this->categories->productOptions($company);
+        $categoryId = (int) $data['category_id'];
+        $category = $options[$categoryId] ?? null;
+        if (! $category) {
             throw ValidationException::withMessages(['category_id' => 'Selecciona una categoría activa de la empresa.']);
         }
-        if (array_key_exists('subcategory_id', $data) && ($root->id !== (int) $data['category_id'] || (int) $data['subcategory_id'] === $root->id)) {
-            throw ValidationException::withMessages(['subcategory_id' => 'La subcategoría no pertenece a la categoría seleccionada.']);
+        $root = (int) ($category['parent'] ?? $categoryId);
+        $multiple = array_key_exists('subcategory_ids', $data);
+        $legacy = array_key_exists('subcategory_id', $data);
+        $ids = $multiple ? array_map('intval', $data['subcategory_ids'] ?? [])
+            : array_filter([(int) ($data['subcategory_id'] ?? 0)]);
+        if (! $multiple && ! $legacy && $categoryId === $product?->category_id) {
+            $ids = $product->subcategoryIds();
+        } elseif (! $multiple && ! $legacy && $categoryId !== $root) {
+            $ids = [$categoryId];
         }
-        $allowed = $root->productTypes()->pluck('product_types.id');
-        if ($allowed->isNotEmpty() && ! $allowed->contains($type)) {
+        foreach ($ids as $id) {
+            if ((int) ($options[$id]['parent'] ?? 0) !== $root || ($legacy && $categoryId !== $root)) {
+                throw ValidationException::withMessages([$multiple ? 'subcategory_ids' : 'subcategory_id' =>
+                    'Selecciona subcategorías activas de la misma categoría y empresa.']);
+            }
+        }
+        $allowed = $options[$root]['types'];
+        if ($allowed && ! in_array($type, $allowed)) {
             throw ValidationException::withMessages(['category_id' => 'La categoría no corresponde al tipo de producto.']);
         }
-        $data['category_id'] = $selected;
-        unset($data['subcategory_id']);
+        $data['category_id'] = array_shift($ids) ?? $root;
+        unset($data['subcategory_id'], $data['subcategory_ids']);
 
-        return $data;
+        return [$data, $ids];
     }
 
     private function save(?Product $product, array $data): Product
     {
         try {
             return DB::transaction(function () use ($product, $data) {
-                $data = $this->resolveCategory($product, $data);
+                if ($product) {
+                    $product = Product::lockForUpdate()->findOrFail($product->id);
+                }
+                [$data, $additional] = $this->resolveCategory($product, $data);
                 $image = $data['image'] ?? null;
                 $remove = $data['remove_image'] ?? false;
                 $variant = $data['variant'] ?? null;
+                $extras = $data['extras'] ?? [];
+                unset($data['extras']);
                 $income = $data['income'] ?? false;
                 unset($data['variant'],$data['image'],$data['remove_image'],$data['income']);
                 $create = ! $product;
                 if ($create) {
                     $product = $this->products->create(CompanyContext::applyToData($this->normalize($data, true)));
                 } else {
-                    $product = Product::lockForUpdate()->findOrFail($product->id);
                     if (array_key_exists('product_type_id', $data) && (int) $data['product_type_id'] !== (int) $product->product_type_id && $product->variants()->exists()) {
                         if (! $variant || $product->variants()->count() > 1 || ! empty($variant['new']) || $product->inventoryMovements()->exists()) {
                             throw ValidationException::withMessages(['product_type_id' => 'No se puede cambiar el tipo con otras variantes, movimientos o sin reconfigurar el producto.']);
@@ -90,13 +104,23 @@ class ProductService
                     }
                     $product = $this->products->update($product, $this->normalize($data));
                 }
+                $product->additionalCategories()->sync($additional);
+                $product->load('additionalCategories');
                 if ($create || $variant !== null || ! $product->variants()->exists()) {
                     $saved = $this->variants->save($product, $variant ?? []);
                     $product->setRelation('registeredVariant', $saved);
                 }
+                foreach ($extras as $extra) {
+                    $copy = array_diff_key($variant ?? [], array_flip(['id', 'sku', 'barcode', 'codes', 'registration', 'valid_until']));
+                    if (isset($extra['price'])) {
+                        unset($copy['box_price'], $copy['blister_price'], $copy['prices']);
+                        $copy['price'] = $extra['price'];
+                    }
+                    $this->variants->save($product, ['new' => true, 'name' => $extra['name'], 'barcode' => $extra['barcode'] ?? null] + $copy);
+                }
                 if ($income) {
                     abort_unless(auth()->user()->can('purchases.create'), 403);
-                    if (! $product->active || empty($saved) || ! $saved->packs()->where('is_default_purchase', true)->exists()) {
+                    if (! $product->active || empty($saved) || ! $saved->packs()->where('is_default_purchase', true)->where('is_active', true)->exists()) {
                         throw ValidationException::withMessages(['variant' => 'Activa el producto y selecciona la unidad de inventario para registrar el ingreso.']);
                     }
                 }

@@ -4,6 +4,28 @@ export function productEditor(scope, initSelects) {
     const form = root.closest('form');
     const find = selector => root.querySelector(selector);
     const field = key => form.elements.namedItem('variant[' + key + ']');
+    const extras = find('[data-extras]');
+    if (extras) {
+        const rows = extras.querySelector('[data-rows]');
+        const template = extras.querySelector('template');
+        function reindex() {
+            Array.from(rows.children).forEach((row, index) => {
+                row.querySelectorAll('input').forEach(input => {
+                    input.name = input.name.replace(/^extras\[[^\]]+\]/, 'extras[' + index + ']');
+                });
+            });
+        }
+        extras.querySelector('[data-add-extra]').addEventListener('click', () => {
+            rows.append(template.content.cloneNode(true));
+            reindex();
+            rows.lastElementChild.querySelector('input').focus();
+        });
+        rows.addEventListener('click', event => {
+            if (!event.target.closest('[data-remove-extra]')) return;
+            event.target.closest('[data-extra]').remove();
+            reindex();
+        });
+    }
     const types = JSON.parse(root.dataset.types);
     const units = JSON.parse(root.dataset.units);
     const type = () => types[form.elements.product_type_id.value] || {};
@@ -13,15 +35,16 @@ export function productEditor(scope, initSelects) {
     };
     const categories = JSON.parse(root.dataset.categories);
     const category = form.elements.category_id;
-    const subcategory = form.elements.subcategory_id;
+    const subcategory = find('#subcategory_id');
     const addChild = find('[data-quick="subcategory_id"]');
     function replaceOptions(select, options, selected, empty) {
         const tom = select.tomselect;
         tom.clear(true);
         tom.clearOptions();
-        tom.addOption({ value: '', text: empty });
+        if (!select.multiple) tom.addOption({ value: '', text: empty });
         tom.addOptions(options.map(({ value, text }) => ({ value, text })));
-        tom.setValue(options.some(o => o.value === String(selected)) ? String(selected) : '', true);
+        const values = [selected].flat().map(String).filter(id => options.some(o => o.value === id));
+        tom.setValue(select.multiple ? values : values[0] || '', true);
         tom.refreshOptions(false);
     }
     function filterChildren(selected = '') {
@@ -38,7 +61,7 @@ export function productEditor(scope, initSelects) {
         filterChildren(child);
     }
     category.addEventListener('change', () => filterChildren());
-    form.elements.product_type_id.addEventListener('change', () => filterCategories(category.value, subcategory.value));
+    form.elements.product_type_id.addEventListener('change', () => filterCategories(category.value, subcategory.tomselect.getValue()));
 
     const component = find('[data-component]').cloneNode(true);
     const components = () => [...root.querySelectorAll('[data-component]')];
@@ -130,8 +153,6 @@ export function productEditor(scope, initSelects) {
         const allowed = inventory && current.allows_fraction;
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
-        const regulated = medicine || current.requires_registration || root.dataset.regulated === '1';
-        show('[data-registration]', regulated);
         show('#fraction-toggle', allowed);
         if (medicine) loadMedicines();
         for (const key of ['batch','expiration']) {
@@ -167,10 +188,6 @@ export function productEditor(scope, initSelects) {
             if (!field('pharmaceutical_form_id').value) missing.push('forma farmacéutica');
             if (!field('dispensing').value.trim()) missing.push('condición de dispensación');
         }
-        if (regulated) {
-            const until = field('valid_until').value;
-            if (until && until < root.dataset.today) missing.push('registro sanitario vencido');
-        }
         warning.hidden = !missing.length;
         warning.textContent = 'Borrador sin venta · ' + missing.join(', ') + '.';
     }
@@ -195,7 +212,7 @@ export function productEditor(scope, initSelects) {
             const result = await lookup({ code });
             if (barcode.value.trim() !== code) return;
             status.textContent = result.duplicate && String(result.variant) !== root.dataset.variant ? 'Ya registrado en ' + result.duplicate : '';
-            if (!result.name) return;
+            if (!result.name || (root.dataset.product && !root.dataset.variant)) return;
             status.textContent = 'Datos del catálogo maestro';
             if (!form.elements.namedItem('name').value) form.elements.namedItem('name').value = result.name;
             const match = Object.values(types).find(t => t.code === result.type);
@@ -276,7 +293,7 @@ export function productEditor(scope, initSelects) {
                     const value = String(result.data.id);
                     categories.push({ value, text:name.value.trim(), name:name.value.trim(),
                         parent:child ? category.value : null, types:child || !type().id ? [] : [type().id] });
-                    if (child) filterChildren(value);
+                    if (child) filterChildren([...subcategory.tomselect.getValue(), value]);
                     else filterCategories(value, '');
                 } else {
                     select.tomselect.addOption({ value:String(result.data.id), text:name.value });
@@ -288,7 +305,7 @@ export function productEditor(scope, initSelects) {
         };
     });
     return () => {
-        filterCategories(category.dataset.selected, subcategory.dataset.selected);
+        filterCategories(category.dataset.selected, JSON.parse(subcategory.dataset.selected));
         refresh();
     };
 }

@@ -1,3 +1,5 @@
+import {initPrices} from './prices';
+import {initVariantPicker, packLabel, quickVariants} from './pos-variants';
 import {initPurchaseForm} from './inventory-entry';
 import { productEditor } from './product-editor';
 import * as bootstrap from 'bootstrap';
@@ -138,15 +140,22 @@ async function refreshContainer(url) {
         return;
     }
 
-    const html = await fetchHtml(url ?? window.location.href);
+    // Server-side tables already have an endpoint for refreshing their rows.
+    const table = current.querySelector('[data-datatable]');
+    if (table && DataTable.isDataTable(table)) {
+        const api = new DataTable(table);
+        api.ajax.reload(null, false);
+        return;
+    }
+
+    const html = await fetchHtml(url || window.location.href);
     const documentFragment = new DOMParser().parseFromString(html, 'text/html');
     const fresh = documentFragment.querySelector('[data-refresh-container]');
 
-    if (fresh) {
-        current.replaceWith(fresh);
-        initTomSelects(fresh);
-        initAdminDataTables();
-    }
+    if (!fresh) throw new Error('No se encontró el listado actualizado.');
+    current.replaceWith(fresh);
+    initTomSelects(fresh);
+    initAdminDataTables();
 }
 
 async function submitAjaxForm(form) {
@@ -164,6 +173,9 @@ async function submitAjaxForm(form) {
             },
         });
 
+        if (response.status >= 500 || response.redirected) {
+            throw new Error('HTTP ' + response.status);
+        }
         const payload = await response.json();
 
         if (response.status === 422) {
@@ -174,14 +186,32 @@ async function submitAjaxForm(form) {
         }
 
         if (!response.ok || payload.success === false) {
-            throw new Error(payload.message ?? 'No se pudo completar la operacion.');
+            Swal.fire({ icon: 'error', title: 'Error', text: payload.message ?? 'No se pudo completar la operación.' });
+            return;
         }
 
-        ajaxModal?.hide();
-        await refreshContainer(form.dataset.refreshUrl);
-        toast.fire({ icon: 'success', title: payload.message ?? 'Operacion realizada correctamente.' });
+        try {
+            ajaxModal?.hide();
+            await refreshContainer(form.dataset.refreshUrl);
+        } catch (error) {
+            console.error('Falló la actualización del listado tras guardar', error);
+            // Navigate with GET only. Never replay the write.
+            window.location.assign(window.location.href);
+            return;
+        }
+        toast.fire({ icon: 'success', title: payload.message ?? 'Operación realizada correctamente.' });
     } catch (error) {
-        Swal.fire({ icon: 'error', title: 'Error', text: error.message });
+        console.error('No se pudo confirmar el guardado', error);
+        const status = /^HTTP 5\d\d$/.test(error.message) ? ' (' + error.message + ')' : '';
+        const result = await Swal.fire({
+            icon: 'warning',
+            title: 'Guardado sin confirmar' + status,
+            text: 'Revisa el listado antes de volver a guardar para evitar duplicados.',
+            confirmButtonText: 'Actualizar listado',
+            showCancelButton: true,
+            cancelButtonText: 'Volver al formulario',
+        });
+        if (result.isConfirmed) window.location.assign(window.location.href);
     } finally {
         setSubmitting(form, false);
     }
@@ -370,12 +400,12 @@ function initTomSelects(scope = document) {
         }
 
         new TomSelect(select, {
-            allowEmptyOption: true,
+            allowEmptyOption: !select.matches('[data-pos-product-picker], [data-pos-variant-picker], [data-pos-presentation-picker]'),
             create: false,
             dropdownParent: 'body',
             maxItems: select.multiple ? null : 1,
             placeholder: select.dataset.placeholder ?? 'Seleccionar',
-            plugins: ['clear_button'],
+            plugins: select.id === 'subcategory_id' ? ['remove_button'] : ['clear_button'],
             render: {
                 no_results() {
                     return '<div class="no-results">Sin resultados</div>';
@@ -462,20 +492,18 @@ function initPosSaleForm() {
         const priceList = form.querySelector('[data-pos-price-list]');
         const unpack = form.querySelector('[data-pos-unpack]');
         const describePack = p => {
-            if (p.service) return p.name;
+            if (p.service) return p.name + ' · Bs ' + Number(p.price).toFixed(2);
             const price = p.price == null ? '' : ' · Bs ' + Number(p.price).toFixed(2);
             return p.name + price + ' · ' + p.packages + ' disp.' + (p.loose < p.packages ? ' (fraccionable)' : '');
         };
         const unpackNote = p => p?.loose < p?.packages
             ? 'Se abrirán empaques al confirmar si se superan las ' + p.loose + ' presentaciones disponibles por separado.'
             : '';
-        const refreshPresentationOptions = () => {
+        const refreshPresentationOptions = (availability, scanned) => {
             unpack.hidden = true;
             priceList.hidden = true;
             priceList.replaceChildren();
-            const product = selectedOption(productPicker);
             const tom = presentationPicker?.tomselect;
-            const availability = stockAvailability[product?.value]?.presentations || [];
 
             if (!tom) {
                 return;
@@ -485,7 +513,6 @@ function initPosSaleForm() {
             tom.clearOptions();
 
             if (availability.length === 0) {
-                tom.addOption({ value: '', text: product?.value ? 'Sin presentaciones con stock' : 'Selecciona producto' });
                 tom.refreshOptions(false);
                 return;
             }
@@ -499,14 +526,12 @@ function initPosSaleForm() {
                     units: presentation.units_per_package,
                     packages: presentation.packages,
                     unitsAvailable: presentation.units,
-                    baseName: presentation.name,
+                    baseName: packLabel(presentation),
                 });
             });
             tom.refreshOptions(false);
-        };
-
-        const focusPresentation = () => {
-            window.setTimeout(() => focusTomSelect(presentationPicker), 60);
+            if (scanned || availability.length === 1) tom.setValue(String((scanned || availability[0]).id));
+            else window.setTimeout(() => focusTomSelect(presentationPicker), 60);
         };
 
         const focusQuantity = () => {
@@ -598,7 +623,7 @@ function initPosSaleForm() {
             return Math.abs(total - paid) < 0.01 && rows.length > 0;
         };
 
-        const updateRow = (row) => {
+        const updateRow = (row, reservedUnits) => {
             const quantity = Math.max(1, Number(row.querySelector('[data-pos-line-quantity]').value || 1));
             const price = Math.max(0, Number(row.querySelector('[data-pos-line-price]').value || 0));
             const discount = Math.max(0, Number(row.querySelector('[data-pos-line-discount]').value || 0));
@@ -609,7 +634,7 @@ function initPosSaleForm() {
 
             row.querySelector('[data-pos-calculation]').textContent = `${quantity} x ${units} = ${quantity * units} ${unitLabel}`;
             row.querySelector('[data-pos-line-subtotal]').textContent = subtotal.toFixed(2);
-            row.renderPicking?.(quantity);
+            row.renderPicking?.(quantity, reservedUnits);
             row.classList.toggle('table-warning', row.dataset.lotShortage === '1' || (available > 0 && quantity > available));
         };
 
@@ -618,8 +643,10 @@ function initPosSaleForm() {
             let discount = 0;
             const rows = items.querySelectorAll('[data-pos-row]');
 
-            rows.forEach((row) => {
-                updateRow(row);
+            // Match the server's whole-package-first order when previewing FEFO across cart lines.
+            const reservedUnits = new Map();
+            [...rows].sort((a, b) => Number(b.dataset.units) - Number(a.dataset.units)).forEach(row => {
+                updateRow(row, reservedUnits);
                 subtotal += Math.max(1, Number(row.querySelector('[data-pos-line-quantity]').value || 1)) * Math.max(0, Number(row.querySelector('[data-pos-line-price]').value || 0));
                 discount += Math.max(0, Number(row.querySelector('[data-pos-line-discount]').value || 0));
             });
@@ -694,46 +721,46 @@ function initPosSaleForm() {
                     field.hidden = false;
                     if (!numbered) field.firstChild.textContent = 'Origen';
                     choice.disabled = false;
-                    choice.add(new Option(lotName(lots[0]) + ' · Sugerido', ''));
+                    choice.add(new Option('Automático', ''));
                     if (lots.length > 1) {
                         lots.forEach(lot => choice.add(new Option(
-                            [lotName(lot), lot.location, lot.unpack, 'Disp. ' + lot.available].filter(Boolean).join(' · '), lot.id
+                            [lotName(lot), lot.expiry, lot.origin, lot.location, lot.unpack, 'Disp. ' + lot.available].filter(Boolean).join(' · '), lot.id
                         )));
                     }
                     choice.onchange = updateTotals;
                 }
                 const picking = row.querySelector('[data-pos-picking]');
                 const info = row.querySelector('[data-pos-lot-info]');
-                let lastKey;
-                row.renderPicking = quantity => {
-                    const key = choice.value + '/' + quantity;
-                    if (key === lastKey) return;
-                    lastKey = key;
+                row.renderPicking = (quantity, reservedUnits) => {
                     const selected = choice.value ? lots.filter(lot => String(lot.id) === choice.value) : lots;
-                    const multiple = !choice.value && quantity > lots[0].available;
                     let remaining = quantity;
                     picking.replaceChildren();
                     for (const lot of selected) {
+                        const reserved = reservedUnits.get(lot.id) || 0;
+                        const available = lot.available - Math.ceil(reserved / units);
+                        if (available <= 0) continue;
+                        const take = Math.min(remaining, available);
+                        reservedUnits.set(lot.id, reserved + take * units);
                         const block = info.content.firstElementChild.cloneNode(true);
-                        const take = Math.min(remaining, lot.available);
-                        if (multiple) {
+                        if (numbered || lots.length > 1) {
                             const line = document.createElement('strong');
                             line.textContent = lotName(lot) + ' · Retirar ' + take;
                             block.prepend(line);
                         }
                         block.querySelector('[data-location]').textContent = lot.location;
+                        block.querySelector('[data-origin]').textContent = lot.origin;
                         block.querySelector('[data-expiry-line]').hidden = !lot.expiry;
                         block.querySelector('[data-expiry]').textContent = lot.expiry || '';
-                        block.querySelector('[data-available]').textContent = 'Disponible: ' + lot.available + ' · ' + presentationName.replace(/ × 1$/, '');
+                        block.querySelector('[data-available]').textContent = 'Disponible: ' + available + ' · ' + presentationName.replace(/ × 1$/, '');
                         block.querySelector('[data-unpack]').textContent = lot.unpack ? 'Abrir ' + lot.unpack : '';
                         picking.append(block);
                         remaining -= take;
                         if (remaining <= 0) break;
                     }
-                    if (remaining > 0 && choice.value) {
+                    if (remaining > 0) {
                         const message = document.createElement('div');
                         message.className = 'text-danger';
-                        message.textContent = 'Cantidad insuficiente. Elige otro origen o usa el sugerido.';
+                        message.textContent = choice.value ? 'Cantidad insuficiente. Elige otro origen o usa Automático.' : 'Existencias insuficientes para las líneas seleccionadas.';
                         picking.append(message);
                     }
                     row.dataset.lotShortage = remaining > 0 ? '1' : '0';
@@ -772,7 +799,7 @@ function initPosSaleForm() {
             const quantity = Math.max(1, Number(quantityPicker?.value || 1));
 
             if (!product?.value || !presentation?.value || !template) {
-                Swal.fire({ icon: 'warning', title: 'Falta informacion', text: 'Selecciona producto y presentacion.' });
+                Swal.fire({ icon: 'warning', title: 'Falta informacion', text: 'Selecciona producto, variante y presentación.' });
                 return;
             }
 
@@ -803,13 +830,12 @@ function initPosSaleForm() {
             }
         };
 
-        const chooseFraction = async (tile, packs) => {
+        const chooseQuickPack = async (tile, packs) => {
             const panel = document.createElement('div');
             panel.className = 'text-start';
             const options = document.createElement('select');
             options.className = 'form-select mb-2';
             options.setAttribute('aria-label','Presentación de venta');
-            packs.forEach(p => options.add(new Option(describePack(p), p.id)));
             const qty = document.createElement('input');
             qty.type = 'number';
             qty.className = 'form-control mb-2';
@@ -818,7 +844,7 @@ function initPosSaleForm() {
             const summary = document.createElement('strong');
             const note = document.createElement('div');
             note.className = 'small text-secondary mt-1';
-            const current = () => packs[options.selectedIndex];
+            const current = () => packs.find(p => String(p.id) === options.value);
             const refresh = () => {
                 const p = current();
                 qty.max = String(p.packages - selectedPackagesInCart(tile.dataset.productId,p.id));
@@ -826,6 +852,7 @@ function initPosSaleForm() {
                 note.textContent = unpackNote(p);
             };
             options.onchange = qty.oninput = refresh;
+            quickVariants(panel, options, packs, describePack, refresh);
             panel.append('Presentación de venta', options, 'Cantidad', qty, summary, note);
             refresh();
             const result = await Swal.fire({
@@ -842,7 +869,7 @@ function initPosSaleForm() {
             if (!result.isConfirmed) return;
             const {pack, quantity} = result.value;
             appendLine({productId:tile.dataset.productId,presentationId:pack.id,productName:tile.dataset.productName,
-                presentationName:pack.name,quantity,unitPrice:pack.price,units:pack.units_per_package,
+                presentationName:packLabel(pack),quantity,unitPrice:pack.price,units:pack.units_per_package,
                 unitLabel:tile.dataset.unit,availablePackages:pack.packages});
         };
 
@@ -853,7 +880,7 @@ function initPosSaleForm() {
 
             const productId = tile.dataset.productId;
             const packs = stockAvailability[productId]?.presentations || [];
-            if (packs.some(p => p.fractional)) return chooseFraction(tile,packs);
+            if (packs.some(p => p.variant)) return chooseQuickPack(tile, packs);
             const presentationId = tile.dataset.presentationId;
             const availablePackages = Number(tile.dataset.stock || 0);
             const existing = Array.from(items.querySelectorAll('[data-pos-row]'))
@@ -975,13 +1002,7 @@ function initPosSaleForm() {
             }
         });
 
-        productPicker?.addEventListener('change', () => {
-            refreshPresentationOptions();
-
-            if (productPicker.value) {
-                focusPresentation();
-            }
-        });
+        initVariantPicker(productPicker, form.querySelector('[data-pos-variant-picker]'), stockAvailability, refreshPresentationOptions);
         presentationPicker?.addEventListener('change', () => {
             const selected = tomOption(presentationPicker);
             unpack.textContent = selected?.note || '';
@@ -1643,6 +1664,7 @@ const refreshProduct = productEditor(document, initTomSelects);
 initTomSelects();
 refreshProduct?.();
 initPurchaseForm();
+initPrices();
 syncPointSaleWarehouse();
 initPosSaleForm();
 initDefragmentForms();

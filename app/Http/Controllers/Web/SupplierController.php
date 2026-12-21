@@ -39,7 +39,7 @@ class SupplierController extends Controller
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Proveedor creado correctamente.',
+                'message' => 'Distribuidor creado correctamente.',
                 'data' => [
                     'id' => $supplier->id,
                 ],
@@ -48,7 +48,7 @@ class SupplierController extends Controller
 
         return redirect()
             ->route('suppliers.index')
-            ->with('success', 'Proveedor creado correctamente.');
+            ->with('success', 'Distribuidor creado correctamente.');
     }
 
     public function show(Request $request, Supplier $supplier): View
@@ -84,7 +84,7 @@ class SupplierController extends Controller
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Proveedor actualizado correctamente.',
+                'message' => 'Distribuidor actualizado correctamente.',
                 'data' => [
                     'id' => $supplier->id,
                 ],
@@ -93,7 +93,7 @@ class SupplierController extends Controller
 
         return redirect()
             ->route('suppliers.index')
-            ->with('success', 'Proveedor actualizado correctamente.');
+            ->with('success', 'Distribuidor actualizado correctamente.');
     }
 
     public function destroy(Supplier $supplier): RedirectResponse
@@ -105,6 +105,6 @@ class SupplierController extends Controller
 
         return redirect()
             ->route('suppliers.index')
-            ->with('success', 'Proveedor eliminado correctamente.');
+            ->with('success', 'Distribuidor eliminado correctamente.');
     }
 }

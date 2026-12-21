@@ -19,6 +19,7 @@ class ProductResource extends JsonResource
             'product_type_id' => $this->product_type_id,
             'product_type' => $this->whenLoaded('productType', fn () => $this->productType->only('id', 'name', 'code', 'tracks_inventory', 'requires_batch', 'requires_expiration', 'active')),
             'category_id' => $this->category_id,
+            'subcategory_ids' => $this->whenLoaded('additionalCategories', fn () => $this->resource->subcategoryIds()),
             'category' => CategoryResource::make($this->whenLoaded('category')),
             'description' => $this->description,
             'image_url' => $this->image_url,

@@ -16,7 +16,7 @@ class Purchase extends Model implements Auditable
 
     protected $fillable = [
         'entry_type', 'entry_key', 'document', 'confirmed_at', 'confirmed_by', 'voided_at', 'voided_by', 'void_reason',
-        'supplier_id',
+        'supplier_id', 'manufacturer_id',
         'warehouse_id',
         'user_id',
         'reference',
@@ -47,6 +47,26 @@ class Purchase extends Model implements Auditable
             'adjustment' => 'Ajuste positivo',
             default => 'Compra',
         };
+    }
+
+    public function manufacturer(): BelongsTo
+    {
+        return $this->belongsTo(Manufacturer::class)->withTrashed();
+    }
+
+    public function originKey(): ?string
+    {
+        return $this->manufacturer_id ? 'manufacturer:'.$this->manufacturer_id
+            : ($this->supplier_id ? 'supplier:'.$this->supplier_id : null);
+    }
+
+    public function originLabel(): string
+    {
+        if ($this->manufacturer_id) {
+            return 'Laboratorio · '.$this->manufacturer?->name;
+        }
+
+        return $this->supplier ? 'Distribuidor · '.$this->supplier->name : '—';
     }
 
     public function supplier(): BelongsTo

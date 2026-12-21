@@ -5,8 +5,10 @@ namespace Tests\Feature\Purchases;
 use App\Models\Branch;
 use App\Models\CashRegister;
 use App\Models\Company;
+use App\Models\Country;
 use App\Models\InventoryMovement;
 use App\Models\InventoryStock;
+use App\Models\Manufacturer;
 use App\Models\PointOfSale;
 use App\Models\Presentation;
 use App\Models\Product;
@@ -191,5 +193,108 @@ class InventoryEntryTest extends TestCase
         $this->submit($initial)->assertSessionHasErrors('entry_type');
         $this->assertDatabaseCount('inventory_movements', 1);
         $this->assertDatabaseHas('purchases', ['status' => 'draft', 'entry_type' => 'initial']);
+    }
+
+    private function lab(int $company): Manufacturer
+    {
+        Country::initialize();
+
+        return Manufacturer::create(['company_id' => $company, 'name' => 'Lab Central',
+            'country_id' => Country::whereCode('BO')->sole()->id, 'active' => true]);
+    }
+
+    public function test_lab_purchase_draft_confirmation_and_document_scope(): void
+    {
+        $lab = $this->lab($this->warehouse->company_id);
+        $origin = 'manufacturer:'.$lab->id;
+        $this->get(route('purchases.create'))->assertOk()->assertSee('Laboratorio o distribuidor');
+        $this->getJson(route('purchases.catalog', ['warehouse' => $this->warehouse->id]))
+            ->assertOk()->assertJsonFragment(['name' => $lab->name]);
+        $input = ['origin' => $origin, 'supplier_id' => null, 'document' => 'AB-123'];
+        $this->submit($input + ['action' => 'draft'])->assertSessionHasNoErrors();
+        $draft = Purchase::sole();
+        $this->get(route('purchases.edit', $draft))->assertOk()->assertSee('data-selected="'.$origin.'"', false);
+        $this->assertSame($lab->id, $draft->manufacturer_id);
+        $this->assertNull($draft->supplier_id);
+        $this->submit($input)->assertSessionHasNoErrors();
+        $this->get(route('purchases.show', $draft))->assertOk()->assertSee('Laboratorio · '.$lab->name);
+        $this->submit(['entry_key' => (string) Str::uuid(), 'document' => 'ab-123'] + $input)->assertSessionHasErrors('document');
+        $this->submit(['entry_key' => (string) Str::uuid(), 'document' => 'AB-123',
+            'origin' => 'supplier:'.$this->data['supplier_id'], 'supplier_id' => null])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('purchases', 2);
+        $this->getJson(route('datatables.purchases', ['origin' => $origin, 'draw' => 1, 'length' => 10,
+            'columns' => [['name' => 'origin_name', 'data' => 'origin_name', 'orderable' => 'true']],
+            'order' => [['column' => 0, 'dir' => 'asc']]]))
+            ->assertOk()->assertJsonMissingPath('error')->assertJsonPath('recordsFiltered', 1)
+            ->assertJsonPath('data.0.origin_name', e('Laboratorio · '.$lab->name));
+    }
+
+    public function test_entry_rejects_multiple_inactive_or_foreign_sources_and_can_change_draft_source(): void
+    {
+        $lab = $this->lab($this->warehouse->company_id);
+        $foreign = $this->lab(Company::factory()->create()->id);
+        $this->submit(['manufacturer_id' => $lab->id])->assertSessionHasErrors('supplier_id');
+        $this->submit(['supplier_id' => null, 'manufacturer_id' => $foreign->id])->assertSessionHasErrors('manufacturer_id');
+        $lab->update(['active' => false]);
+        $this->submit(['supplier_id' => null, 'manufacturer_id' => $lab->id])->assertSessionHasErrors('manufacturer_id');
+        $this->assertDatabaseCount('purchases', 0);
+        $lab->update(['active' => true]);
+        $this->submit(['action' => 'draft'])->assertSessionHasNoErrors();
+        $this->submit(['supplier_id' => null, 'manufacturer_id' => $lab->id, 'entry_type' => 'initial'])->assertSessionHasNoErrors();
+        $this->assertSame($lab->id, Purchase::sole()->manufacturer_id);
+        $this->assertNull(Purchase::sole()->supplier_id);
+    }
+
+    public function test_incomplete_entry_can_be_resumed_without_turning_missing_cost_into_zero(): void
+    {
+        $this->submit(['action' => 'draft', 'supplier_id' => null, 'items' => []])
+            ->assertSessionHasNoErrors()->assertRedirect(route('purchases.create'));
+        $draft = Purchase::sole();
+        $this->get(route('purchases.create'))->assertOk()->assertSee('Mis borradores')
+            ->assertSee(route('purchases.edit', $draft))->assertSee('Guardar y continuar más tarde');
+        $items = $this->data['items'];
+        $items[0]['package_quantity'] = null;
+        $items[0]['unit_price'] = null;
+        $this->submit(['action' => 'draft', 'supplier_id' => null, 'items' => $items])->assertSessionHasNoErrors();
+        $this->assertNull($draft->details()->sole()->base_cost);
+        $this->get(route('purchases.edit', $draft))->assertOk()
+            ->assertSee('&quot;package_quantity&quot;:&quot;&quot;', false)
+            ->assertSee('&quot;unit_price&quot;:&quot;&quot;', false);
+        $this->submit(['action' => 'confirm', 'items' => $items])
+            ->assertSessionHasErrors(['items.0.package_quantity', 'items.0.unit_price']);
+        $this->assertDatabaseCount('inventory_movements', 0);
+        $this->assertDatabaseCount('inventory_stock', 0);
+        $items[0]['unit_price'] = '0.00';
+        $this->submit(['action' => 'draft', 'items' => $items])->assertSessionHasNoErrors();
+        $this->assertNotNull($draft->details()->sole()->base_cost);
+        $this->submit(['action' => 'confirm'])->assertSessionHasNoErrors();
+        $this->assertSame('completed', $draft->refresh()->status);
+        $this->assertDatabaseCount('inventory_movements', 1);
+        $this->get(route('purchases.create'))->assertDontSee('Continuar registro');
+    }
+
+    public function test_purchase_total_preserves_invoice_cents_in_drafts_and_stock_valuation(): void
+    {
+        $item = $this->data['items'][0];
+        $item['package_quantity'] = 3;
+        $item['line_total'] = '100.00';
+        $this->submit(['items' => [$item]])->assertSessionHasErrors('items.0.unit_price');
+        unset($item['unit_price']);
+        $this->submit(['action' => 'draft', 'items' => [$item]])->assertSessionHasNoErrors();
+        $purchase = Purchase::sole();
+        $this->get(route('purchases.edit', $purchase))->assertOk()->assertSee('&quot;line_total&quot;:&quot;100.00&quot;', false);
+        $this->assertDatabaseCount('inventory_movements', 0);
+        $this->submit(['items' => [$item]])->assertSessionHasNoErrors();
+        $this->assertEquals('100.00', $purchase->refresh()->total);
+        $line = $purchase->details()->sole();
+        $this->assertTrue($line->cost_by_total);
+        $this->assertSame('33.33', $line->unit_price);
+        $this->assertSame('100.00', $line->subtotal);
+        $this->assertEqualsWithDelta(100 / 300, $line->base_cost, 0.00000000001);
+        $this->assertEquals(100, InventoryMovement::sole()->inventory_value);
+        $this->assertEquals(300, InventoryStock::sole()->quantity);
+        $this->get(route('purchases.show', $purchase))->assertOk()->assertSee('≈');
+        $this->getJson(route('purchases.catalog', ['warehouse' => $this->warehouse->id]))
+            ->assertOk()->assertJsonPath('options.0.lastRounded', true)->assertJsonPath('options.0.lastCost', '33.33');
     }
 }

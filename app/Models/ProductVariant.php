@@ -35,9 +35,20 @@ class ProductVariant extends Model
         return $this->hasMany(VariantBranch::class);
     }
 
+    public function readyForSale(?ProductType $type, $price, $baseUnit, $components): bool
+    {
+        if (! $type || $price <= 0 || ($type->tracks_inventory && $type->code !== 'SERVICE' && ! $baseUnit)) {
+            return false;
+        }
+
+        return $type->code !== 'MEDICINE' || ($this->dispensing && $this->pharmaceutical_form_id
+            && $components->isNotEmpty() && $components->every(fn ($row) => ! empty($row['concentration_id'])));
+    }
+
     public function scopeSellable($query)
     {
         return $query->where('ready', true)
+            ->whereHas('packs', fn ($q) => $q->where('kind', 'base')->where('is_active', true))
             ->whereHas('product.productType', fn ($type) => $type->where('active', true)
                 ->where(fn ($q) => $q->where('allows_fraction', true)->orWhere('product_variants.fractional', false)))
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', today()));

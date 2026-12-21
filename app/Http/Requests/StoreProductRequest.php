@@ -21,6 +21,11 @@ class StoreProductRequest extends FormRequest
             ...$this->catalogRules(null),
             'description' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'extras' => ['sometimes', 'array'],
+            'extras.*' => ['array:name,barcode,price'],
+            'extras.*.name' => ['required', 'string', 'max:100', 'distinct:ignore_case'],
+            'extras.*.barcode' => ['nullable', 'string', 'max:128', 'distinct'],
+            'extras.*.price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'active' => ['sometimes', 'boolean'],
         ];
     }

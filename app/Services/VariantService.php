@@ -104,9 +104,7 @@ class VariantService
             }
         }
         $this->check($components->unique(fn ($row) => mb_strtolower($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
-        $variant->ready = $type && ($data['price'] ?? 0) > 0 && (! $inventory || ! empty($data['base_id']))
-            && (! $medicine || ($variant->dispensing && $variant->pharmaceutical_form_id && $components->isNotEmpty()
-                && $components->every(fn ($row) => ! empty($row['concentration_id']))));
+        $variant->ready = $variant->readyForSale($type, $data['price'] ?? 0, $data['base_id'] ?? null, $components);
         $variant->save();
         $variant->components()->delete();
         $variant->components()->createMany($components);
@@ -115,7 +113,11 @@ class VariantService
         } else {
             $variant->settings()->delete();
         }
+        $disabled = $variant->packs()->where('kind', 'base')->where('is_active', false)->exists();
         $this->packs($variant, $inventory, $data);
+        if ($disabled) {
+            $variant->packs()->update(['is_active' => false]);
+        }
 
         return $variant->unsetRelation('packs');
     }

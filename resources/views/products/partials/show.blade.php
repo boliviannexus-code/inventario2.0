@@ -9,13 +9,15 @@
 </div>
 
 <dl class="row mb-0">
-    <dt class="col-sm-3">Nombre</dt>
+    <dt class="col-sm-3">Nombre comercial del producto</dt>
     <dd class="col-sm-9">{{ $product->name }}</dd>
 
     <dt class="col-sm-3">Tipo de producto</dt>
     <dd class="col-sm-9">{{ $product->productType?->name ?? '—' }}</dd>
     <dt class="col-sm-3">Categoría</dt>
-    <dd class="col-sm-9">{{ $product->category?->display_name }}</dd>
+    <dd class="col-sm-9">@foreach(collect([$product->category])->merge($product->additionalCategories)->filter() as $category)
+            <div>{{ $category->display_name }}</div>
+        @endforeach</dd>
     <dt class="col-sm-3">Marca</dt>
     <dd class="col-sm-9">{{ $product->brand?->name ?? '—' }}</dd>
     <dt class="col-sm-3">Laboratorio</dt>

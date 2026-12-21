@@ -99,6 +99,7 @@
                         <tr>
                             <th>Fecha</th>
                             <th>Encargado</th>
+                            <th>Método de pago</th>
                             <th>Detalle</th>
                             <th class="text-end">Monto</th>
                         </tr>
@@ -108,12 +109,13 @@
                             <tr>
                                 <td>{{ $expense->spent_at?->format('Y-m-d H:i') }}</td>
                                 <td>{{ $expense->responsible_name }}</td>
+                                <td>{{ $expense->payment_method_name }}</td>
                                 <td>{{ $expense->detail }}</td>
                                 <td class="text-end fw-semibold">{{ money_format_decimal($expense->amount) }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td class="text-center text-body-secondary" colspan="4">Sin egresos registrados.</td>
+                                <td class="text-center text-body-secondary" colspan="5">Sin egresos registrados.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -145,8 +147,11 @@
                         <td class="fw-semibold">{{ $sale->receipt_number }}</td>
                         <td>{{ $sale->details->pluck('product.display_name')->filter()->implode(', ') }}
                             @foreach($sale->allocations as $move)
-                                @if($move->batch)
-                                    <div class="small text-secondary">{{ $move->product?->name }} · Lote {{ $move->batch->number ?? '—' }} · {{ $move->batch->expiryLabel() }} · {{ $move->location?->name ?? 'General' }} · {{ -$move->package_quantity }} × {{ $move->presentation_name }}</div>
+                                @if($move->product_variant_id || $move->batch || $move->source_supplier_id || $move->source_manufacturer_id)
+                                    <div class="small text-secondary">{{ $move->product?->name }} @if($move->variant) · {{ $move->variant->name }} @endif · {{ $move->originLabel() }}
+                                        @if($move->batch) · Lote {{ $move->batch->number ?? '—' }} · {{ $move->batch->expiryLabel() }} @endif
+                                        · {{ $move->location?->name ?? 'General' }} · {{ -$move->package_quantity }} × {{ $move->presentation_name }}
+                                    </div>
                                 @endif
                             @endforeach
                         </td>

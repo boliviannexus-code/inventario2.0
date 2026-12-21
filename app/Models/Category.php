@@ -52,6 +52,11 @@ class Category extends Model implements Auditable
         return $this->parent ? $this->parent->name.' › '.$this->name : $this->name;
     }
 
+    public function additionalProducts(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_additional_categories');
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

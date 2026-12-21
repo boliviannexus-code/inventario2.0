@@ -7,15 +7,20 @@ use App\Models\CashRegister;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Concentration;
+use App\Models\Country;
 use App\Models\InventoryStock;
+use App\Models\Manufacturer;
 use App\Models\MeasurementUnit;
 use App\Models\PharmaceuticalForm;
 use App\Models\PointOfSale;
 use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductType;
+use App\Models\Sale;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\SaleService;
 use App\Services\VariantService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -62,6 +67,13 @@ class ProductRegistrationTest extends TestCase
         $box = $variant->packs->firstWhere('kind', 'box');
         $this->assertEquals(230, $box->sale_price);
         $this->assertEquals(220, $box->prices()->sole()->price);
+        $catalog = $this->getJson(route('purchases.catalog', ['warehouse' => $warehouse->id]))->assertOk();
+        $option = collect($catalog->json('options'))->firstWhere('presentation', $box->presentation_id);
+        $this->assertSame($box->unit->name, $option['packName']);
+        $this->assertSame($variant->packs->firstWhere('kind', 'base')->unit->name, $option['baseName']);
+        $this->assertEquals(230, $option['salePrice']);
+        $this->assertEquals(2.5, $option['baseSalePrice']);
+        $this->assertNull($option['lastCost']);
         $this->assertDatabaseCount('inventory_movements', 0);
         $this->get(route('purchases.create', ['product_id' => $product->id, 'presentation_id' => $box->presentation_id]))->assertOk()->assertSee('Producto');
         $this->get(route('products.edit', $product))->assertOk()->assertDontSee('Configuración avanzada')->assertDontSee('Mayorista');
@@ -70,6 +82,13 @@ class ProductRegistrationTest extends TestCase
         $basic['variant']['barcode'] = '000124';
         $this->put(route('products.update', $product), $basic)->assertSessionHasNoErrors();
         $this->assertEquals(220, $box->prices()->sole()->price);
+        $catalog = $this->getJson(route('purchases.catalog', ['warehouse' => $warehouse->id]))->assertOk();
+        $option = collect($catalog->json('options'))->firstWhere('presentation', $box->presentation_id);
+        $this->assertSame($box->unit->name, $option['packName']);
+        $this->assertSame($variant->packs->firstWhere('kind', 'base')->unit->name, $option['baseName']);
+        $this->assertEquals(230, $option['salePrice']);
+        $this->assertEquals(2.5, $option['baseSalePrice']);
+        $this->assertNull($option['lastCost']);
         $this->assertDatabaseHas('product_barcodes', ['code' => '000124']);
         $this->assertSame(['488', '489'], $box->codes()->pluck('code')->all());
         $this->getJson(route('products.lookup', ['code' => '489']))->assertJsonPath('duplicate', 'Producto');
@@ -100,7 +119,9 @@ class ProductRegistrationTest extends TestCase
         $this->assertTrue($product->variants()->sellable()->exists());
         $this->get(route('products.edit', $product))->assertOk()
             ->assertSee('<select name="variant[dispensing]"', false)
-            ->assertSee('Registro sanitario (opcional)')
+            ->assertDontSee('Registro sanitario')
+            ->assertDontSee('variant[registration]', false)
+            ->assertDontSee('variant[valid_until]', false)
             ->assertDontSee('variant[verified]', false);
         unset($data['variant']['registration'], $data['variant']['valid_until']);
         $data['variant']['price'] = '4.00';
@@ -145,6 +166,13 @@ class ProductRegistrationTest extends TestCase
         $purchase['items'][0] += ['batch_number' => 'L01', 'expires_on' => today()->addYear()->toDateString()];
         $this->post(route('purchases.store'), $purchase)->assertSessionHasNoErrors();
         $this->assertDatabaseHas('purchase_details', ['batch_number' => 'L01', 'quantity' => 100]);
+        $user->givePermissionTo(Permission::findOrCreate('inventory.view'));
+        $this->get(route('products.variants', $product))->assertOk()->assertSee('100 und');
+        $status = route('products.variants.status', [$product, $product->variants()->sole()]);
+        $this->patch($status, ['active' => 0])->assertRedirect();
+        $this->postJson(route('purchases.store'), $purchase)->assertUnprocessable();
+        $this->assertSame(100, (int) InventoryStock::sum('quantity'));
+        $this->patch($status, ['active' => 1])->assertRedirect();
         $response = $this->get(route('pos.index'))->assertOk();
         $options = collect($response->viewData('stockAvailability')[$product->id]['presentations'])->keyBy('id');
         $base = $packs['base']->presentation_id;
@@ -191,6 +219,13 @@ class ProductRegistrationTest extends TestCase
         $purchase['items'][0] += ['batch_number' => 'L01', 'expires_on' => today()->addYear()->toDateString()];
         $this->post(route('purchases.store'), $purchase)->assertSessionHasNoErrors();
         $this->assertDatabaseHas('purchase_details', ['batch_number' => 'L01', 'quantity' => 100]);
+        $user->givePermissionTo(Permission::findOrCreate('inventory.view'));
+        $this->get(route('products.variants', $product))->assertOk()->assertSee('100 und');
+        $status = route('products.variants.status', [$product, $product->variants()->sole()]);
+        $this->patch($status, ['active' => 0])->assertRedirect();
+        $this->postJson(route('purchases.store'), $purchase)->assertUnprocessable();
+        $this->assertSame(100, (int) InventoryStock::sum('quantity'));
+        $this->patch($status, ['active' => 1])->assertRedirect();
         $this->post(route('inventory.defragment.store'), $item + ['warehouse_id' => $warehouse->id, 'destination' => 'blister'])->assertSessionHasNoErrors();
         $item['presentation_id'] = $packs['blister']->presentation_id;
         $this->assertDatabaseHas('inventory_movements', ['presentation_id' => $item['presentation_id'], 'package_quantity' => 10]);
@@ -217,5 +252,106 @@ class ProductRegistrationTest extends TestCase
         app(VariantService::class)->save($master, ['barcode' => 'GLOBAL-01', 'price' => 25]);
         $this->getJson(route('products.lookup', ['code' => 'GLOBAL-01']))->assertOk()
             ->assertJsonPath('name', 'Referencia global')->assertJsonMissingPath('price');
+    }
+
+    public function test_manage_variants_and_preserve_disabled_status(): void
+    {
+        $data = $this->setupForm();
+        $this->get(route('products.create'))->assertOk()->assertSee('Variantes adicionales');
+        $data['extras'] = [['name' => 'Limón', 'price' => '3', 'barcode' => 'ABC'], ['name' => 'Menta']];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $this->assertCount(3, $product->variants);
+        $lemon = $product->variants->firstWhere('name', 'Limón');
+        $this->assertEquals(300, $lemon->packs->firstWhere('kind', 'box')->sale_price);
+        $this->assertEquals(3, $product->variants->pluck('sku')->unique()->count());
+        $this->assertDatabaseCount('inventory_movements', 0);
+        $url = route('products.variants', $product);
+        $this->get($url)->assertOk()->assertSee('Limón')->assertSee('ABC')->assertSee('Mayorista')
+            ->assertDontSee('Existencias totales');
+        auth()->user()->givePermissionTo(Permission::findOrCreate('inventory.view'));
+        $this->get($url)->assertOk()->assertSee('Existencias totales');
+        $this->get(route('products.edit', [$product, 'duplicate' => $lemon->id]))
+            ->assertOk()->assertSee('Limón (copia)')->assertDontSee('value="ABC"', false)
+            ->assertSee('name="variant[new]" value="1"', false)->assertSee('name="variant[id]" value=""', false);
+        $status = route('products.variants.status', [$product, $lemon]);
+        $this->patch($status, ['active' => 0])->assertRedirect();
+        $this->assertSame(2, $product->variants()->sellable()->count());
+        $this->assertFalse($lemon->packs()->where('is_active', true)->exists());
+        $this->put(route('products.update', $product), [
+            'name' => $product->name, 'category_id' => $product->category_id,
+            'variant' => ['id' => $lemon->id, 'name' => 'Lima', 'price' => 5, 'base_id' => $data['variant']['base_id']],
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse($lemon->packs()->where('is_active', true)->exists());
+        $this->patch($status, ['active' => 1])->assertRedirect();
+        $this->assertSame(3, $product->variants()->sellable()->count());
+        $this->put(route('products.update', $product), [
+            'name' => $product->name, 'category_id' => $product->category_id, 'manage' => 1,
+            'variant' => ['new' => 1, 'name' => 'Lima (copia)', 'price' => 5, 'base_id' => $data['variant']['base_id']],
+        ])->assertSessionHasNoErrors()->assertRedirect($url);
+        $this->assertSame(4, $product->variants()->count());
+        $this->assertSame('ABC', $lemon->refresh()->packs->firstWhere('kind', 'base')->codes()->sole()->code);
+        $this->patch(route('products.variants.status', [$product, 999999]), ['active' => 0])->assertNotFound();
+        auth()->user()->revokePermissionTo('products.update');
+        $this->patch($status, ['active' => 0])->assertForbidden();
+        $this->get($url)->assertOk()->assertDontSee('Duplicar');
+    }
+
+    public function test_duplicate_extra_barcode_rolls_back_entire_registration(): void
+    {
+        $data = $this->setupForm();
+        $data['extras'] = [['name' => 'Otro', 'barcode' => $data['variant']['barcode']]];
+        $this->post(route('products.store'), $data)->assertSessionHasErrors('variant');
+        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('product_variants', 0);
+    }
+
+    public function test_pos_selects_variant_and_keeps_two_sources_of_the_same_lot_separate(): void
+    {
+        $form = $this->setupForm();
+        $user = auth()->user();
+        $company = $user->company;
+        $branch = Branch::factory()->for($company)->create();
+        $warehouse = Warehouse::factory()->for($branch)->create();
+        $pos = PointOfSale::factory()->for($branch)->create(['warehouse_id' => $warehouse->id]);
+        $pos->users()->sync([$user->id]);
+        CashRegister::factory()->create(['point_of_sale_id' => $pos->id, 'branch_id' => $branch->id, 'user_id' => $user->id, 'status' => 'open']);
+        $supplier = Supplier::factory()->for($company)->create(['name' => 'Central']);
+        Country::initialize();
+        $lab = Manufacturer::create(['company_id' => $company->id, 'name' => 'Lab Norte', 'active' => true,
+            'country_id' => Country::whereCode('BO')->sole()->id]);
+        $form['manufacturer_id'] = $lab->id;
+        $form['variant'] += ['name' => 'Limón', 'batch' => 1, 'expiration' => 1, 'sku' => 'LIM-500'];
+        $form['extras'] = [['name' => 'Fresa', 'barcode' => '000456', 'price' => '3.50']];
+        $this->post(route('products.store'), $form)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $lemon = $product->variants->firstWhere('name', 'Limón');
+        $berry = $product->variants->firstWhere('name', 'Fresa');
+        foreach ([[$lemon, 'supplier_id', $supplier->id], [$lemon, 'manufacturer_id', $lab->id], [$berry, 'supplier_id', $supplier->id]] as [$variant, $field, $source]) {
+            $this->post(route('purchases.store'), [
+                'warehouse_id' => $warehouse->id, 'purchase_date' => today()->toDateString(), $field => $source,
+                'items' => [['product_id' => $product->id, 'presentation_id' => $variant->packs->firstWhere('kind', 'box')->presentation_id,
+                    'package_quantity' => 1, 'unit_price' => 50, 'batch_number' => 'A1', 'expires_on' => today()->addYear()->toDateString()]],
+            ])->assertSessionHasNoErrors();
+        }
+        $response = $this->get(route('pos.index'))->assertOk()->assertSee('pos-variant-picker');
+        $options = collect($response->viewData('stockAvailability')[$product->id]['presentations'])->keyBy('id');
+        $base = $lemon->packs->firstWhere('kind', 'base')->presentation_id;
+        $this->assertSame('LIM-500', $options[$base]['sku']);
+        $this->assertSame(['000123'], $options[$base]['codes']);
+        $this->assertSame(2, $options->pluck('variant')->unique()->count());
+        $lots = collect($options[$base]['lots'])->keyBy('origin');
+        $this->assertEquals(100, $lots['Distribuidor · Central']['available']);
+        $this->assertEquals(100, $lots['Laboratorio · Lab Norte']['available']);
+        $this->post(route('pos.sales.store'), ['items' => [[
+            'product_id' => $product->id, 'presentation_id' => $base, 'package_quantity' => 3,
+            'unit_price' => 2.5, 'stock_id' => $lots['Laboratorio · Lab Norte']['id'],
+        ]]])->assertSessionHasNoErrors();
+        $sale = Sale::sole();
+        $this->assertSame($lab->id, $sale->allocations()->sole()->source_manufacturer_id);
+        $this->assertEquals(97, InventoryStock::whereSourceManufacturerId($lab->id)->sum('quantity'));
+        $this->assertEquals(200, InventoryStock::whereSourceSupplierId($supplier->id)->sum('quantity'));
+        app(SaleService::class)->void($sale, 'Prueba', $user->id);
+        $this->assertEquals(100, InventoryStock::whereSourceManufacturerId($lab->id)->sum('quantity'));
     }
 }

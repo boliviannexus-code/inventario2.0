@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Editar proveedor | Inventario POS')
-@section('page-title', 'Editar proveedor')
-@section('page-subtitle', 'Actualizacion de datos de proveedor')
+@section('title', 'Editar distribuidor | Inventario POS')
+@section('page-title', 'Editar distribuidor')
+@section('page-subtitle', 'Actualizacion de datos de distribuidor')
 
 @section('content')
     <x-ui.form-panel :action="route('suppliers.update', $supplier)" method="PUT">

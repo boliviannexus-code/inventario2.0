@@ -28,9 +28,9 @@ class StockLedger
 
     public static function project(InventoryMovement $m): void
     {
-        DB::statement('INSERT INTO inventory_stock(warehouse_id,product_id,presentation_id,product_variant_id,product_batch_id,warehouse_location_id,units_per_package,quantity)
- VALUES(?,?,?,?,?,?,?,?) ON CONFLICT (warehouse_id,product_id,presentation_id,product_variant_id,product_batch_id,warehouse_location_id,units_per_package)
- DO UPDATE SET quantity=inventory_stock.quantity+excluded.quantity', [$m->warehouse_id, $m->product_id, $m->presentation_id, $m->product_variant_id, $m->product_batch_id, $m->warehouse_location_id, $m->units_per_package ?: 1, $m->quantity]);
+        DB::statement('INSERT INTO inventory_stock(warehouse_id,product_id,presentation_id,product_variant_id,product_batch_id,warehouse_location_id,units_per_package,source_supplier_id,source_manufacturer_id,quantity)
+ VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT (warehouse_id,product_id,presentation_id,product_variant_id,product_batch_id,warehouse_location_id,units_per_package,source_supplier_id,source_manufacturer_id)
+ DO UPDATE SET quantity=inventory_stock.quantity+excluded.quantity', [$m->warehouse_id, $m->product_id, $m->presentation_id, $m->product_variant_id, $m->product_batch_id, $m->warehouse_location_id, $m->units_per_package ?: 1, $m->source_supplier_id, $m->source_manufacturer_id, $m->quantity]);
     }
 
     public static function issue(array $data, ?array $destination = null): array
@@ -56,7 +56,7 @@ class StockLedger
             if ($qty % $factor) {
                 throw ValidationException::withMessages(['items' => 'La conversión mezclaría lotes. Selecciona otra unidad.']);
             }
-            $identity = ['product_batch_id' => $s->product_batch_id, 'product_variant_id' => $s->product_variant_id, 'warehouse_location_id' => $s->warehouse_location_id];
+            $identity = [...$s->only(['source_supplier_id', 'source_manufacturer_id']), 'product_batch_id' => $s->product_batch_id, 'product_variant_id' => $s->product_variant_id, 'warehouse_location_id' => $s->warehouse_location_id];
             $out = InventoryMovement::create([...$data, ...$identity, 'quantity' => -$qty, 'package_quantity' => isset($data['package_quantity']) ? -intdiv($qty, $s->units_per_package) : null]);
             $moves[] = $out;
             if ($destination) {

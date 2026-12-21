@@ -15,6 +15,8 @@ class CashRegisterExpense extends Model implements Auditable
         'cash_register_id',
         'point_of_sale_id',
         'user_id',
+        'payment_method_id',
+        'payment_method_name',
         'responsible_name',
         'detail',
         'amount',
@@ -37,6 +39,11 @@ class CashRegisterExpense extends Model implements Auditable
     public function pointOfSale(): BelongsTo
     {
         return $this->belongsTo(PointOfSale::class);
+    }
+
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
     }
 
     public function user(): BelongsTo

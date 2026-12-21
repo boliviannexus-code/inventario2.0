@@ -106,6 +106,8 @@ class CategoryService
     private function save(?Category $category, array $data): Category
     {
         return DB::transaction(function () use ($category, $data) {
+            $moving = $category && array_key_exists('parent_id', $data)
+                && (int) $category->parent_id !== (int) $data['parent_id'];
             $ids = $data['product_type_ids'] ?? null;
             unset($data['product_type_ids']);
             $category = $category
@@ -122,7 +124,7 @@ class CategoryService
                 $root = $groups->get($root->parent_id);
             }
             $allowed = $root->productTypes()->pluck('product_types.id');
-            if ($allowed->isNotEmpty()) {
+            if ($moving || $allowed->isNotEmpty()) {
                 $children = $groups->groupBy('parent_id');
                 $tree = [$category->id];
                 for ($i = 0; $i < count($tree); $i++) {
@@ -130,7 +132,24 @@ class CategoryService
                         $tree[] = $child->id;
                     }
                 }
-                if (Product::where('company_id', $category->company_id)->whereIn('category_id', $tree)->whereNotIn('product_type_id', $allowed)->exists()) {
+                $affected = Product::where('company_id', $category->company_id)
+                    ->where(fn ($q) => $q->whereIn('category_id', $tree)
+                        ->orWhereHas('additionalCategories', fn ($sub) => $sub->whereIn('categories.id', $tree)));
+                if ($moving) {
+                    $linked = (clone $affected)->has('additionalCategories')->with('additionalCategories:id')->get();
+                    foreach ($linked as $product) {
+                        foreach ($product->categoryIds() as $id) {
+                            $member = $groups->get($id);
+                            while ($member?->parent_id) {
+                                $member = $groups->get($member->parent_id);
+                            }
+                            if ($member?->id !== $root->id || $id === $root->id) {
+                                throw ValidationException::withMessages(['parent_id' => 'El cambio separaría las subcategorías de un mismo producto. Reasígnalas primero.']);
+                            }
+                        }
+                    }
+                }
+                if ($allowed->isNotEmpty() && $affected->whereNotIn('product_type_id', $allowed)->exists()) {
                     throw ValidationException::withMessages(['product_type_ids' => 'Existen productos incompatibles en esta categoría o sus subcategorías.']);
                 }
             }
@@ -142,7 +161,7 @@ class CategoryService
     public function delete(Category $category): bool
     {
         abort_if($category->children()->exists(), 422, 'Reasigne las subcategorías antes de eliminar esta categoría.');
-        abort_if($category->products()->exists(), 422, 'Reasigne los productos antes de eliminar esta categoría.');
+        abort_if($category->products()->exists() || $category->additionalProducts()->exists(), 422, 'Reasigne los productos antes de eliminar esta categoría.');
         $deleted = $this->categories->delete($category);
 
         Log::warning('Category deleted', ['category_id' => $category->id]);

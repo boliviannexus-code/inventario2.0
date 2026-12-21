@@ -17,6 +17,7 @@ class StoreCashRegisterExpenseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'payment_method_id' => ['required', 'integer', 'min:1'],
             'responsible_name' => ['required', 'string', 'max:255'],
             'detail' => ['required', 'string', 'max:1000'],
             'amount' => ['required', 'numeric', 'min:0.01'],
@@ -26,6 +27,7 @@ class StoreCashRegisterExpenseRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'payment_method_id' => 'método de pago',
             'responsible_name' => 'encargado',
             'detail' => 'detalle',
             'amount' => 'monto',

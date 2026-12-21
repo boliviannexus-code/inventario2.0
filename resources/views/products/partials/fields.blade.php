@@ -1,7 +1,7 @@
 @php
     $currentCategory = $categories[$product?->category_id ?? 0] ?? null;
     $selectedParent = old('category_id',$currentCategory['parent'] ?? $product?->category_id);
-    $selectedChild = old('subcategory_id', !empty($currentCategory['parent']) ? $product?->category_id : null);
+    $selectedChildren = (array) old('subcategory_ids', $product?->subcategoryIds() ?? []);
     $packs = $variant?->packs->keyBy('kind') ?? collect();
     $base = $packs->get('base');
     $unitId = $units->firstWhere('abbreviation','und')?->id;
@@ -10,12 +10,13 @@
 @if ($errors->any())
     <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
 @endif
-<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $variant?->id }}"
-     data-today="{{ today()->toDateString() }}"
-     data-regulated="{{ (int) (bool) ($variant?->registration || $variant?->valid_until) }}"
+@if($duplicate)
+    <div class="alert alert-info">Revisa la copia antes de guardarla. Se generará un nuevo SKU. No se copian existencias, códigos de barras ni listas de precios especiales.</div>
+@endif
+<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}"
      data-categories="{{ json_encode(array_values($categories)) }}"
      data-types="{{ $types->keyBy('id')->toJson() }}" data-units="{{ $units->pluck('abbreviation','id')->toJson() }}">
-    <input type="hidden" name="variant[id]" value="{{ old('variant.id',$variant?->id) }}">
+    <input type="hidden" name="variant[id]" value="{{ old('variant.id', $new ? null : $variant?->id) }}">
     <input type="hidden" name="variant[new]" value="{{ (int)old('variant.new',$new) }}">
     <div class="row g-2">
         <div class="col-md-3">
@@ -27,21 +28,24 @@
             </select>
         </div>
         <label class="col-md-3"><span class="form-label">Código de barras</span>
-            <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$base?->codes->first()?->code) }}" placeholder="Escanear o escribir" autofocus>
+            <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$duplicate ? null : $base?->codes->first()?->code) }}" placeholder="Escanear o escribir" autofocus>
             <span class="form-hint" id="barcode-status" role="status"></span>
         </label>
-        <label class="col-md-6"><span class="form-label">Nombre del producto</span>
+        <label class="col-md-6"><span class="form-label">Nombre comercial del producto</span>
             <input class="form-control" name="name" value="{{ old('name',$product?->name) }}" required maxlength="255">
         </label>
-        @foreach (['category_id'=>['Categoría',$selectedParent],'subcategory_id'=>['Subcategoría',$selectedChild]] as $field=>[$label,$selected])
+        @foreach (['category_id'=>['Categoría',$selectedParent],'subcategory_id'=>['Subcategorías',json_encode($selectedChildren)]] as $field=>[$label,$selected])
             <div class="col-md-3">
                 <label for="{{ $field }}" class="form-label">{{ $label }}</label>
                 <div class="d-flex gap-1">
-                    <select id="{{ $field }}" name="{{ $field }}" class="form-select flex-fill w-100" data-selected="{{ $selected }}" data-tom-select @required($field==='category_id')>
-                        <option value="">{{ $field==='category_id' ? 'Seleccionar' : 'Sin subcategoría' }}</option>
-                    </select>
+                    @if($field === 'category_id')
+                        <select id="category_id" name="category_id" class="form-select flex-fill w-100" data-selected="{{ $selected }}" data-tom-select required></select>
+                    @else
+                        <input type="hidden" name="subcategory_ids" value="">
+                        <select id="subcategory_id" name="subcategory_ids[]" multiple class="form-select flex-fill w-100" data-selected="{{ $selected }}" data-placeholder="Elegir una o varias" data-tom-select></select>
+                    @endif
                     @can('categories.create')
-                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route('categories.store') }}" aria-label="Crear {{ $label }}">+</button>
+                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route('categories.store') }}" aria-label="{{ $field === 'category_id' ? 'Crear categoría' : 'Crear subcategoría' }}">+</button>
                     @endcan
                 </div>
             </div>
@@ -58,16 +62,14 @@
                         @endforeach
                     </select>
                     @can($route.'.create')
-                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route($route.'.store') }}" aria-label="Crear {{ $label }}">+</button>
+                        <button type="button" class="btn btn-outline-primary" data-quick="{{ $field }}" data-target-url="{{ route($route.'.store') }}" aria-label="{{ $field === 'category_id' ? 'Crear categoría' : 'Crear subcategoría' }}">+</button>
                     @endcan
                 </div>
             </div>
         @endforeach
-        @if ($product)
-            <label class="col-md-4"><span class="form-label">{{ $new ? 'Nueva variante' : 'Nombre de variante' }}</span>
-                <input class="form-control" name="variant[name]" value="{{ $value('name') }}" placeholder="Ej. sabor limón">
-            </label>
-        @endif
+        <label class="col-md-4"><span class="form-label">{{ !$product ? 'Variante principal' : ($new ? 'Nueva variante' : 'Nombre de variante') }}</span>
+            <input class="form-control" name="variant[name]" maxlength="100" value="{{ $value('name') }}" placeholder="{{ $product ? 'Ej. sabor limón' : 'Principal' }}">
+        </label>
     </div>
     @include('products.partials.liname')
     <fieldset data-medicine hidden class="mt-3">
@@ -107,17 +109,6 @@
                         <option value="{{ $condition }}" @selected($value('dispensing') === $condition)>{{ $condition }}</option>
                     @endforeach
                 </select>
-            </label>
-        </div>
-    </fieldset>
-    <fieldset data-registration hidden class="mt-3">
-        <legend class="h4">Registro sanitario (opcional)</legend>
-        <div class="row g-2 align-items-end">
-            <label class="col-md-6"><span class="form-label">Número de registro</span>
-                <input class="form-control" name="variant[registration]" value="{{ $value('registration') }}">
-            </label>
-            <label class="col-md-6"><span class="form-label">Vigencia del registro hasta</span>
-                <input type="date" class="form-control" name="variant[valid_until]" value="{{ $value('valid_until') }}">
             </label>
         </div>
     </fieldset>
@@ -175,6 +166,9 @@
             </div>
         @endforeach
     </fieldset>
+    @unless($product)
+        @include('products.partials.extras')
+    @endunless
     <p id="draft-warning" class="text-warning mt-3 mb-0" role="status" hidden></p>
 
 </div>

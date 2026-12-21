@@ -17,7 +17,7 @@ class AuditController extends Controller
         \App\Models\User::class => 'Usuarios',
         \App\Models\Product::class => 'Productos',
         \App\Models\Category::class => 'Categorias',
-        \App\Models\Supplier::class => 'Proveedores',
+        \App\Models\Supplier::class => 'Distribuidores',
         \App\Models\Customer::class => 'Clientes',
         \App\Models\Branch::class => 'Sucursales',
         \App\Models\Warehouse::class => 'Almacenes',

@@ -4,11 +4,14 @@
 
 En **Inventario → Ingreso → Nuevo ingreso**, el sistema propone el almacén de la caja abierta. Si no hay una caja abierta, propone el último almacén de la sesión o el primero activo. Verifica la sucursal antes de confirmar. General corresponde a una ubicación nula dentro de ese almacén.
 
-- Compra requiere proveedor. El documento es opcional. Se rechaza el mismo documento de otra compra confirmada del proveedor, sin distinguir mayúsculas.
+- Para confirmar una compra se elige un laboratorio o distribuidor activo de la empresa. En borradores, inventario inicial y ajustes positivos la selección es opcional. El documento es opcional y no puede repetirse en otra compra confirmada del mismo laboratorio o distribuidor, sin distinguir mayúsculas.
 - Inventario inicial solo puede ser el primer movimiento de cada almacén. Los borradores no cuentan como movimientos. Una anulación o un saldo en cero no reabre esta opción. Ajuste positivo exige motivo. Ambos se excluyen del total de compras del panel.
 - Busca por nombre o SKU, o escanea el código con Enter. **Configurar unidad** abre la variante en otra pestaña. Al regresar se actualiza el catálogo. Solo pueden configurarla usuarios con permiso de edición.
+- Cada tarjeta recibe el costo por presentación o el total de esa línea. Por ejemplo, 5 cajas de 100 tabletas a Bs 80 por caja ingresan 500 tabletas a Bs 0,80 y suman Bs 400. Si el documento incluye varios productos, registra el importe que corresponde a cada uno.
+- Cuando el total no se divide exactamente en centavos, el importe de la línea se conserva y el costo por presentación se muestra aproximado. El costo base se calcula con el total y la cantidad recibida.
+- El margen bruto estimado compara el costo del ingreso con el precio de venta actual de la presentación o su equivalente en unidades base. El aviso por margen negativo es informativo. Registrar una compra conserva los precios de venta del catálogo.
 - El costo sugerido procede de la última compra confirmada de esa presentación en el almacén. Verifica el importe real antes de confirmar. El enlace para revisar precios abre la ficha del producto con permiso products.update.
-- Un borrador requiere al menos un producto, presentación y cantidad. El autor puede editarlo o eliminarlo. Una confirmación requiere compras completas y reutiliza la clave UUID del formulario incluso si se reenvía. Un borrador reserva un correlativo. Las eliminaciones lógicas conservan esa reserva.
+- Antes de guardar o confirmar, el formulario indica qué datos faltan. «Completar ahora» lleva al primer campo pendiente. «Guardar y continuar más tarde» conserva el ingreso en «Mis borradores» sin modificar existencias. El borrador requiere tipo de ingreso, fecha y almacén. Puede guardarse sin productos o con cantidades y costos pendientes. El autor puede retomarlo desde «Nuevo ingreso» o eliminarlo. La confirmación requiere al menos una línea completa y todos los campos obligatorios y reutiliza la clave UUID del formulario incluso si se reenvía. Un borrador reserva un correlativo. Las eliminaciones lógicas conservan esa reserva.
 - Los permisos existentes purchases.view, purchases.create y purchases.void controlan consultas, registro y anulaciones. Las operaciones de venta conservan los permisos del POS.
 
 ## Lotes y vencimiento
@@ -19,21 +22,27 @@ Ingresa AAAA-MM-DD cuando se conoce el día. Usa AAAA-MM solo cuando la informac
 
 El día de vencimiento se incluye. Desde el siguiente día en America/La_Paz, el saldo sigue en inventario y se excluye del POS. La recepción avisa en los 90 días previos. En **Vencimientos** se puede elegir un horizonte de 30, 60 o 90 días y filtrar vencidos. Solo se ofrecen lotes con estado available. El reporte conserva todas las existencias positivas, incluidas las bloqueadas.
 
-En el POS la selección automática consume primero los lotes de vencimiento más próximo y puede completar la venta con varios saldos. Si se selecciona un lote y ubicación concretos, deben cubrir la línea completa. Para entregar varios lotes manualmente se pueden registrar líneas separadas. Cada movimiento de venta queda vinculado a la venta, lote y ubicación. La anulación de venta devuelve las cantidades a los mismos saldos.
+## Variantes y origen en el punto de venta
+
+Busca por nombre comercial, variante, fabricante, principio activo, SKU o código de barras. Si solo queda una variante disponible, el sistema la selecciona automáticamente. Un código de barras exacto permite seleccionar también la presentación. En venta ágil elige la variante desde la tarjeta del producto.
+
+El fabricante de la ficha comercial puede ser distinto del laboratorio o distribuidor que entregó la mercadería. El carrito muestra el origen de cada saldo. Las compras al mismo origen pueden compartir saldo cuando coinciden los demás datos físicos. Los saldos de orígenes diferentes permanecen separados.
+
+En el POS la selección automática consume primero los lotes de vencimiento más próximo y puede completar la venta con varios saldos. Si se selecciona un lote, origen y ubicación concretos, deben cubrir la línea completa. Para entregar varios lotes manualmente se pueden registrar líneas separadas. Cada movimiento de venta queda vinculado a la venta, variante, lote, origen y ubicación. La anulación de venta devuelve las cantidades a los mismos saldos.
 
 ## Venta fraccionada
 
 Activa **Permitir venta fraccionada** en la variante y configura la unidad base, las unidades por caja y, si corresponde, las unidades por blíster. En la venta normal elige la presentación junto al producto. En venta rápida pulsa la tarjeta y elige presentación y cantidad. Las opciones muestran precios y capacidades alternativas sobre las mismas existencias.
 
-Al confirmar, FractionalSaleService reserva primero los empaques mayores pedidos y aplica FEFO. Para el mismo vencimiento prioriza los empaques más pequeños que permitan servir la línea. Cada apertura usa StockLedger y queda vinculada a la venta mediante sale_unpack. Los sobrantes conservan lote, ubicación y valor. Una venta anulada devuelve la presentación entregada y mantiene los empaques abiertos.
+Al confirmar, FractionalSaleService reserva primero los empaques mayores pedidos y aplica FEFO. Para el mismo vencimiento prioriza los empaques más pequeños que permitan servir la línea. Cada apertura usa StockLedger y queda vinculada a la venta mediante sale_unpack. Los sobrantes conservan lote, origen, ubicación y valor. Una venta anulada devuelve la presentación entregada y mantiene los empaques abiertos.
 
 Por ejemplo, vender tres comprimidos de una caja cerrada de diez blísteres de diez deja nueve blísteres y siete comprimidos sueltos. El inventario queda en 97 unidades base.
 
 ## Modelo de datos y valoración
 
-La migración 2026_12_17_000017_inventory_entries amplía purchases e incorpora en purchase_details el costo base, la variante, la ubicación y el lote. Estas tablas cumplen las funciones de inventory_entries e inventory_entry_details. Se reutilizan suppliers, warehouses, branches, warehouse_locations, products, product_types, product_variants, variant_branches, presentations, product_presentations, product_barcodes, inventory_movements, sales, sale_details y la auditoría de la aplicación.
+La migración 2026_12_17_000017_inventory_entries amplía purchases e incorpora en purchase_details el costo base, la variante, la ubicación y el lote. Estas tablas cumplen las funciones de inventory_entries e inventory_entry_details. La migración 2026_12_21_000001_add_manufacturer_to_purchases permite elegir entre manufacturer_id y supplier_id en cada ingreso. Se reutilizan manufacturers, suppliers, warehouses, branches, warehouse_locations, products, product_types, product_variants, variant_branches, presentations, product_presentations, product_barcodes, inventory_movements, sales, sale_details y la auditoría de la aplicación.
 
-ProductBatch guarda identidad, vencimiento, precisión y estado en product_batches. InventoryStock representa el saldo en inventory_stock. El índice único PostgreSQL NULLS NOT DISTINCT incluye almacén, producto, variante, presentación, factor, lote y ubicación. Los datos históricos se agrupan desde movimientos sin inventar costos ni lotes que falten. La instalación local tenía cero movimientos al migrar.
+ProductBatch guarda identidad, vencimiento, precisión y estado en product_batches. InventoryStock representa el saldo en inventory_stock. El índice único PostgreSQL NULLS NOT DISTINCT incluye almacén, producto, variante, presentación, factor, lote, ubicación y origen. La migración 2026_12_21_000002_track_stock_origins identifica el origen histórico cuando los movimientos concilian con el saldo y hay una única fuente comprobable. En los demás casos se muestra «Origen no identificado».
 
 PurchaseService valida y confirma dentro de una transacción. StockLedger valora y proyecta movimientos mediante eventos de InventoryMovement. Los servicios deben escribir movimientos con Eloquent dentro de transacciones. Las escrituras SQL directas omitirían estos eventos. El almacén se bloquea antes de distribuir saldos. SaleService e InventoryService conservan lote y valor en ventas, traspasos y apertura de empaques. Un traslado a otro almacén recibe en General.
 
@@ -43,7 +52,7 @@ La anulación directa requiere saldo suficiente en cada posición original. Como
 
 ## Verificación
 
-La suite de Laravel usa PostgreSQL de pruebas. InventoryEntryTest cubre borrador, edición, eliminación, reintento de confirmación, conversión, costos, ubicaciones, mes, vencimiento contradictorio, reversión, aislamiento, duplicados, entradas sin proveedor, FEFO, cuarentena, selección física y anulación. ProductRegistrationTest integra el medicamento, recepción de caja, fraccionamiento, verificación y venta del blíster. También se ejecutan las suites de compras, ventas, inventario y seguridad.
+La suite de Laravel usa PostgreSQL de pruebas. InventoryEntryTest cubre borrador, edición, eliminación, reintento de confirmación, conversión, costos, ubicaciones, mes, vencimiento contradictorio, reversión, aislamiento, duplicados, entradas sin origen, compras directas a laboratorios, FEFO, cuarentena, selección física y anulación. ProductRegistrationTest integra el medicamento, recepción de caja, fraccionamiento, verificación y venta del blíster. También se ejecutan las suites de compras, ventas, inventario y seguridad.
 
 ## Archivos del módulo
 

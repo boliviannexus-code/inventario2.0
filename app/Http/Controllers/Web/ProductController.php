@@ -17,6 +17,7 @@ use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -54,9 +55,38 @@ class ProductController extends Controller
         $this->authorize('view', $product);
 
         return view($request->ajax() ? 'products.partials.show' : 'products.show', [
-            'product' => $product->load(['category', 'productType', 'brand', 'manufacturer', 'company', 'variants.packs.codes']),
+            'product' => $product->load(['category.parent', 'additionalCategories.parent', 'productType', 'brand', 'manufacturer', 'company', 'variants.packs.codes']),
             'references' => app(LinameCatalog::class)->references(),
         ]);
+    }
+
+    public function variants(Request $request, Product $product): View
+    {
+        $this->authorize('view', $product);
+        $variants = $product->variants()->with(['packs.codes', 'packs.prices', 'packs.unit'])
+            ->orderByDesc('is_default')->orderBy('name')->get();
+        $sellable = $product->active ? $product->variants()->sellable()->pluck('id') : collect();
+        $stock = $request->user()->can('inventory.view')
+            ? $product->inventoryMovements()->whereHas('warehouse', fn ($q) => $q->where('company_id', $product->company_id))
+                ->selectRaw('product_variant_id, sum(quantity) as total')->groupBy('product_variant_id')->pluck('total', 'product_variant_id')
+            : null;
+
+        return view('products.variants', compact('product', 'variants', 'sellable', 'stock'));
+    }
+
+    public function setVariantStatus(Request $request, Product $product, int $variant): RedirectResponse
+    {
+        $this->authorize('update', $product);
+        $request->validate(['active' => 'required|boolean']);
+        $active = $request->boolean('active');
+        DB::transaction(function () use ($product, $variant, $active) {
+            $product->newQuery()->lockForUpdate()->findOrFail($product->id);
+            $item = $product->variants()->findOrFail($variant);
+            abort_unless($item->packs()->exists(), 422, 'Configura una presentación primero.');
+            $item->packs()->update(['is_active' => $active]);
+        });
+
+        return back()->with('success', $active ? 'Variante activada.' : 'Variante desactivada.');
     }
 
     public function edit(Request $request, Product $product): View
@@ -81,6 +111,9 @@ class ProductController extends Controller
         if ($product->relationLoaded('registeredVariant') && ! $product->variants()->whereKey($product->registeredVariant->id)->sellable()->exists()) {
             $message = 'Variante guardada como borrador. Venta bloqueada.';
         }
+        if ($product->relationLoaded('registeredVariant') && $product->registeredVariant->packs()->where('kind', 'base')->where('is_active', false)->exists()) {
+            $message = 'Cambios guardados. La variante sigue inactiva.';
+        }
         if ($request->boolean('income')) {
             return redirect()->route('purchases.create', ['product_id' => $product->id,
                 'presentation_id' => $product->registeredVariant->packs()->where('is_default_purchase', true)->value('presentation_id')]);
@@ -96,9 +129,11 @@ class ProductController extends Controller
             ], $created ? 201 : 200);
         }
 
-        return redirect()
-            ->route('products.index')
-            ->with('success', $message);
+        if (! $created && $request->boolean('manage') && $request->user()->can('view', $product)) {
+            return redirect()->route('products.variants', $product)->with('success', $message);
+        }
+
+        return redirect()->route('products.index')->with('success', $message);
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -149,13 +184,20 @@ class ProductController extends Controller
         $company = $product?->company_id ?? CompanyContext::id();
         $options = app(LinameCatalog::class)->companyOptions($company, $product);
         unset($options['medicines']);
-        $new = $product && request()->boolean('new_variant');
+        $duplicate = $product && request()->filled('duplicate');
+        $new = $product && ($duplicate || request()->boolean('new_variant'));
         $variant = $product && ! $new ? (request()->filled('variant')
             ? $product->variants()->findOrFail(request()->integer('variant'))
             : $product->variants()->where('is_default', true)->first()) : null;
+        if ($duplicate) {
+            $variant = $product->variants()->findOrFail(request()->integer('duplicate'));
+            $variant->name = mb_substr($variant->name, 0, 92).' (copia)';
+            $variant->liname_code = null;
+            $variant->registration = $variant->valid_until = null;
+        }
         $variant?->load(['packs.codes', 'settings', 'components']);
 
-        return $options + compact('product', 'variant', 'new') + [
+        return $options + compact('product', 'variant', 'new', 'duplicate') + [
             'references' => $variant?->liname_code ? app(LinameCatalog::class)->references() : [],
             'categories' => $this->categories->productOptions($company),
             'countries' => Country::orderBy('name')->get(),

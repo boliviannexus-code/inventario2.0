@@ -131,12 +131,12 @@
             <div class="{{ $reportType === 'voided-purchases' ? 'col-12' : 'col-lg-6' }}">
                 <x-ui.table-card title="Compras anuladas">
                     <table class="table table-sm table-hover align-middle mb-0">
-                        <thead><tr><th>Referencia</th><th>Proveedor</th><th class="text-end">Total</th></tr></thead>
+                        <thead><tr><th>Referencia</th><th>Laboratorio o distribuidor</th><th class="text-end">Total</th></tr></thead>
                         <tbody>
                             @forelse ($voidedPurchases as $purchase)
                                 <tr>
                                     <td><div class="fw-semibold">{{ $purchase->reference }}</div><div class="text-body-secondary small">{{ $purchase->purchase_date?->format('Y-m-d') }} · {{ $purchase->warehouse?->name }}</div></td>
-                                    <td>{{ $purchase->supplier?->name ?? '-' }}</td>
+                                    <td>{{ $purchase->originLabel() }}</td>
                                     <td class="text-end">{{ money_format_decimal($purchase->total) }}</td>
                                 </tr>
                             @empty

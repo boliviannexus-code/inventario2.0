@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasStockOrigin;
 use Illuminate\Database\Eloquent\Model;
 
 class InventoryStock extends Model
 {
+    use HasStockOrigin;
+
     protected $table = 'inventory_stock';
 
     public $timestamps = false;

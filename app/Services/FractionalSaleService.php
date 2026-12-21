@@ -85,7 +85,7 @@ class FractionalSaleService
                 'presentation_name' => $next->presentation->name, 'units_per_package' => $next->units_per_package,
                 'quantity' => $units, 'package_quantity' => intdiv($units, $next->units_per_package)]);
 
-        return InventoryStock::where($source->only(['warehouse_id', 'product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id']))
+        return InventoryStock::where($source->only(['source_supplier_id', 'source_manufacturer_id', 'warehouse_id', 'product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id']))
             ->where('presentation_id', $next->presentation_id)->where('units_per_package',$next->units_per_package)->sole();
     }
 }

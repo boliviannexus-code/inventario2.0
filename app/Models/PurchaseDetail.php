@@ -20,6 +20,7 @@ class PurchaseDetail extends Model implements Auditable
         'package_quantity',
         'units_per_package',
         'quantity',
+        'cost_by_total',
         'unit_price',
         'subtotal',
     ];
@@ -30,6 +31,7 @@ class PurchaseDetail extends Model implements Auditable
             'package_quantity' => 'integer',
             'units_per_package' => 'integer',
             'quantity' => 'integer',
+            'cost_by_total' => 'boolean',
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];

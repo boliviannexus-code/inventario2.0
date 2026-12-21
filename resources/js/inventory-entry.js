@@ -1,17 +1,26 @@
+import {describePack, renderCost, setCostMode} from './entry-cost';
 import TomSelect from 'tom-select';
 
 export function initPurchaseForm() {
     const form = document.querySelector('#entry');
     if (!form) return;
-    const {warehouse_id: warehouse, entry_type: type, supplier_id: supplier, notes, purchase_date: date} = form.elements;
-    const body = form.querySelector('tbody');
+    const {warehouse_id: warehouse, entry_type: type, origin, notes, purchase_date: date} = form.elements;
+    const addProduct = form.querySelector('#entry-add-product');
+    const body = form.querySelector('#entry-lines');
     const error = form.querySelector('#entry-error');
     const lines = new Map();
     let options = [], locations = [], lots = [], index = 0, ready = false;
+    const originSelect = new TomSelect(origin, {
+        placeholder: 'Buscar laboratorio o distribuidor',
+        maxItems: 1, plugins: ['clear_button'], dropdownParent: 'body',
+    });
     const search = new TomSelect('#entry-search', {
-        placeholder: 'Agregar producto por nombre, SKU o código de barras',
+        placeholder: 'Buscar por nombre, SKU o código de barras',
         valueField: 'id', labelField: 'text', searchField: ['text','barcode'],
-        maxItems: 1, dropdownParent: 'body',
+        maxItems: 1, maxOptions: null, refreshThrottle: 0, dropdownParent: 'body',
+        render: {
+            no_results: () => '<div class="no-results">Sin coincidencias. Revisa el nombre, SKU o código de barras.</div>',
+        },
         onChange(id) {
             if (!id) return;
             const edit = this.options[id]?.edit;
@@ -27,6 +36,12 @@ export function initPurchaseForm() {
             if (pack) add(pack);
         },
     });
+    addProduct.addEventListener('click', () => {
+        search.focus();
+        search.open();
+    });
+    search.control_input.setAttribute('aria-label', 'Buscar producto en el catálogo');
+    search.control_input.setAttribute('aria-describedby', 'entry-catalog-info');
     search.control_input.addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
         const pack = options.find(p => p.codes.includes(e.target.value.trim()));
@@ -42,16 +57,10 @@ export function initPurchaseForm() {
     function totals() {
         let cents = 0;
         const rows = [...lines.values()];
-        for (const field of ['batch','expiry']) {
-            form.querySelectorAll(`[data-${field}]`).forEach(cell => cell.hidden = !rows.some(r => r.pack[field]));
-        }
-        for (const {row, pack, fields:f} of rows) {
-            const count = Number(f.package_quantity.value);
-            const [whole, fraction = ''] = f.unit_price.value.split('.');
-            const amount = count * (Number(whole) * 100 + Number(fraction.padEnd(2,'0').slice(0,2)));
-            cents += amount;
-            row.querySelector('output').value = (amount / 100).toFixed(2);
-            row.querySelector('small').textContent = `× ${pack.factor} = ${count*pack.factor} u.`;
+        form.querySelector('#entry-empty').hidden = rows.length > 0;
+        for (const line of rows) {
+            const {pack, fields:f} = line;
+            cents += renderCost(line);
             const expiry = f.expires_on;
             const raw = expiry.value;
             const end = raw.length === 7 ? new Date(Date.UTC(+raw.slice(0,4), +raw.slice(5), 0)) : new Date(raw);
@@ -86,22 +95,33 @@ export function initPurchaseForm() {
             const key = el.dataset.field;
             fields[key] = el;
             el.name = `items[${index}][${key}]`;
-            el.className = el.tagName === 'SELECT' ? 'form-select form-select-sm' : 'form-control form-control-sm';
+            el.className = el.tagName === 'SELECT' ? 'form-select' : 'form-control';
         });
         index++;
-        const line = {pack, row, fields};
+        const line = {pack, row, fields, suggested: !Object.hasOwn(data, 'unit_price') && data.line_total == null};
+        fields.unit_price.addEventListener('input', () => { line.suggested = false; });
         lines.set(row,line);
         body.append(row);
-        row.querySelector('strong').textContent = pack.label;
-        row.querySelector('div').textContent = pack.sku || '';
+        row.querySelector('[data-product-label]').textContent = pack.label;
+        row.querySelector('[data-sku]').textContent = pack.sku ? 'SKU · ' + pack.sku : '';
+        row.querySelector('[data-batch]').hidden = !pack.batch;
+        row.querySelector('[data-expiry]').hidden = !pack.expiry;
         fields.product_id.value = pack.product;
         const packs = options.filter(p => p.product === pack.product && p.variant === pack.variant);
-        packs.forEach(p => fields.presentation_id.add(new Option(p.unit,p.presentation)));
+        packs.forEach(p => fields.presentation_id.add(new Option(describePack(p),p.presentation)));
         fields.presentation_id.value = pack.presentation;
-        fields.package_quantity.value = data.package_quantity ?? 1;
-        fields.unit_price.value = data.unit_price ?? pack.cost ?? '';
+        fields.package_quantity.value = Object.hasOwn(data, 'package_quantity') ? data.package_quantity ?? '' : 1;
+        fields.unit_price.value = Object.hasOwn(data, 'unit_price') ? data.unit_price ?? '' : pack.cost ?? '';
+        fields.line_total.value = data.line_total ?? '';
+        setCostMode(line, data.line_total != null);
+        row.querySelector('[data-cost-mode]').onchange = event => {
+            line.suggested = false;
+            setCostMode(line, event.target.value === 'total', true);
+            totals();
+        };
         fields.presentation_id.onchange = () => {
-            line.pack = packs.find(p => p.presentation === Number(fields.presentation_id.value));
+            line.pack = options.find(p => p.product === pack.product && p.presentation === Number(fields.presentation_id.value));
+            line.suggested = !fields.unit_price.disabled;
             fields.unit_price.value = line.pack.cost ?? '';
             totals();
         };
@@ -132,10 +152,11 @@ export function initPurchaseForm() {
             totals();
         };
         setLocations(line,Object.hasOwn(data,'warehouse_location_id') ? data.warehouse_location_id || '' : undefined);
-        const [copy,remove] = row.querySelectorAll('button');
+        const copy = row.querySelector('[data-copy]');
+        const remove = row.querySelector('[data-remove]');
         copy.hidden = !pack.batch && !pack.expiry;
         copy.onclick = () => {
-            const next = add(line.pack,{unit_price:fields.unit_price.value,warehouse_location_id:fields.warehouse_location_id.value});
+            const next = add(line.pack,{unit_price:fields.unit_price.disabled ? '' : fields.unit_price.value,warehouse_location_id:fields.warehouse_location_id.value});
             next.package_quantity.select();
         };
         remove.onclick = () => { lines.delete(row); row.remove(); totals(); };
@@ -146,6 +167,7 @@ export function initPurchaseForm() {
     async function load(first = false, changed = false) {
         ready = false;
         type.disabled = true;
+        addProduct.disabled = true;
         search.disable();
         error.textContent = '';
         const destination = warehouse.value;
@@ -162,15 +184,28 @@ export function initPurchaseForm() {
             type.disabled = false;
             type.onchange();
             ({options,locations,lots} = catalog);
-            const selected = first ? supplier.dataset.selected : supplier.value;
-            supplier.replaceChildren(new Option('Seleccionar proveedor',''));
-            catalog.suppliers?.forEach(s => supplier.add(new Option([s.name,s.company_name].filter(Boolean).join(' · '),s.id)));
-            supplier.value = selected || '';
-            if (!supplier.value) supplier.value = '';
+            const selected = first ? origin.dataset.selected : originSelect.getValue();
+            originSelect.clear(true);
+            originSelect.clearOptions();
+            originSelect.addOptions([
+                ...catalog.suppliers.map(s => ({value: 'supplier:' + s.id,
+                    text: ['Distribuidor', s.name, s.company_name].filter(Boolean).join(' · ')})),
+                ...catalog.manufacturers.map(m => ({value: 'manufacturer:' + m.id,
+                    text: ['Laboratorio', m.name, m.country?.name].filter(Boolean).join(' · ')})),
+            ]);
+            if (selected && originSelect.options[selected]) originSelect.setValue(selected, true);
+            else if (selected) error.textContent = 'El laboratorio o distribuidor anterior no está disponible. Revisa la selección.';
             options.sort((a,b) => Number(!!b.preferred)-Number(!!a.preferred));
             search.clearOptions();
-            search.addOptions(options.map(p => ({id:p.id,text:[p.label,p.sku,p.unit].filter(Boolean).join(' · '),barcode:p.codes.join(' ')})));
-            search.addOptions(catalog.pending || []);
+            search.addOptions(options.map(p => ({id:p.id,text:[p.label,p.sku,describePack(p)].filter(Boolean).join(' · '),barcode:p.codes.join(' ')})));
+            const pending = catalog.pending || [];
+            search.addOptions(pending);
+            const count = new Set(options.map(pack => pack.product)).size;
+            form.querySelector('#entry-catalog-info').textContent = [
+                count === 1 ? '1 producto disponible para ingreso' : count + ' productos disponibles para ingreso',
+                options.length === 1 ? '1 presentación' : options.length + ' presentaciones',
+                pending.length ? pending.length + (pending.length === 1 ? ' variante pendiente de configurar' : ' variantes pendientes de configurar') : '',
+            ].filter(Boolean).join(' · ');
             search.enable();
             if (first) {
                 for (const data of Object.values(JSON.parse(form.dataset.lines))) {
@@ -179,8 +214,20 @@ export function initPurchaseForm() {
                     else error.textContent = 'Hay una presentación inactiva o sin configurar. Revisa las líneas.';
                 }
             }
-            if (changed) lines.forEach(line => setLocations(line));
+            for (const line of lines.values()) {
+                const current = options.find(p => p.id === line.pack.id);
+                if (!current) {
+                    error.textContent = 'Una presentación ya no está disponible. Revisa el producto y el almacén.';
+                    return;
+                }
+                if (changed && line.suggested) {
+                    line.fields.unit_price.value = current.cost ?? '';
+                }
+                line.pack = current;
+                if (changed) setLocations(line);
+            }
             if (!options.length) error.textContent = 'Configura una unidad de compra en la ficha del producto para poder recibirlo.';
+            addProduct.disabled = !options.length && !pending.length;
             ready = true;
             totals();
         } catch {
@@ -188,19 +235,110 @@ export function initPurchaseForm() {
         }
     }
     warehouse.onchange = () => load(false,true);
-    document.querySelectorAll('#new-product,#new-supplier').forEach(link =>
+    document.querySelectorAll('#new-product,#new-supplier,#new-manufacturer').forEach(link =>
         link.addEventListener('click', () => window.addEventListener('focus', () => load(),{once:true})));
     type.onchange = () => {
-        supplier.required = type.value === 'purchase';
+        originSelect.isRequired = type.value === 'purchase';
+        origin.required = originSelect.isRequired;
+        originSelect.refreshState();
         notes.required = type.value === 'adjustment';
     };
     type.onchange();
     form.addEventListener('input', totals);
-    form.addEventListener('submit', e => {
-        if (!ready || !type.value || !lines.size || form.dataset.sending) {
-            e.preventDefault();
-            if (!type.value) error.textContent = 'Selecciona el tipo de ingreso.';
-            else if (!lines.size) error.textContent = 'Agrega al menos un producto.';
+    const review = document.querySelector('#entry-review');
+    const edit = review.querySelector('[data-review-edit]');
+    const draft = review.querySelector('[data-review-draft]');
+    const confirm = review.querySelector('[data-review-confirm]');
+    const issueList = review.querySelector('#review-issues');
+    let firstField;
+    let approved = null;
+
+    function reviewEntry(intent) {
+        totals();
+        const issues = [];
+        function issue(field, message, blocksDraft = false) {
+            issues.push({field, message, blocksDraft});
+        }
+        if (!warehouse.value) issue(warehouse, 'Selecciona un almacén.', true);
+        if (!type.value) issue(type, 'Selecciona el tipo de ingreso.', true);
+        if (!date.value || !date.validity.valid) issue(date, 'Indica la fecha de ingreso.', true);
+        if (type.value === 'purchase' && !origin.value) issue(originSelect, 'Selecciona un laboratorio o distribuidor.');
+        if (type.value === 'adjustment' && !notes.value.trim()) issue(notes, 'Escribe el motivo del ajuste.');
+        if (!lines.size) issue(search, 'Agrega al menos un producto.');
+        let number = 0;
+        for (const {pack, fields:f} of lines.values()) {
+            const label = `Línea ${++number} · ${pack.label} — `;
+            if (!f.presentation_id.value) issue(f.presentation_id, label + 'selecciona una presentación.', true);
+            const quantity = f.package_quantity;
+            const price = f.unit_price.disabled ? f.line_total : f.unit_price;
+            if (quantity.validity.badInput || (quantity.value && (!quantity.validity.valid || quantity.valueAsNumber * pack.factor > 2147483647))) {
+                issue(quantity, label + 'revisa la cantidad. Debe ser un número entero positivo dentro del límite.', true);
+            } else if (!quantity.value) issue(quantity, label + 'falta la cantidad.');
+            if (price.validity.badInput || (price.value && (!price.validity.valid || price.valueAsNumber > 9999999999.99))) {
+                issue(price, label + 'indica un costo válido con hasta dos decimales.', true);
+            } else if (!price.value) issue(price, label + 'falta el costo.');
+            if (pack.batch && !f.batch_number.value.trim()) issue(f.batch_number, label + 'falta el lote.');
+            if (pack.expiry && !f.expires_on.validity.valid) {
+                issue(f.expires_on, label + (f.expires_on.validity.customError ? f.expires_on.validationMessage : 'falta el vencimiento.'), f.expires_on.validity.badInput);
+            }
+        }
+        if (Number(form.querySelector('#entry-total').value) > 9999999999.99) {
+            const fields = lines.values().next().value.fields;
+            issue(fields.unit_price.disabled ? fields.line_total : fields.unit_price, 'El total supera el límite del ingreso.', true);
+        }
+        const blocked = issues.find(item => item.blocksDraft);
+        firstField = (blocked || issues[0])?.field;
+        review.querySelector('#review-title').textContent = issues.length ? 'Hay información pendiente' : 'Datos obligatorios completos';
+        review.querySelector('#review-summary').textContent = issues.length
+            ? 'Antes de confirmar el ingreso, revisa estos datos.'
+            : `${type.selectedOptions[0].text} · ${warehouse.selectedOptions[0].text} · Total Bs ${form.querySelector('#entry-total').value}`;
+        issueList.replaceChildren(...issues.map(item => {
+            const li = document.createElement('li');
+            li.textContent = item.message + (item.blocksDraft ? ' Necesario para guardar.' : '');
+            return li;
+        }));
+        for (const {row, pack} of lines.values()) {
+            if (row.querySelector('[data-cost-warning]').hidden) continue;
+            const warning = document.createElement('li');
+            warning.className = 'text-warning';
+            warning.textContent = pack.label + ' — el costo supera el precio de venta.';
+            issueList.append(warning);
+        }
+        issueList.hidden = !issueList.childElementCount;
+        review.querySelector('#review-hint').textContent = blocked
+            ? 'Corrige los datos necesarios para guardar el borrador.'
+            : 'El borrador queda en Mis borradores. Solo se actualizan las existencias al confirmar el ingreso.';
+        draft.hidden = !!blocked;
+        confirm.hidden = !!issues.length;
+        edit.textContent = issues.length ? 'Completar ahora' : 'Volver a editar';
+        edit.classList.toggle('btn-primary', !!issues.length);
+        review.showModal();
+        (intent === 'draft' && !blocked ? draft : issues.length ? edit : confirm).focus();
+    }
+
+    edit.onclick = () => {
+        review.close();
+        firstField?.focus();
+    };
+    for (const [button, action] of [[draft, 'draft'], [confirm, 'confirm']]) {
+        button.onclick = () => {
+            review.close();
+            approved = form.querySelector(`button[name="action"][value="${action}"]`);
+            form.requestSubmit(approved);
+            approved = null;
+        };
+    }
+    // Collect all missing fields in the review instead of stopping at the first native validation error.
+    form.noValidate = true;
+    form.addEventListener('submit', event => {
+        if (!ready || form.dataset.sending) {
+            event.preventDefault();
+            if (!ready && !error.textContent) error.textContent = 'Espera a que se cargue el catálogo.';
+            return;
+        }
+        if (!approved || event.submitter !== approved) {
+            event.preventDefault();
+            reviewEntry(event.submitter?.value);
             return;
         }
         form.dataset.sending = '1';

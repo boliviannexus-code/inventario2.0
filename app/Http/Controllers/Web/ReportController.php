@@ -240,7 +240,7 @@ class ReportController extends Controller
     private function voidedPurchases(array $filters)
     {
         return $this->purchasesQuery($filters)
-            ->with(['warehouse', 'supplier', 'user'])
+            ->with(['warehouse', 'supplier', 'manufacturer', 'user'])
             ->where('status', 'voided')
             ->latest('purchase_date')
             ->limit(20)

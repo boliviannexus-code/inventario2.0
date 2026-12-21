@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CashRegister;
 use App\Models\CashRegisterExpense;
+use App\Models\PaymentMethod;
 use App\Models\PointOfSale;
 use App\Models\Sale;
 use App\Models\SalePayment;
@@ -53,7 +54,7 @@ class CashRegisterService
     {
         $openingCents = $this->moneyToCents($cashRegister->opening_amount);
         $cashSalesCents = $this->cashSalesCents((int) $cashRegister->id);
-        $expenseCents = $this->expenseCents((int) $cashRegister->id);
+        $cashExpenseCents = $this->cashExpenseCents((int) $cashRegister->id);
         $payments = $this->paymentSummary((int) $cashRegister->id);
         $sales = $this->salesForSummary((int) $cashRegister->id);
         $expenses = $this->expensesForSummary((int) $cashRegister->id);
@@ -67,8 +68,9 @@ class CashRegisterService
             'sales_total' => $salesCents / 100,
             'sales_count' => (clone $completedSales)->count(),
             'cash_sales' => $cashSalesCents / 100,
-            'expenses' => $expenseCents / 100,
-            'available' => ($openingCents + $cashSalesCents - $expenseCents) / 100,
+            'expenses' => $expenses->sum(fn ($expense) => $this->moneyToCents($expense->amount)) / 100,
+            'cash_expenses' => $cashExpenseCents / 100,
+            'available' => ($openingCents + $cashSalesCents - $cashExpenseCents) / 100,
             'payments' => $payments,
             'sales' => $sales,
             'expense_details' => $expenses,
@@ -88,21 +90,35 @@ class CashRegisterService
                 ])->errorBag('cashExpense');
             }
 
-            $amountCents = $this->moneyToCents($data['amount']);
-            $availableCents = $this->moneyToCents($cashRegister->opening_amount)
-                + $this->cashSalesCents((int) $cashRegister->id)
-                - $this->expenseCents((int) $cashRegister->id);
-
-            if ($amountCents > $availableCents) {
+            $method = PaymentMethod::query()
+                ->where('company_id', $cashRegister->pointOfSale->company_id)
+                ->where('is_active', true)
+                ->find($data['payment_method_id']);
+            if (! $method) {
                 throw ValidationException::withMessages([
-                    'amount' => 'No hay efectivo suficiente en esta caja para registrar el egreso.',
+                    'payment_method_id' => 'Selecciona un método de pago activo de esta empresa.',
                 ])->errorBag('cashExpense');
+            }
+
+            $amountCents = $this->moneyToCents($data['amount']);
+            if (strtolower(trim($method->name)) === 'efectivo') {
+                $availableCents = $this->moneyToCents($cashRegister->opening_amount)
+                    + $this->cashSalesCents((int) $cashRegister->id)
+                    - $this->cashExpenseCents((int) $cashRegister->id);
+
+                if ($amountCents > $availableCents) {
+                    throw ValidationException::withMessages([
+                        'amount' => 'No hay efectivo suficiente en esta caja para registrar el egreso.',
+                    ])->errorBag('cashExpense');
+                }
             }
 
             return CashRegisterExpense::query()->create([
                 'cash_register_id' => $cashRegister->id,
                 'point_of_sale_id' => $cashRegister->point_of_sale_id,
                 'user_id' => $user->id,
+                'payment_method_id' => $method->id,
+                'payment_method_name' => $method->name,
                 'responsible_name' => trim((string) $data['responsible_name']),
                 'detail' => trim((string) $data['detail']),
                 'amount' => $amountCents / 100,
@@ -181,7 +197,7 @@ class CashRegisterService
     private function cashSalesCents(int $cashRegisterId): int
     {
         return $this->moneyToCents(SalePayment::query()
-            ->where('payment_method_name', 'Efectivo')
+            ->whereRaw("lower(trim(payment_method_name)) = 'efectivo'")
             ->whereHas('sale', fn ($sale) => $sale
                 ->where('cash_register_id', $cashRegisterId)
                 ->where('status', 'completed'))
@@ -219,13 +235,14 @@ class CashRegisterService
         return CashRegisterExpense::query()
             ->where('cash_register_id', $cashRegisterId)
             ->orderByDesc('spent_at')
-            ->get(['id', 'responsible_name', 'detail', 'amount', 'spent_at']);
+            ->get(['id', 'payment_method_name', 'responsible_name', 'detail', 'amount', 'spent_at']);
     }
 
-    private function expenseCents(int $cashRegisterId): int
+    private function cashExpenseCents(int $cashRegisterId): int
     {
         return $this->moneyToCents(CashRegisterExpense::query()
             ->where('cash_register_id', $cashRegisterId)
+            ->whereRaw("lower(trim(payment_method_name)) = 'efectivo'")
             ->sum('amount'));
     }
 

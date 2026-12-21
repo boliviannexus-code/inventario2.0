@@ -1,20 +1,20 @@
 @extends('layouts.admin')
 
-@section('title', 'Proveedores | Inventario POS')
-@section('page-title', 'Proveedores')
-@section('page-subtitle', 'Listado administrativo de proveedores')
+@section('title', 'Distribuidores | Inventario POS')
+@section('page-title', 'Distribuidores')
+@section('page-subtitle', 'Listado administrativo de distribuidores')
 
 @section('content')
-    <x-ui.table-card title="Listado de proveedores" data-refresh-container>
+    <x-ui.table-card title="Listado de distribuidores" data-refresh-container>
         <x-slot:actions>
             @can('suppliers.create')
                 <a
                     class="btn btn-primary btn-sm"
                     href="{{ route('suppliers.create') }}"
                     data-modal-url="{{ route('suppliers.create') }}"
-                    data-modal-title="Nuevo proveedor"
+                    data-modal-title="Nuevo distribuidor"
                 >
-                    Nuevo proveedor
+                    Nuevo distribuidor
                 </a>
             @endcan
         </x-slot:actions>

@@ -27,11 +27,14 @@
             </div>
 
             <div>
-                <label class="form-label" for="purchase-filter-supplier">Proveedor</label>
-                <select class="form-select form-select-sm" id="purchase-filter-supplier" name="supplier_id" data-tom-select data-placeholder="Todos">
+                <label class="form-label" for="purchase-filter-supplier">Distribuidor o laboratorio</label>
+                <select class="form-select form-select-sm" id="purchase-filter-supplier" name="origin" data-tom-select data-placeholder="Todos">
                     <option value="">Todos</option>
                     @foreach ($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}">{{ $supplier->name }}{{ $supplier->company_name ? ' - '.$supplier->company_name : '' }}</option>
+                        <option value="supplier:{{ $supplier->id }}">Distribuidor · {{ $supplier->name }}{{ $supplier->company_name ? ' - '.$supplier->company_name : '' }}</option>
+                    @endforeach
+                    @foreach ($manufacturers as $lab)
+                        <option value="manufacturer:{{ $lab->id }}">Laboratorio · {{ $lab->name }} · {{ $lab->country?->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -67,7 +70,7 @@
                     <th>Tipo</th>
                     <th>Documento</th>
                     <th>Productos</th>
-                    <th>Proveedor</th>
+                    <th>Laboratorio o distribuidor</th>
                     <th>Almacen</th>
                     <th>Usuario</th>
                     <th>Estado</th>
@@ -85,7 +88,7 @@
                 {"data":"entry_label","name":"purchases.entry_type","searchable":false},
                 {"data":"document","name":"purchases.document","defaultContent":"-"},
                 {"data":"medicines","name":"medicines","orderable":false},
-                {"data":"supplier_name","name":"suppliers.name","defaultContent":"-"},
+                {"data":"origin_name","name":"origin_name","defaultContent":"-"},
                 {"data":"warehouse_name","name":"warehouses.name"},
                 {"data":"user_name","name":"users.name","defaultContent":"-"},
                 {"data":"status","name":"purchases.status"},

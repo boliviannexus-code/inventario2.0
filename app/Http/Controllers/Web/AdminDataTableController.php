@@ -56,6 +56,18 @@ class AdminDataTableController extends Controller
             ->toJson();
     }
 
+    // Aggregate before joining so each stock movement contributes to the total once.
+    private function productCategories(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('categories as c')
+            ->selectRaw("products.category_id as id, array_agg(c.id) as ids,
+                string_agg(c.name, ' · ' ORDER BY (c.id = products.category_id) DESC, c.name) as name")
+            ->whereNull('c.deleted_at')
+            ->where(fn ($query) => $query->whereColumn('c.id', 'products.category_id')
+                ->orWhereIn('c.id', DB::table('product_additional_categories')
+                    ->select('category_id')->whereColumn('product_id', 'products.id')));
+    }
+
     public function products(): JsonResponse
     {
         abort_unless(auth()->user()?->can('products.view'), 403);
@@ -68,7 +80,7 @@ class AdminDataTableController extends Controller
             ->select('products.*', 'manufacturers.name as manufacturer_name', 'brands.name as brand_name', 'product_types.name as type_name', 'categories.name as category_name')
             ->withExists(['variants', 'variants as available' => fn ($q) => $q->sellable()])
             ->with('variants:id,product_id,liname_code')
-            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->leftJoinLateral($this->productCategories(), 'categories')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('products.company_id', $companyId));
 
         return DataTables::eloquent($query)
@@ -177,19 +189,30 @@ class AdminDataTableController extends Controller
 
         $query = Purchase::query()
             ->with(['details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration'])
-            ->select('purchases.*', 'suppliers.name as supplier_name', 'warehouses.name as warehouse_name', 'users.name as user_name')
+            ->select('purchases.*', 'suppliers.name as supplier_name',
+                DB::raw("CASE WHEN manufacturers.id IS NOT NULL THEN 'Laboratorio · ' || manufacturers.name ELSE 'Distribuidor · ' || suppliers.name END AS origin_name"), 'warehouses.name as warehouse_name', 'users.name as user_name')
+            ->leftJoin('manufacturers', 'manufacturers.id', '=', 'purchases.manufacturer_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
             ->leftJoin('warehouses', 'warehouses.id', '=', 'purchases.warehouse_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.user_id')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query
                 ->where('warehouses.company_id', $companyId)
+                ->where(fn ($query) => $query->whereNull('purchases.manufacturer_id')->orWhere('manufacturers.company_id', $companyId))
                 ->where(fn ($query) => $query->whereNull('purchases.supplier_id')->orWhere('suppliers.company_id', $companyId)))
             ->when($dateFrom, fn ($query) => $query->whereDate('purchases.purchase_date', '>=', $dateFrom))
             ->when($dateTo, fn ($query) => $query->whereDate('purchases.purchase_date', '<=', $dateTo))
+            ->when($request->filled('origin'), function ($query) use ($request) {
+                if (preg_match('/^(manufacturer|supplier):([1-9][0-9]*)$/D', (string) $request->string('origin'), $match)) {
+                    $query->where('purchases.'.$match[1].'_id', $match[2]);
+                }
+            })
             ->when($request->filled('supplier_id'), fn ($query) => $query->where('purchases.supplier_id', $request->integer('supplier_id')))
             ->when($request->filled('user_id'), fn ($query) => $query->where('purchases.user_id', $request->integer('user_id')));
 
         return DataTables::eloquent($query)
+            ->filterColumn('origin_name', fn ($query, $keyword) => $query->where(fn ($origin) => $origin
+                ->whereLike('manufacturers.name', "%$keyword%")->orWhereLike('suppliers.name', "%$keyword%")))
+            ->orderColumn('origin_name', 'origin_name $1')
             ->addColumn('entry_label', fn (Purchase $purchase) => $purchase->entryLabel())
             ->addColumn('medicines', fn (Purchase $purchase) => $purchase->details->pluck('product.display_name')->filter()->implode(', '))
             ->filterColumn('medicines', function ($query, $keyword) {
@@ -254,14 +277,14 @@ class AdminDataTableController extends Controller
             ->join('products', 'products.id', '=', 'inventory_movements.product_id')
             ->leftJoin('legacy_product_details as legacy', 'legacy.product_id', '=', 'products.id')
             ->leftJoin('measurement_units', 'measurement_units.id', '=', 'legacy.measurement_unit_id')
-            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->leftJoinLateral($this->productCategories(), 'categories')
             ->join('warehouses', 'warehouses.id', '=', 'inventory_movements.warehouse_id')
             ->leftJoin('branches', 'branches.id', '=', 'warehouses.branch_id')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query
                 ->where('warehouses.company_id', $companyId)
                 ->where('products.company_id', $companyId))
             ->when($request->filled('warehouse_id'), fn ($query) => $query->where('warehouses.id', $request->integer('warehouse_id')))
-            ->when($request->filled('category_id'), fn ($query) => $query->where('categories.id', $request->integer('category_id')))
+            ->when($request->filled('category_id'), fn ($query) => $query->whereRaw('? = ANY(categories.ids)', [$request->integer('category_id')]))
             ->when($request->filled('product_id'), fn ($query) => $query->where('products.id', $request->integer('product_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('products.active', $request->boolean('status')))
             ->groupBy(
@@ -311,14 +334,14 @@ class AdminDataTableController extends Controller
             ->join('products', 'products.id', '=', 'inventory_movements.product_id')
             ->leftJoin('legacy_product_details as legacy', 'legacy.product_id', '=', 'products.id')
             ->leftJoin('measurement_units', 'measurement_units.id', '=', 'legacy.measurement_unit_id')
-            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->leftJoinLateral($this->productCategories(), 'categories')
             ->join('warehouses', 'warehouses.id', '=', 'inventory_movements.warehouse_id')
             ->leftJoin('branches', 'branches.id', '=', 'warehouses.branch_id')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query
                 ->where('warehouses.company_id', $companyId)
                 ->where('products.company_id', $companyId))
             ->when(request()->filled('warehouse_id'), fn ($query) => $query->where('warehouses.id', request()->integer('warehouse_id')))
-            ->when(request()->filled('category_id'), fn ($query) => $query->where('products.category_id', request()->integer('category_id')))
+            ->when(request()->filled('category_id'), fn ($query) => $query->whereRaw('? = ANY(categories.ids)', [request()->integer('category_id')]))
             ->when(request()->filled('product_id'), fn ($query) => $query->where('products.id', request()->integer('product_id')))
             ->when(request()->filled('status'), fn ($query) => $query->where('products.active', request()->boolean('status')))
             ->groupBy(

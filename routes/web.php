@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\PermissionController;
 use App\Http\Controllers\Web\PointOfSaleController;
 use App\Http\Controllers\Web\PosController;
+use App\Http\Controllers\Web\PriceController;
 use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\ProductPresentationController;
 use App\Http\Controllers\Web\PurchaseController;
@@ -122,7 +123,13 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('measurement-units', MeasurementUnitController::class);
     Route::resource('payment-methods', PaymentMethodController::class);
     Route::resource('product-presentations', ProductPresentationController::class);
+    Route::middleware('permission:products.update')->group(function (): void {
+        Route::get('prices', [PriceController::class, 'index'])->name('prices.index');
+        Route::post('prices/{product}', [PriceController::class, 'calculate'])->name('prices.calculate');
+    });
     Route::get('products/lookup', [ProductController::class, 'lookup'])->name('products.lookup');
+    Route::get('products/{product}/variants', [ProductController::class, 'variants'])->name('products.variants');
+    Route::patch('products/{product}/variants/{variant}', [ProductController::class, 'setVariantStatus'])->name('products.variants.status');
     Route::resource('products', ProductController::class);
     Route::prefix('users')->name('users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->middleware('permission:users.view')->name('index');

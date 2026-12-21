@@ -21,8 +21,8 @@
         </div>
         <div class="card-body">
             <dl class="row mb-0">
-                <dt class="col-sm-3">Proveedor</dt>
-                <dd class="col-sm-9">{{ $purchase->supplier?->name ?? 'Sin proveedor' }}</dd>
+                <dt class="col-sm-3">Laboratorio o distribuidor</dt>
+                <dd class="col-sm-9">{{ $purchase->originLabel() }}</dd>
                 <dt class="col-sm-3">Almacen destino</dt>
                 <dd class="col-sm-9">{{ $purchase->warehouse?->branch?->name }} - {{ $purchase->warehouse?->name }}</dd>
                 <dt class="col-sm-3">Fecha</dt>
@@ -52,7 +52,7 @@
                     <th>Presentacion</th>
                     <th class="text-end">Cantidad</th>
                     <th class="text-end">Unidades</th>
-                    <th class="text-end">Precio presentacion</th>
+                    <th class="text-end">Costo por presentación</th>
                     <th class="text-end">Subtotal</th>
                 </tr>
             </thead>
@@ -62,17 +62,17 @@
                         <td>{{ $detail->product?->display_name }} {{ $detail->variant?->name }}
                         @can('products.update')
                             @if($detail->product && $purchase->status==='completed')
-                                <div><a href="{{ route('products.edit',['product'=>$detail->product,'variant'=>$detail->product_variant_id]) }}">Revisar precio de venta</a></div>
+                                <div><a href="{{ route('prices.index',['product_id'=>$detail->product_id,'variant_id'=>$detail->product_variant_id]) }}">Revisar precio de venta</a></div>
                             @endif
                         @endcan
                         </td>
                         <td>{{ $detail->presentation_name }} x {{ $detail->units_per_package }}
                         @if($detail->batch_number)<div>Lote {{ $detail->batch_number }}</div>@endif
                         @if($detail->expires_on)<div>Vence {{ $detail->month_only ? substr($detail->expires_on,0,7) : $detail->expires_on }}</div>@endif
-                        <div>{{ $detail->location?->name ?? 'General' }} · Bs {{ rtrim(rtrim($detail->base_cost ?? '0.00','0'),'.') }} / u.</div></td>
-                        <td class="text-end">{{ $detail->package_quantity }}</td>
+                        <div>{{ $detail->location?->name ?? 'General' }} · @if($purchase->status === 'draft' && $detail->base_cost === null) Costo pendiente @else Bs {{ rtrim(rtrim($detail->base_cost ?? '0.00','0'),'.') }} / u. @endif</div></td>
+                        <td class="text-end">{{ $detail->package_quantity ?: 'Pendiente' }}</td>
                         <td class="text-end">{{ $detail->quantity }} {{ $detail->product?->legacyDetail?->measurementUnit?->abbreviation }}</td>
-                        <td class="text-end">{{ money_format_decimal($detail->unit_price) }}</td>
+                        <td class="text-end">@if($detail->cost_by_total && bccomp(bcmul($detail->unit_price, $detail->package_quantity, 2), $detail->subtotal, 2) !== 0 && $detail->package_quantity)≈ @endif{{ $purchase->status === 'draft' && $detail->base_cost === null ? 'Pendiente' : money_format_decimal($detail->unit_price) }}</td>
                         <td class="text-end">{{ money_format_decimal($detail->subtotal) }}</td>
                     </tr>
                 @endforeach

@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\InventoryMovementType;
+use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Company;
+use App\Models\InventoryMovement;
+use App\Models\MeasurementUnit;
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\User;
+use App\Models\Warehouse;
 use Database\Seeders\CategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -58,10 +63,68 @@ class CategoryProductTypeTest extends TestCase
         $product = Product::sole();
         $this->assertSame($child->id, $product->category_id);
         $this->get(route('products.edit', $product))->assertOk()
-            ->assertSee('name="subcategory_id"', false)->assertSee('data-selected="'.$parent->id.'"', false)->assertSee('data-selected="'.$child->id.'"', false);
+            ->assertSee('name="subcategory_ids[]" multiple', false)->assertSee('data-selected="'.$parent->id.'"', false)
+            ->assertSee('data-selected="['.$child->id.']"', false);
         $this->putJson(route('categories.update', $parent), ['name' => 'Salud', 'product_type_ids' => [$types['SERVICE']]])->assertJsonValidationErrors('product_type_ids');
         $this->assertSame($types['MEDICINE'], $parent->productTypes()->sole()->id);
         $this->put(route('products.update', $product), ['subcategory_id' => null] + $data)->assertSessionHasNoErrors();
         $this->assertSame($parent->id,$product->refresh()->category_id);
+    }
+
+    public function test_multiple_subcategories_are_synced_and_stock_is_counted_once(): void
+    {
+        $user = User::factory()->for(Company::factory())->create();
+        foreach (['products.create', 'products.view', 'products.update', 'inventory.view', 'categories.create', 'categories.delete', 'categories.update', 'pos.access'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $this->actingAs($user);
+        $root = Category::factory()->for($user->company)->create(['name' => 'Salud']);
+        $one = Category::factory()->for($user->company)->create(['parent_id' => $root->id, 'name' => 'Dolor']);
+        $two = Category::factory()->for($user->company)->create(['parent_id' => $root->id, 'name' => 'Fiebre']);
+        $other = Category::factory()->for($user->company)->create();
+        $wrong = Category::factory()->for($user->company)->create(['parent_id' => $other->id]);
+        $foreign = Category::factory()->create();
+        $inactive = Category::factory()->for($user->company)->create(['parent_id' => $root->id, 'active' => false]);
+        $data = ['name' => 'Producto prueba', 'category_id' => $root->id,
+            'product_type_id' => ProductType::whereCompanyId($user->company_id)->whereCode('STANDARD')->sole()->id,
+            'variant' => ['base_id' => MeasurementUnit::factory()->for($user->company)->create()->id, 'price' => 5],
+            'subcategory_ids' => [$one->id, $two->id]];
+        foreach ([$wrong, $foreign, $inactive, $one] as $invalid) {
+            $this->postJson(route('products.store'), ['subcategory_ids' => [$one->id, $invalid->id]] + $data)->assertUnprocessable();
+        }
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $this->assertSame($data['subcategory_ids'], $product->subcategoryIds());
+        $this->get(route('products.show', $product))->assertOk()->assertSee('Salud › Dolor')->assertSee('Salud › Fiebre');
+        $this->get(route('products.edit', $product))->assertOk()->assertSee('data-selected="'.json_encode($data['subcategory_ids']).'"', false);
+        $this->getJson(route('datatables.products', ['draw' => 1, 'length' => 10]))
+            ->assertOk()->assertJsonPath('data.0.category_name', 'Dolor · Fiebre');
+        $groups = $this->get(route('pos.index'))->assertOk()->viewData('quickSaleCategories');
+        $this->assertEqualsCanonicalizing([$one->id, $two->id], $groups->modelKeys());
+        foreach ($groups as $group) {
+            $this->assertTrue($group->products->sole()->is($product));
+        }
+        $this->delete(route('categories.destroy', $two))->assertUnprocessable();
+        $this->putJson(route('categories.update', $two), ['name' => $two->name, 'parent_id' => $other->id])->assertJsonValidationErrors('parent_id');
+
+        $branch = Branch::factory()->for($user->company)->create();
+        $warehouse = Warehouse::factory()->for($branch)->create();
+        InventoryMovement::create(['product_id' => $product->id, 'warehouse_id' => $warehouse->id,
+            'type' => InventoryMovementType::InitialStock, 'quantity' => 17, 'user_id' => $user->id]);
+        foreach ([$one, $two] as $category) {
+            foreach (['stock', 'kardex'] as $table) {
+                $result = $this->getJson(route('datatables.'.$table, ['category_id' => $category->id, 'draw' => 1, 'length' => 10]))
+                    ->assertOk()->assertJsonMissingPath('error')->assertJsonPath('recordsFiltered', 1)
+                    ->assertJsonPath('data.0.category_name', 'Dolor · Fiebre');
+                if ($table === 'kardex') {
+                    $this->assertSame('17 u', strip_tags($result->json('data.0.balance')));
+                }
+            }
+        }
+        $this->put(route('products.update', $product), ['subcategory_ids' => [$two->id]] + $data)->assertSessionHasNoErrors();
+        $this->assertSame([$two->id], $product->refresh()->subcategoryIds());
+        $this->put(route('products.update', $product), ['subcategory_ids' => null] + $data)->assertSessionHasNoErrors();
+        $this->assertSame($root->id, $product->refresh()->category_id);
+        $this->assertSame([], $product->subcategoryIds());
     }
 }

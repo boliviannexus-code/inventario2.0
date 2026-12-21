@@ -1,12 +1,12 @@
 @php
-    $catalogOpen = request()->routeIs('products.*', 'product-presentations.*', 'categories.*', 'manufacturers.*', 'brands.*', 'product-types.*', 'pharmaceutical-forms.*', 'concentrations.*', 'measurement-units.*', 'payment-methods.*', 'suppliers.*');
+    $catalogOpen = request()->routeIs('prices.*', 'products.*', 'product-presentations.*', 'categories.*', 'manufacturers.*', 'brands.*', 'product-types.*', 'pharmaceutical-forms.*', 'concentrations.*', 'measurement-units.*', 'payment-methods.*', 'suppliers.*');
     $operationsOpen = request()->routeIs('companies.*', 'branches.*', 'warehouses.*', 'point-of-sales.*');
     $inventoryOpen = request()->routeIs('inventory.*', 'purchases.*');
     $salesOpen = request()->routeIs('pos.*', 'sales.*');
     $reportsOpen = request()->routeIs('reports.*');
     $adminOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'audits.*', 'backups.*');
 
-    $canCatalog = auth()->user()?->can('products.view')
+    $canCatalog = auth()->user()?->can('products.update') || auth()->user()?->can('products.view')
         || auth()->user()?->can('product-presentations.view')
         || auth()->user()?->can('categories.view')
         || auth()->user()?->can('manufacturers.view')
@@ -158,6 +158,14 @@
                                     </li>
                                 @endcan
 
+                                @can('products.update')
+                                    <li class="nav-item {{ request()->routeIs('prices.*') ? 'active' : '' }}">
+                                        <a class="nav-link" href="{{ route('prices.index') }}">
+                                            <span class="nav-link-icon"><i class="ti ti-tags"></i></span>
+                                            <span class="nav-link-title">Gestión de precios</span>
+                                        </a>
+                                    </li>
+                                @endcan
                                 @can('product-presentations.view')
                                     <li class="nav-item {{ request()->routeIs('product-presentations.*') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('product-presentations.index') }}">
@@ -209,7 +217,7 @@
                                     <li class="nav-item {{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('suppliers.index') }}">
                                             <span class="nav-link-icon"><i class="ti ti-truck-delivery"></i></span>
-                                            <span class="nav-link-title">Proveedores</span>
+                                            <span class="nav-link-title">Distribuidores</span>
                                         </a>
                                     </li>
                                 @endcan

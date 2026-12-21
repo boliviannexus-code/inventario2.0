@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Nuevo proveedor | Inventario POS')
-@section('page-title', 'Nuevo proveedor')
-@section('page-subtitle', 'Registro administrativo de proveedores')
+@section('title', 'Nuevo distribuidor | Inventario POS')
+@section('page-title', 'Nuevo distribuidor')
+@section('page-subtitle', 'Registro administrativo de distribuidores')
 
 @section('content')
     <x-ui.form-panel :action="route('suppliers.store')">

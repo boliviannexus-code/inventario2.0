@@ -36,7 +36,7 @@ if (! function_exists('permission_module_label')) {
             'branches' => 'Sucursales',
             'warehouses' => 'Almacenes',
             'point-of-sales' => 'Puntos de venta',
-            'suppliers' => 'Proveedores',
+            'suppliers' => 'Distribuidores',
             'products' => 'Productos',
             'product-presentations' => 'Presentaciones de producto',
             'categories' => 'Categorias',

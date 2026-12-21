@@ -1,8 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Editar producto | Inventario POS')
-@section('page-title', 'Editar producto')
-@section('page-subtitle', 'Actualizacion del catalogo comercial')
+@php($heading = $duplicate ? 'Duplicar variante' : ($new ? 'Agregar variante' : (request()->boolean('manage') ? 'Editar variante' : 'Editar producto')))
+@section('title', $heading.' | Inventario POS')
+@section('page-title', $heading)
+@section('page-subtitle', $product->name)
 
 @section('content')
     <x-ui.form-panel :action="route('products.update', $product)" method="PUT" enctype="multipart/form-data">

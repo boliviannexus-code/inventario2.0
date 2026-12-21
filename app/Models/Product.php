@@ -7,6 +7,7 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -71,6 +72,21 @@ class Product extends Model implements Auditable, HasMedia
     public function productType(): BelongsTo
     {
         return $this->belongsTo(ProductType::class);
+    }
+
+    public function additionalCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'product_additional_categories');
+    }
+
+    public function categoryIds(): array
+    {
+        return array_values(array_filter([$this->category_id, ...$this->additionalCategories->modelKeys()]));
+    }
+
+    public function subcategoryIds(): array
+    {
+        return $this->category?->parent_id ? $this->categoryIds() : [];
     }
 
     public function category(): BelongsTo
