@@ -19,7 +19,9 @@ class StoreProductPresentationRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('presentations', 'name')->where(fn ($query) => $query->where('company_id', $companyId))],
-            'units_per_package' => ['required', 'integer', 'min:1'],
+            'units_per_package' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'measurement_unit_id' => ['required', 'integer', Rule::exists('measurement_units', 'id')
+                ->where('company_id', $companyId)->where('is_active', true)->withoutTrashed()],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

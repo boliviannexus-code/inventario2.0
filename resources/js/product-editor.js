@@ -1,3 +1,5 @@
+import {initPackTemplates} from './pack-templates';
+
 export function productEditor(scope, initSelects) {
     const root = scope.querySelector('#product-editor');
     if (!root) return;
@@ -145,6 +147,7 @@ export function productEditor(scope, initSelects) {
         el.classList.toggle('d-none', !visible);
         el.querySelectorAll('input, select').forEach(input => input.disabled = !visible);
     });
+    const showPackSuggestions = initPackTemplates({find, field, units, set, refresh});
     const warning = find('#draft-warning');
     function refresh(changed) {
         const current = type();
@@ -165,6 +168,7 @@ export function productEditor(scope, initSelects) {
         const purchase = units[field('purchase_id').value];
         const separate = inventory && purchase && purchase !== units[field('base_id').value]
             && !(fraction && purchase === 'cj') && !(blister && purchase === 'bl');
+        showPackSuggestions(medicine && inventory, allowed);
         show('[data-for="purchase_factor"]', separate);
         show('[data-for="box"],[data-for="blister"],[data-for="box_price"]', fraction);
         show('[data-for="blister_price"]', blister);
@@ -181,6 +185,7 @@ export function productEditor(scope, initSelects) {
         if (!current.code) missing.push('tipo');
         if (!(Number(field('price').value) > 0)) missing.push('precio');
         if (inventory && !field('base_id').value) missing.push('unidad base');
+        if (fraction && !field('box').value) missing.push('unidades por caja');
         if (medicine) {
             const active = components().filter(row => row.querySelector('[data-ingredient]').value.trim());
             if (!active.length) missing.push('principio activo');

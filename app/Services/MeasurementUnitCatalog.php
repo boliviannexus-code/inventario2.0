@@ -10,6 +10,7 @@ class MeasurementUnitCatalog
     private const UNITS = [
         ['Unidad', 'und', 'Cantidad'],
         ['Caja', 'cj', 'Empaque'],
+        ['Paquete', 'paq', 'Empaque'],
         ['Blíster', 'bl', 'Empaque'],
         ['Comprimido', 'comp', 'Cantidad'],
         ['Cápsula', 'cap', 'Cantidad'],
@@ -20,6 +21,8 @@ class MeasurementUnitCatalog
         ['Mililitro', 'ml', 'Volumen'],
         ['Litro', 'L', 'Volumen'],
         ['Ampolla', 'amp', 'Cantidad'],
+        ['Vial', 'vial', 'Cantidad'],
+        ['Frasco gotero', 'got', 'Empaque'],
         ['Unidad internacional', 'UI', 'Actividad biológica'],
         ['Microgramo', 'mcg', 'Masa'],
         ['Porcentaje', '%', 'Proporción'],
@@ -27,9 +30,9 @@ class MeasurementUnitCatalog
 
     private const LEGACY = ['Unidad' => 'un', 'Caja' => 'cja', 'Litro' => 'l'];
 
-    public function initialize(?int $companyId): void
+    public function initialize(?int $companyId, bool $preserveExisting = false): void
     {
-        DB::transaction(function () use ($companyId) {
+        DB::transaction(function () use ($companyId, $preserveExisting) {
             $existing = MeasurementUnit::withTrashed()->where('company_id', $companyId)->get();
             foreach (self::UNITS as [$name, $abbreviation, $type]) {
                 $unit = $existing->firstWhere('name', $name);
@@ -37,7 +40,7 @@ class MeasurementUnitCatalog
                     continue;
                 }
                 if ($unit) {
-                    if (! $unit->trashed() && $unit->abbreviation === (self::LEGACY[$name] ?? null)) {
+                    if (! $preserveExisting && ! $unit->trashed() && $unit->abbreviation === (self::LEGACY[$name] ?? null)) {
                         $unit->update(['abbreviation' => $abbreviation]);
                     }
                     continue;

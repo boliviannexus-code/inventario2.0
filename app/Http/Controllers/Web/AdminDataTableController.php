@@ -137,11 +137,12 @@ class AdminDataTableController extends Controller
         abort_unless(auth()->user()?->can('product-presentations.view'), 403);
 
         $query = Presentation::query()
-            ->select('presentations.*')
+            ->select('presentations.*')->where('is_template', true)->with('unit')
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('presentations.company_id', $companyId));
 
         return DataTables::eloquent($query)
             ->editColumn('is_active', fn (Presentation $presentation): string => $this->statusBadge($presentation->is_active))
+            ->addColumn('unit_name', fn (Presentation $presentation) => $presentation->unit?->name ?? 'Asignar unidad')
             ->addColumn('factor', fn (Presentation $presentation): string => '1 '.$presentation->name.' = '.$presentation->units_per_package.' unidades base')
             ->addColumn('actions', fn (Presentation $productPresentation): string => view('product-presentations.partials.actions', compact('productPresentation'))->render())
             ->rawColumns(['is_active', 'actions'])

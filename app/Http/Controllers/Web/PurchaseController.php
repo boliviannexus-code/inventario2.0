@@ -15,6 +15,7 @@ use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\CashRegisterService;
+use App\Services\MedicinePackSuggestions;
 use App\Services\PurchaseService;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
@@ -100,6 +101,7 @@ class PurchaseController extends Controller
         $options = [];
         $pending = [];
         $canConfigure = auth()->user()->can('products.update');
+        $suggestions = $canConfigure ? app(MedicinePackSuggestions::class)->forCompany($company) : [];
         foreach ($products as $product) {
             $type = $product->productType;
             if ($type && (! $type->active || ! $type->tracks_inventory || $type->code === 'SERVICE')) {
@@ -110,8 +112,17 @@ class PurchaseController extends Controller
                 $disabled = $product->packs->where('is_active', false)->pluck('product_variant_id');
                 $configured = $packs->pluck('product_variant_id');
                 foreach ($product->variants->whereNotIn('id', $configured->merge($disabled)) as $variant) {
+                    $choices = $type?->code === 'MEDICINE' ? $suggestions[$variant->pharmaceutical_form_id] ?? [] : [];
+                    if (! $type?->allows_fraction) {
+                        $choices = array_filter($choices, fn ($option) => empty($option['fractional']));
+                    }
+                    $labels = array_column($choices, 'label');
+                    $hint = $labels ? ' · Sugerencia: '.implode(' / ', array_slice($labels, 0, 3)) : '';
+                    if (count($labels) > 3) {
+                        $hint .= ' y otras';
+                    }
                     $pending[] = ['id' => 'config-'.$variant->id,
-                        'text' => $product->display_name.' · '.$variant->name.' · '.$variant->sku.' · Configurar unidad ↗',
+                        'text' => $product->display_name.' · '.$variant->name.' · '.$variant->sku.$hint.' · Configurar unidad ↗',
                         'edit' => route('products.edit', ['product' => $product, 'variant' => $variant->id])];
                 }
             }

@@ -1,6 +1,17 @@
 <div class="row g-3">
+    <div class="col-12">
+        <label class="form-label" for="template-unit">Unidad de la presentación</label>
+        <select class="form-select" name="measurement_unit_id" id="template-unit" required>
+            <option value="">Seleccionar unidad</option>
+            @foreach ($units as $unit)
+                <option value="{{ $unit->id }}" @selected(old('measurement_unit_id', $productPresentation?->measurement_unit_id) == $unit->id)>{{ $unit->name }}</option>
+            @endforeach
+        </select>
+        <div class="invalid-feedback" data-error-for="measurement_unit_id"></div>
+        <div class="form-hint">Ejemplo: para una caja de 30 comprimidos, elige Caja e indica 30 unidades. Los cambios solo se aplican al volver a usar esta plantilla.</div>
+    </div>
     <div class="col-md-8">
-        <label class="form-label" for="modal-product-presentation-name">Presentacion</label>
+        <label class="form-label" for="modal-product-presentation-name">Nombre de la plantilla</label>
         <input class="form-control" id="modal-product-presentation-name" name="name" value="{{ old('name', $productPresentation->name ?? '') }}" placeholder="Caja x 10" required>
         <div class="invalid-feedback" data-error-for="name"></div>
     </div>

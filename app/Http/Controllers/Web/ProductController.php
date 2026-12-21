@@ -14,6 +14,8 @@ use App\Models\ProductPresentation;
 use App\Services\CategoryService;
 use App\Services\LinameCatalog;
 use App\Services\LinameProductImporter;
+use App\Services\MedicinePackSuggestions;
+use App\Services\PresentationCatalog;
 use App\Services\ProductService;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
@@ -226,11 +228,15 @@ class ProductController extends Controller
         }
         $variant?->load(['packs.codes', 'settings', 'components']);
 
+        $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get();
+
         return $options + compact('product', 'variant', 'new', 'duplicate') + [
             'references' => $variant?->liname_code ? app(LinameCatalog::class)->references() : [],
             'categories' => $this->categories->productOptions($company),
             'countries' => Country::orderBy('name')->get(),
-            'units' => MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get(),
+            'units' => $units,
+            'packTemplates' => app(PresentationCatalog::class)->templates($company),
+            'packSuggestions' => app(MedicinePackSuggestions::class)->codesForForms($options['forms']),
             'branches' => Branch::where('company_id', $company)->where('is_active', true)
                 ->with(['warehouses' => fn ($q) => $q->where('company_id', $company)->where('is_active', true)->with('locations')])->get(),
         ];

@@ -190,9 +190,18 @@ class VariantService
             $name = Str::limit($label, 100, '').' × '.$factor.($variant->is_default ? '' : ' · '.$variant->name.' #'.$variant->id);
             if ($pack->exists && $pack->measurement_unit_id === $unit?->id && $pack->units_per_package === (int) $factor) {
                 $name = $pack->name;
+                $presentation = $pack->presentation;
+            } else {
+                $existing = Presentation::withTrashed()->where('company_id', $variant->company_id)->where('name', $name)->first();
+                if ($existing && ($existing->is_template || $existing->trashed())) {
+                    $name .= ' · #'.$variant->id.'-'.$kind;
+                }
+                $presentation = Presentation::firstOrCreate(
+                    ['company_id' => $variant->company_id, 'name' => $name],
+                    ['units_per_package' => $factor, 'is_active' => true, 'is_template' => false]
+                );
             }
-            $presentation = Presentation::firstOrCreate(['company_id' => $variant->company_id, 'name' => $name], ['units_per_package' => $factor, 'is_active' => true]);
-            $this->check($presentation->is_active && $presentation->units_per_package === (int) $factor, 'Revisa la presentación en el catálogo.');
+            $this->check($presentation?->is_active && ! $presentation->is_template && $presentation->units_per_package === (int) $factor, 'Revisa la presentación en el catálogo.');
             $price ??= $kind !== 'purchase' && isset($data['price']) ? round($factor * $data['price'], 2) : null;
             $this->check($price <= 9999999999.99, 'El precio calculado excede el máximo.');
             $pack->fill(['product_id' => $variant->product_id, 'measurement_unit_id' => $unit?->id, 'presentation_id' => $presentation->id,

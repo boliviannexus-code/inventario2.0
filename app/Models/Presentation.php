@@ -19,6 +19,8 @@ class Presentation extends Model implements Auditable
     protected $fillable = [
         'name',
         'company_id',
+        'measurement_unit_id',
+        'is_template',
         'units_per_package',
         'is_active',
     ];
@@ -28,7 +30,13 @@ class Presentation extends Model implements Auditable
         return [
             'units_per_package' => 'integer',
             'is_active' => 'boolean',
+            'is_template' => 'boolean',
         ];
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(MeasurementUnit::class, 'measurement_unit_id');
     }
 
     public function inventoryMovements(): HasMany

@@ -14,6 +14,24 @@ En **Inventario → Ingreso → Nuevo ingreso**, el sistema propone el almacén 
 - Antes de guardar o confirmar, el formulario indica qué datos faltan. «Completar ahora» lleva al primer campo pendiente. «Guardar y continuar más tarde» conserva el ingreso en «Mis borradores» sin modificar existencias. El borrador requiere tipo de ingreso, fecha y almacén. Puede guardarse sin productos o con cantidades y costos pendientes. El autor puede retomarlo desde «Nuevo ingreso» o eliminarlo. La confirmación requiere al menos una línea completa y todos los campos obligatorios y reutiliza la clave UUID del formulario incluso si se reenvía. Un borrador reserva un correlativo. Las eliminaciones lógicas conservan esa reserva.
 - Los permisos existentes purchases.view, purchases.create y purchases.void controlan consultas, registro y anulaciones. Las operaciones de venta conservan los permisos del POS.
 
+## Presentaciones sugeridas por forma farmacéutica
+
+Al buscar una variante pendiente en **Agregar producto**, abre **Configurar unidad**. En **Presentaciones y venta**, elige una sugerencia o configura las unidades manualmente. Comprueba siempre el envase del fabricante. La forma farmacéutica de LINAME permite sugerir opciones y la concentración describe el medicamento. La cantidad de unidades de cada empaque se indica por separado.
+
+- Para comprimidos y cápsulas, elige **Unidad** o aplica **Caja x 30** y luego **Blíster x 10**. Si una caja trae 3 blísteres de 10 unidades, registra 30 unidades por caja y 10 por blíster.
+- Para inyectables, confirma si recibiste **Ampolla** o **Vial**. Si compras una caja completa, puedes cambiar la unidad de compra a **Caja** e indicar el número de envases.
+- Para jarabes y suspensiones se sugiere **Frasco**, para cremas y pomadas **Tubo** y para soluciones oftálmicas **Frasco gotero**.
+
+En **Catálogos → Presentaciones** administra las plantillas de la empresa. Si una presentación anterior indica **Asignar unidad**, edítala para vincular su unidad. Desde el editor de producto también puedes crear una plantilla con el permiso `product-presentations.create`. Selecciona **Aplicar plantilla**, revisa las equivalencias y guarda la variante. Cada variante conserva sus propias cantidades y precios aunque después se modifique o desactive la plantilla.
+
+Solo se ofrecen unidades activas de la empresa. Al guardar, vuelve al ingreso y selecciona la variante configurada. Los productos LINAME ya importados usan las sugerencias sin repetir la importación.
+
+## Actualización en AWS
+
+Despliega el código, incluidas las migraciones `2026_12_21_000009_add_medicine_pack_units.php` y `2026_12_21_000010_add_presentation_templates.php`. Compila los recursos en la etapa de construcción con `npm ci --include=dev` y `npm run build`. Si compilas fuera del servidor, incluye el directorio generado `public/build` en la entrega. En el entorno de la aplicación ejecuta `php artisan migrate --force` y `php artisan view:clear`. No se requiere ejecutar los seeders.
+
+Comprueba en **Catálogos → Unidades** que figuren Vial y Frasco gotero. Abre una variante de Voriconazol y comprueba las opciones sin guardarla. La migración conserva las unidades inactivas y eliminadas. Si alguna sugerencia falta, revisa el catálogo de la empresa.
+
 ## Lotes y vencimiento
 
 Copia el número tal como está impreso. La identidad incluye el producto de la empresa y su variante. Al recibir un mismo lote en otra ubicación o a otro costo se reutiliza el registro. Si se controla solo el vencimiento se agrupan las partidas por fecha, sin inventar un número.

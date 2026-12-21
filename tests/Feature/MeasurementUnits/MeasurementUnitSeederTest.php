@@ -25,7 +25,9 @@ class MeasurementUnitSeederTest extends TestCase
         $this->assertFalse($unit->is_active);
         foreach ([$company->id, $other->id, null] as $id) {
             $units = MeasurementUnit::where('company_id', $id)->pluck('type', 'abbreviation');
-            $this->assertCount(15, $units);
+            $this->assertCount(18, $units);
+            $this->assertSame('Cantidad', $units['vial']);
+            $this->assertSame('Empaque', $units['got']);
             $this->assertSame('Volumen', $units['L']);
             $this->assertSame('Actividad biológica', $units['UI']);
             $this->assertSame('Proporción', $units['%']);
@@ -38,7 +40,7 @@ class MeasurementUnitSeederTest extends TestCase
             $user->givePermissionTo(Permission::findOrCreate("measurement-units.$action"));
         }
         $this->actingAs($user)->get(route('measurement-units.create'))->assertOk()->assertSee('Actividad biológica');
-        $this->getJson(route('datatables.measurement-units'))->assertJsonPath('recordsTotal', 15)->assertJsonMissingPath('error');
+        $this->getJson(route('datatables.measurement-units'))->assertJsonPath('recordsTotal', 18)->assertJsonMissingPath('error');
         $data = ['name' => 'Sobre', 'abbreviation' => 'sob'];
         $this->postJson(route('measurement-units.store'), $data + ['type' => 'Incorrecto'])->assertJsonValidationErrors('type');
         $this->post(route('measurement-units.store'), $data + ['type' => 'Empaque'])->assertSessionHasNoErrors();

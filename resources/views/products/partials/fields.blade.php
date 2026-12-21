@@ -113,6 +113,7 @@
         </div>
     </fieldset>
     <h3 class="h4 mt-3">Presentaciones y venta</h3>
+    @include('products.partials.pack-templates')
     <div class="row g-2 align-items-end">
         @foreach(['purchase_id'=>'Unidad de compra','base_id'=>'Unidad base de inventario'] as $key=>$label)
             @php($selected=$key==='base_id' ? $base : $packs->firstWhere('is_default_purchase',true))
