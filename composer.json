@@ -16,6 +16,7 @@
         "owen-it/laravel-auditing": "^14.0",
         "spatie/laravel-medialibrary": "^11.22",
         "spatie/laravel-permission": "^7.4",
+        "tecnickcom/tcpdf": "^7.0",
         "yajra/laravel-datatables-oracle": "^13.1"
     },
     "require-dev": {
@@ -61,6 +62,7 @@
             "@php artisan test"
         ],
         "post-autoload-dump": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php",
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],

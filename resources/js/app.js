@@ -1,3 +1,4 @@
+import {initPermissionMatrices} from './roles';
 import {initPrices} from './prices';
 import {initVariantPicker, packLabel, quickVariants} from './pos-variants';
 import {initPurchaseForm} from './inventory-entry';
@@ -63,6 +64,9 @@ function openAjaxModal(trigger) {
         return;
     }
 
+    const dialog = ajaxModalElement.querySelector('.modal-dialog');
+    dialog.classList.toggle('modal-xl', trigger.dataset.modalSize === 'xl');
+    dialog.classList.toggle('modal-lg', trigger.dataset.modalSize !== 'xl');
     ajaxModalTitle.textContent = trigger.dataset.modalTitle ?? 'Detalle';
     ajaxModalBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
     ajaxModal.show();
@@ -73,6 +77,7 @@ function openAjaxModal(trigger) {
             disableBusinessFormAutocomplete(ajaxModalBody);
             const refreshEditor = productEditor(ajaxModalBody, initTomSelects);
             initTomSelects(ajaxModalBody);
+            initPermissionMatrices(ajaxModalBody);
             refreshEditor?.();
             syncPointSaleWarehouse(ajaxModalBody);
             initDefragmentForms(ajaxModalBody);
@@ -1665,6 +1670,7 @@ initTomSelects();
 refreshProduct?.();
 initPurchaseForm();
 initPrices();
+initPermissionMatrices();
 syncPointSaleWarehouse();
 initPosSaleForm();
 initDefragmentForms();

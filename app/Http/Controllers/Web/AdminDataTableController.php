@@ -14,15 +14,53 @@ use App\Models\Sale;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\CategoryService;
+use App\Services\RoleService;
 use App\Support\CompanyContext;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Models\Audit;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdminDataTableController extends Controller
 {
+    public function permissions(): JsonResponse
+    {
+        abort_unless(auth()->user()?->can('permissions.view'), 403);
+
+        return DataTables::eloquent(Permission::query()->select('permissions.*'))
+            ->editColumn('name', fn (Permission $permission): string => permission_label($permission->name))
+            ->filterColumn('name', function ($query, string $keyword): void {
+                $matchingNames = array_values(array_filter(PermissionCatalog::NAMES, fn (string $name): bool => mb_stripos(permission_label($name).' '.PermissionCatalog::menuLabel($name), $keyword) !== false
+                ));
+                $query->where(fn ($query) => $query->where('name', 'ilike', "%{$keyword}%")->orWhereIn('name', $matchingNames));
+            })
+            ->editColumn('created_at', fn (Permission $permission): string => $permission->created_at?->format('Y-m-d') ?? '-')
+            ->editColumn('guard_name', fn (Permission $permission) => authentication_context_label($permission->guard_name))
+            ->addColumn('actions', fn (Permission $permission): string => $this->permissionActions($permission))
+            ->rawColumns(['actions'])
+            ->toJson();
+    }
+
+    public function roles(): JsonResponse
+    {
+        abort_unless(auth()->user()?->can('roles.view'), 403);
+
+        return DataTables::eloquent(Role::query()->select('roles.*')->withCount(['users', 'permissions']))
+            ->filterColumn('name', function ($query, string $keyword): void {
+                $names = Role::pluck('name')->filter(fn ($name) => mb_stripos(role_label($name), $keyword) !== false);
+                $query->whereIn('name', $names);
+            })
+            ->editColumn('name', fn (Role $role): string => role_label($role->name))
+            ->editColumn('created_at', fn (Role $role): string => $role->created_at?->format('Y-m-d') ?? '-')
+            ->addColumn('actions', fn (Role $role): string => $this->roleActions($role))
+            ->rawColumns(['actions'])
+            ->toJson();
+    }
+
     public function audits(Request $request): JsonResponse
     {
         abort_unless(auth()->user()?->can('audits.view'), 403);
@@ -511,5 +549,44 @@ class AdminDataTableController extends Controller
         ]);
 
         return '<a class="btn btn-outline-primary btn-sm" href="'.$url.'" data-modal-url="'.$url.'" data-modal-title="Kardex - '.e($productName).'">Ver kardex</a>';
+    }
+
+    private function permissionActions(Permission $permission): string
+    {
+        $show = route('permissions.show', $permission);
+        $html = '<div class="d-inline-flex gap-1"><a class="btn btn-outline-secondary btn-sm" href="'.e($show).'" data-modal-url="'.e($show).'" data-modal-title="Detalle de permiso">Ver</a>';
+        if (auth()->user()?->can('permissions.edit')) {
+            $edit = route('permissions.edit', $permission);
+            $html .= '<a class="btn btn-outline-primary btn-sm" href="'.e($edit).'" data-modal-url="'.e($edit).'" data-modal-title="Editar permiso">Editar</a>';
+        }
+        if (auth()->user()?->can('permissions.delete') && ! in_array($permission->name, PermissionCatalog::NAMES, true)) {
+            $html .= $this->deleteForm(route('permissions.destroy', $permission), '¿Eliminar permiso?');
+        }
+
+        return $html.'</div>';
+    }
+
+    private function roleActions(Role $role): string
+    {
+        $show = route('roles.show', $role);
+        $html = '<div class="d-inline-flex gap-1"><a class="btn btn-outline-secondary btn-sm" href="'.e($show).'" data-modal-url="'.e($show).'" data-modal-title="Detalle de rol">Ver</a>';
+        if (auth()->user()?->can('roles.edit')) {
+            $edit = route('roles.edit', $role);
+            $html .= '<a class="btn btn-outline-primary btn-sm" href="'.e($edit).'" data-modal-url="'.e($edit).'" data-modal-title="Editar rol" data-modal-size="xl">Editar</a>';
+        }
+        if (auth()->user()?->can('roles.assign-permissions')) {
+            $url = route('roles.permissions.form', $role);
+            $html .= '<a class="btn btn-outline-info btn-sm" href="'.e($url).'" data-modal-url="'.e($url).'" data-modal-title="Configurar permisos" data-modal-size="xl">Configurar acceso</a>';
+        }
+        if (auth()->user()?->can('roles.delete') && ! in_array($role->name, RoleService::ADMIN_ROLES, true)) {
+            $html .= $this->deleteForm(route('roles.destroy', $role), '¿Eliminar rol?');
+        }
+
+        return $html.'</div>';
+    }
+
+    private function deleteForm(string $url, string $confirmation, ?string $description = null): string
+    {
+        return '<form method="POST" action="'.e($url).'" data-confirm-delete="'.e($confirmation).'" data-confirm-text="'.e($description ?? 'Esta acción no se puede deshacer fácilmente.').'">'.csrf_field().method_field('DELETE').'<button class="btn btn-outline-danger btn-sm" type="submit">Eliminar</button></form>';
     }
 }

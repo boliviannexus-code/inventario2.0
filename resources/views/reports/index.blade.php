@@ -2,7 +2,7 @@
 
 @section('title', $reportTitle.' | Reportes')
 @section('page-title', 'Reportes')
-@section('page-subtitle', 'Resumen y reportes independientes con filtros por periodo y almacen')
+@section('page-subtitle', 'Resumen y reportes independientes con filtros por periodo y almacén')
 
 @section('content')
     <x-ui.table-card title="Filtros">
@@ -24,7 +24,7 @@
                 <input class="form-control" id="report-to" name="to" type="date" value="{{ $filters['to']->toDateString() }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="report-warehouse">Almacen</label>
+                <label class="form-label" for="report-warehouse">Almacén</label>
                 <select class="form-select" id="report-warehouse" name="warehouse_id" data-tom-select data-placeholder="Todos">
                     <option value="">Todos</option>
                     @foreach ($warehouses as $warehouse)
@@ -37,9 +37,9 @@
                     <i class="ti ti-filter"></i>
                     Filtrar
                 </button>
-                <a class="btn btn-outline-secondary" href="{{ route('reports.print', request()->query()) }}" target="_blank" rel="noopener" title="Imprimir o guardar como PDF">
+                <button class="btn btn-outline-secondary" type="submit" formaction="{{ route('reports.print') }}" formtarget="_blank" title="Imprimir o guardar como PDF" aria-label="Generar PDF con estos filtros">
                     <i class="ti ti-printer"></i>
-                </a>
+                </button>
             </div>
         </form>
     </x-ui.table-card>

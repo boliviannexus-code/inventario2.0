@@ -39,10 +39,14 @@ class LinameProductImporter
 
     public function __construct(private readonly LinameCatalog $catalog) {}
 
-    public function import(int $companyId): array
+    public function import(int $companyId, bool $onlyIfEmpty = false): array
     {
-        return DB::transaction(function () use ($companyId) {
-            Company::lockForUpdate()->findOrFail($companyId);
+        return DB::transaction(function () use ($companyId, $onlyIfEmpty) {
+            $company = Company::lockForUpdate()->findOrFail($companyId);
+            if ($onlyIfEmpty && $company->products()->withTrashed()->exists()) {
+                return ['products' => 0, 'variants' => 0];
+            }
+
             $type = ProductType::whereCompanyId($companyId)->whereCode('MEDICINE')->whereActive(true)->sole();
             $root = Category::whereCompanyId($companyId)->whereNull('parent_id')->whereName('Medicamentos')->whereActive(true)->sole();
             $allowed = $root->productTypes()->pluck('product_types.id');

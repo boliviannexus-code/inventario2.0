@@ -7,6 +7,7 @@ use App\Models\PharmaceuticalForm;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\CompanyService;
 use App\Services\LinameProductImporter;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\LinameProductSeeder;
@@ -17,6 +18,29 @@ use Tests\TestCase;
 class LinameProductImporterTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_empty_company_can_load_its_own_catalog_once_from_products(): void
+    {
+        $company = app(CompanyService::class)->create(['name' => 'Farmacia nueva']);
+        $other = Company::factory()->create();
+        $user = User::factory()->for($company)->create();
+        $user->givePermissionTo(Permission::findOrCreate('products.view'));
+        $url = route('products.liname.import');
+        $this->actingAs($user)->get(route('products.index'))->assertOk()->assertDontSee('Cargar catálogo LINAME');
+        $this->post($url, ['company_id' => $company->id])->assertForbidden();
+
+        $user->givePermissionTo(Permission::findOrCreate('products.create'));
+        $this->get(route('products.index'))->assertOk()->assertSee('Cargar catálogo LINAME')->assertDontSee($other->name);
+        $this->post($url, ['company_id' => $other->id])->assertNotFound();
+        $this->post($url, ['company_id' => $company->id])->assertRedirect(route('products.index'))->assertSessionHas('success');
+        $this->assertSame(545, $company->products()->count());
+        $this->assertSame(782, ProductVariant::whereCompanyId($company->id)->count());
+        $this->assertFalse($other->products()->exists());
+        $this->assertDatabaseCount('inventory_movements', 0);
+        $this->get(route('products.index'))->assertOk()->assertDontSee('Cargar catálogo LINAME');
+        $this->post($url, ['company_id' => $company->id])->assertSessionHas('liname_error');
+        $this->assertSame(545, $company->products()->count());
+    }
 
     public function test_import_preserves_the_source_and_does_not_overwrite_edits_or_create_stock(): void
     {

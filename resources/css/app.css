@@ -1,6 +1,8 @@
 @import "@tabler/core/dist/css/tabler.min.css";
 @import "@tabler/icons-webfont/dist/tabler-icons.min.css";
 
+@import "./roles.css";
+
 :root {
     --app-sidebar-width: 16rem;
     --app-sidebar-collapsed-width: 4.75rem;

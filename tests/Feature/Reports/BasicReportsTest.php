@@ -153,18 +153,46 @@ class BasicReportsTest extends TestCase
             ->assertDontSee('Sin compras en el periodo.')
             ->assertDontSee('Producto ajeno');
 
-        $this
-            ->actingAs($user)
-            ->get(route('reports.print', [
-                'type' => 'sales-products',
+        foreach (['summary', 'sales-products', 'purchases-products', 'stock', 'cash', 'voided-sales', 'voided-purchases'] as $type) {
+            $response = $this->get(route('reports.print', [
+                'type' => $type,
                 'from' => now()->startOfMonth()->toDateString(),
                 'to' => now()->toDateString(),
-            ]))
-            ->assertOk()
-            ->assertSee($company->name)
-            ->assertSee('Imprimir / guardar PDF')
-            ->assertSee('Producto propio')
-            ->assertDontSee('Producto ajeno');
+                'warehouse_id' => $warehouse->id,
+            ]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+            $this->assertStringStartsWith('inline; filename="reporte-'.$type, $response->headers->get('Content-Disposition'));
+            $this->assertStringStartsWith('%PDF-', $response->getContent());
+            $this->assertStringEndsWith('%%EOF', trim($response->getContent()));
+        }
+        $this->get(route('reports.print', ['warehouse_id' => $otherWarehouse->id]))->assertNotFound();
+    }
+
+    public function test_stock_pdf_prints_beyond_the_screen_limit(): void
+    {
+        [$company, $user, $warehouse] = $this->context();
+        $user->givePermissionTo(Permission::findOrCreate('reports.view'));
+        $product = Product::factory()->for($company)->create();
+        $products = Product::factory()->for($company)->count(85)
+            ->sequence(fn ($sequence) => ['name' => sprintf('Artículo %03d', $sequence->index)])
+            ->create(['category_id' => $product->category_id]);
+        foreach ($products as $item) {
+            InventoryMovement::create([
+                'product_id' => $item->id,
+                'warehouse_id' => $warehouse->id,
+                'user_id' => $user->id,
+                'type' => InventoryMovementType::Purchase,
+                'quantity' => 1,
+                'package_quantity' => 1,
+                'units_per_package' => 1,
+                'reference_type' => 'test',
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('reports.index', ['type' => 'stock']))
+            ->assertOk()->assertViewHas('stockRows', fn ($rows) => $rows->count() === 50);
+        $pdf = $this->get(route('reports.print', ['type' => 'stock']))->assertOk()->getContent();
+        $this->assertGreaterThanOrEqual(3, preg_match_all('~/Type\s*/Page\b~', $pdf));
     }
 
     public function test_user_without_reports_permission_cannot_view_reports(): void
@@ -175,6 +203,7 @@ class BasicReportsTest extends TestCase
             ->actingAs($user)
             ->get(route('reports.index'))
             ->assertForbidden();
+        $this->get(route('reports.print'))->assertForbidden();
     }
 
     /**

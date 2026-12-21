@@ -5,6 +5,32 @@
 @section('page-subtitle', 'Catalogo comercial para inventario y POS')
 
 @section('content')
+    @if (session('liname_error'))
+        <div class="alert alert-warning" role="alert">{{ session('liname_error') }}</div>
+    @endif
+    @if ($emptyCompanies->isNotEmpty())
+        <form method="POST" action="{{ route('products.liname.import') }}" class="card card-body mb-3">
+            @csrf
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <div class="flex-grow-1">
+                    <h2 class="h3 mb-1">Catálogo base LINAME 2026</h2>
+                    <div class="text-secondary">Carga 545 medicamentos y 782 variantes como borradores, sin precios ni existencias.</div>
+                </div>
+                @if (auth()->user()->company_id)
+                    <input type="hidden" name="company_id" value="{{ $emptyCompanies->first()->id }}">
+                    <strong>{{ $emptyCompanies->first()->name }}</strong>
+                @else
+                    <select name="company_id" aria-label="Empresa sin productos" required class="form-select w-auto">
+                        <option value="">Elige una empresa sin productos</option>
+                        @foreach ($emptyCompanies as $company)
+                            <option value="{{ $company->id }}">{{ $company->name }} (#{{ $company->id }})</option>
+                        @endforeach
+                    </select>
+                @endif
+                <button type="submit" class="btn btn-primary">Cargar catálogo LINAME</button>
+            </div>
+        </form>
+    @endif
     <x-ui.table-card title="Listado de productos" data-refresh-container>
         <x-slot:actions>
             @can('products.update')

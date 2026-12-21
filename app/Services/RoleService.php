@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\RoleRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -11,7 +12,9 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleService
 {
-    private const ADMIN_ROLES = ['admin', 'super_admin'];
+    public const REQUIRED_ADMIN_PERMISSIONS = ['roles.view', 'roles.edit', 'roles.assign-permissions'];
+
+    public const ADMIN_ROLES = ['admin', 'super_admin'];
 
     public function __construct(
         private readonly RoleRepository $roles
@@ -29,12 +32,11 @@ class RoleService
 
         $data['guard_name'] = $data['guard_name'] ?? 'web';
 
-        $role = $this->roles->create($data);
-        $this->syncPermissions($role, $permissions);
+        $role = DB::transaction(fn () => $this->syncPermissions($this->roles->create($data), $permissions));
 
         Log::info('Role created', ['role_id' => $role->id, 'name' => $role->name]);
 
-        return $this->roles->withUsersCount($role->refresh()->load('permissions')->loadCount('permissions'));
+        return $role;
     }
 
     public function update(Role $role, array $data): Role
@@ -42,29 +44,33 @@ class RoleService
         $permissions = $data['permissions'] ?? null;
         unset($data['permissions']);
 
-        if ($role->name === 'admin' && ($data['name'] ?? 'admin') !== 'admin') {
+        if (($data['name'] ?? $role->name) !== $role->name
+            && (in_array($role->name, self::ADMIN_ROLES, true) || in_array($data['name'], self::ADMIN_ROLES, true))) {
             throw ValidationException::withMessages([
-                'name' => 'No puedes renombrar el rol admin.',
+                'name' => 'No puedes renombrar un rol administrador del sistema.',
             ]);
         }
 
         $data['guard_name'] = $data['guard_name'] ?? $role->guard_name;
 
-        $role = $this->roles->update($role, $data);
-
-        if (is_array($permissions)) {
-            $this->syncPermissions($role, $permissions);
+        if ($data['guard_name'] !== $role->guard_name) {
+            throw ValidationException::withMessages(['guard_name' => 'El contexto de autenticación del rol no se puede cambiar.']);
         }
+        $role = DB::transaction(function () use ($role, $data, $permissions) {
+            $updated = $this->roles->update($role, $data);
+
+            return is_array($permissions) ? $this->syncPermissions($updated, $permissions) : $updated;
+        });
 
         Log::info('Role updated', ['role_id' => $role->id, 'name' => $role->name]);
 
-        return $this->roles->withUsersCount($role->refresh()->load('permissions')->loadCount('permissions'));
+        return $role;
     }
 
     public function syncPermissions(Role $role, array $permissions): Role
     {
         if (in_array($role->name, self::ADMIN_ROLES, true)) {
-            $required = ['roles.view', 'roles.edit', 'roles.assign-permissions'];
+            $required = self::REQUIRED_ADMIN_PERMISSIONS;
 
             if (count(array_intersect($required, $permissions)) !== count($required)) {
                 throw ValidationException::withMessages([
@@ -73,7 +79,7 @@ class RoleService
             }
         }
 
-        $role->syncPermissions($permissions);
+        DB::transaction(fn () => $role->syncPermissions($permissions));
         $this->forgetCache();
 
         Log::warning('Role permissions assigned', ['role_id' => $role->id, 'permissions' => $permissions]);

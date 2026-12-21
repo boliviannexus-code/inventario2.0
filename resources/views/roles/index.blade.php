@@ -2,46 +2,18 @@
 
 @section('title', 'Roles | Inventario POS')
 @section('page-title', 'Roles')
-@section('page-subtitle', 'Administracion de perfiles y permisos')
+@section('page-subtitle', 'Administración de perfiles y permisos')
 
 @section('content')
     <x-ui.table-card title="Listado de roles" data-refresh-container>
         <x-slot:actions>
             @can('roles.create')
-                <a class="btn btn-primary btn-sm" href="{{ route('roles.create') }}" data-modal-url="{{ route('roles.create') }}" data-modal-title="Nuevo rol">Nuevo rol</a>
+                <a class="btn btn-primary btn-sm" href="{{ route('roles.create') }}" data-modal-url="{{ route('roles.create') }}" data-modal-title="Nuevo rol" data-modal-size="xl">Nuevo rol</a>
             @endcan
         </x-slot:actions>
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle" data-datatable data-url="{{ route('datatables.roles') }}" data-columns-id="roles-columns" data-order='[[0,"asc"]]'>
             <thead><tr><th>Rol</th><th>Usuarios</th><th>Permisos</th><th>Creado</th><th class="text-end">Acciones</th></tr></thead>
-            <tbody>
-                @forelse ($roles as $role)
-                    <tr>
-                        <td>{{ role_label($role->name) }}</td>
-                        <td>{{ $role->users_count }}</td>
-                        <td>{{ $role->permissions_count }}</td>
-                        <td>{{ $role->created_at?->format('Y-m-d') }}</td>
-                        <td class="text-end">
-                            <a class="btn btn-outline-secondary btn-sm" href="{{ route('roles.show', $role) }}" data-modal-url="{{ route('roles.show', $role) }}" data-modal-title="Detalle de rol">Ver</a>
-                            @can('roles.edit')
-                                <a class="btn btn-outline-primary btn-sm" href="{{ route('roles.edit', $role) }}" data-modal-url="{{ route('roles.edit', $role) }}" data-modal-title="Editar rol">Editar</a>
-                            @endcan
-                            @can('roles.assign-permissions')
-                                <a class="btn btn-outline-info btn-sm" href="{{ route('roles.permissions.form', $role) }}" data-modal-url="{{ route('roles.permissions.form', $role) }}" data-modal-title="Asignar permisos">Permisos</a>
-                            @endcan
-                            @can('roles.delete')
-                                <form class="d-inline" method="POST" action="{{ route('roles.destroy', $role) }}" data-confirm-delete="Eliminar rol?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-outline-danger btn-sm" type="submit">Eliminar</button>
-                                </form>
-                            @endcan
-                        </td>
-                    </tr>
-                @empty
-                    <x-ui.empty-row colspan="5" message="No hay roles registrados." />
-                @endforelse
-            </tbody>
         </table>
-        <x-slot:footer>{{ $roles->links() }}</x-slot:footer>
+        <script type="application/json" id="roles-columns">[{"data":"name","name":"name"},{"data":"users_count","searchable":false},{"data":"permissions_count","searchable":false},{"data":"created_at","name":"created_at"},{"data":"actions","orderable":false,"searchable":false}]</script>
     </x-ui.table-card>
 @endsection

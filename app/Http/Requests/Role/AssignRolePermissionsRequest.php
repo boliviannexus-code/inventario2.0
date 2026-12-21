@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Role;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AssignRolePermissionsRequest extends FormRequest
 {
@@ -15,7 +16,7 @@ class AssignRolePermissionsRequest extends FormRequest
     {
         return [
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['exists:permissions,name'],
+            'permissions.*' => ['string', 'distinct', Rule::exists('permissions', 'name')->where('guard_name', ($this->route('role')?->guard_name ?? 'web'))],
         ];
     }
 }

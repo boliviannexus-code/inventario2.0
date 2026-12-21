@@ -103,6 +103,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('reports', [ReportController::class, 'index'])->middleware('permission:reports.view')->name('reports.index');
     Route::get('reports/print', [ReportController::class, 'print'])->middleware('permission:reports.view')->name('reports.print');
     Route::prefix('datatables')->name('datatables.')->group(function (): void {
+        Route::get('roles', [AdminDataTableController::class, 'roles'])->name('roles');
+        Route::get('permissions', [AdminDataTableController::class, 'permissions'])->name('permissions');
         Route::get('products', [AdminDataTableController::class, 'products'])->name('products');
         Route::get('product-presentations', [AdminDataTableController::class, 'productPresentations'])->name('product-presentations');
         Route::get('categories', [AdminDataTableController::class, 'categories'])->name('categories');
@@ -127,6 +129,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('prices', [PriceController::class, 'index'])->name('prices.index');
         Route::post('prices/{product}', [PriceController::class, 'calculate'])->name('prices.calculate');
     });
+    Route::post('products/liname', [ProductController::class, 'importLiname'])->name('products.liname.import');
     Route::get('products/lookup', [ProductController::class, 'lookup'])->name('products.lookup');
     Route::get('products/{product}/variants', [ProductController::class, 'variants'])->name('products.variants');
     Route::patch('products/{product}/variants/{variant}', [ProductController::class, 'setVariantStatus'])->name('products.variants.status');
@@ -157,13 +160,9 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('{role}/permissions', [RoleController::class, 'assignPermissions'])->middleware('permission:roles.assign-permissions')->name('permissions');
         Route::delete('{role}', [RoleController::class, 'destroy'])->middleware('permission:roles.delete')->name('destroy');
     });
-    Route::resource('permissions', PermissionController::class)->middleware([
-        'index' => 'permission:permissions.view',
-        'show' => 'permission:permissions.view',
-        'create' => 'permission:permissions.create',
-        'store' => 'permission:permissions.create',
-        'edit' => 'permission:permissions.edit',
-        'update' => 'permission:permissions.edit',
-        'destroy' => 'permission:permissions.delete',
-    ]);
+    Route::resource('permissions', PermissionController::class)
+        ->middlewareFor(['index', 'show'], 'permission:permissions.view')
+        ->middlewareFor(['create', 'store'], 'permission:permissions.create')
+        ->middlewareFor(['edit', 'update'], 'permission:permissions.edit')
+        ->middlewareFor(['destroy'], 'permission:permissions.delete');
 });

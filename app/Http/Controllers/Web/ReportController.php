@@ -8,9 +8,11 @@ use App\Models\InventoryMovement;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Warehouse;
+use App\Services\Reports\InventoryPdf;
 use App\Support\CompanyContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -47,23 +49,30 @@ class ReportController extends Controller
         ]);
     }
 
-    public function print(Request $request): View
+    public function print(Request $request): Response
     {
         $this->authorizeReports($request);
 
         $filters = $this->filters($request);
-        $reportType = $this->reportType($request);
-        $warehouses = CompanyContext::scope(Warehouse::query()->orderBy('name'))->get(['id', 'name']);
+        $type = $this->reportType($request);
+        $warehouse = $filters['warehouse_id']
+            ? CompanyContext::scope(Warehouse::query())->findOrFail($filters['warehouse_id'])
+            : null;
 
-        return view('reports.print', [
-            'filters' => $filters,
-            'reportType' => $reportType,
-            'reportTypes' => self::REPORT_TYPES,
-            'reportTitle' => self::REPORT_TYPES[$reportType],
-            'selectedWarehouse' => $filters['warehouse_id'] ? $warehouses->firstWhere('id', $filters['warehouse_id']) : null,
-            'company' => CompanyContext::activeCompany($request->user()),
-            'generatedBy' => $request->user(),
-            ...$this->reportData($reportType, $filters),
+        $pdf = new InventoryPdf;
+        $content = $pdf->generate(
+            CompanyContext::activeCompany($request->user()),
+            self::REPORT_TYPES[$type],
+            $filters,
+            $warehouse?->name ?? 'Todos',
+            $request->user()->name,
+            $this->reportData($type, $filters + ['full' => true]),
+        );
+
+        return response($content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="reporte-'.$type.'-'.now()->format('Y-m-d').'.pdf"',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
@@ -166,7 +175,7 @@ class ReportController extends Controller
             ->where('sales.status', 'completed')
             ->groupBy('sale_details.product_id', 'products.name')
             ->orderByDesc(DB::raw('SUM(sale_details.subtotal)'))
-            ->limit(10)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(10))
             ->get([
                 'products.name',
                 DB::raw('SUM(sale_details.quantity) as units'),
@@ -186,7 +195,7 @@ class ReportController extends Controller
             ->where('purchases.status', 'completed')
             ->groupBy('purchase_details.product_id', 'products.name')
             ->orderByDesc(DB::raw('SUM(purchase_details.subtotal)'))
-            ->limit(10)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(10))
             ->get([
                 'products.name',
                 DB::raw('SUM(purchase_details.quantity) as units'),
@@ -209,7 +218,7 @@ class ReportController extends Controller
             ->groupBy('warehouses.name', 'products.name')
             ->orderBy('warehouses.name')
             ->orderBy('products.name')
-            ->limit(50)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(50))
             ->get();
     }
 
@@ -223,7 +232,7 @@ class ReportController extends Controller
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->whereHas('pointOfSale', fn ($pointOfSale) => $pointOfSale->where('company_id', $companyId)))
             ->when($filters['warehouse_id'], fn ($query, $warehouseId) => $query->whereHas('pointOfSale', fn ($pointOfSale) => $pointOfSale->where('warehouse_id', $warehouseId)))
             ->latest('opened_at')
-            ->limit(20)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(20))
             ->get();
     }
 
@@ -233,7 +242,7 @@ class ReportController extends Controller
             ->with(['warehouse', 'user'])
             ->where('status', 'voided')
             ->latest('sale_date')
-            ->limit(20)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(20))
             ->get();
     }
 
@@ -243,7 +252,7 @@ class ReportController extends Controller
             ->with(['warehouse', 'supplier', 'manufacturer', 'user'])
             ->where('status', 'voided')
             ->latest('purchase_date')
-            ->limit(20)
+            ->unless($filters['full'] ?? false, fn ($query) => $query->limit(20))
             ->get();
     }
 

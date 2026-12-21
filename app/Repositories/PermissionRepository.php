@@ -15,12 +15,17 @@ class PermissionRepository
             ->paginate($perPage);
     }
 
-    public function allGroupedByModule(): Collection
+    public function allGroupedByModule(string $guard = 'web'): Collection
     {
         return Permission::query()
+            ->where('guard_name', $guard)
             ->orderBy('name')
             ->get()
-            ->groupBy(fn (Permission $permission): string => str($permission->name)->before('.')->toString());
+            ->groupBy(fn (Permission $permission): string => str($permission->name)->before('.')->toString())
+            ->sortKeysUsing(fn (string $first, string $second): int => strcasecmp(
+                permission_module_label($first),
+                permission_module_label($second),
+            ));
     }
 
     public function create(array $data): Permission

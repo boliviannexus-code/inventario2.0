@@ -20,23 +20,22 @@ class RoleController extends Controller
 {
     public function __construct(
         private readonly RoleService $roles,
-        private readonly PermissionRepository $permissions
+        private readonly PermissionRepository $permissions,
+        private readonly RoleRepository $roleRepository,
     ) {}
 
     public function index(): View
     {
         $this->authorize('viewAny', Role::class);
 
-        return view('roles.index', [
-            'roles' => $this->roles->paginate(),
-        ]);
+        return view('roles.index');
     }
 
     public function create(Request $request): View
     {
         $this->authorize('create', Role::class);
 
-        $data = ['permissionGroups' => $this->permissions->allGroupedByModule()];
+        $data = $this->accessOptions($request);
 
         if ($request->ajax()) {
             return view('roles.partials.create-form', $data);
@@ -60,7 +59,7 @@ class RoleController extends Controller
     {
         $this->authorize('view', $role);
 
-        $role = app(RoleRepository::class)
+        $role = $this->roleRepository
             ->withUsersCount($role->load('permissions')->loadCount('permissions'));
 
         if ($request->ajax()) {
@@ -76,7 +75,7 @@ class RoleController extends Controller
 
         $data = [
             'role' => $role->load('permissions'),
-            'permissionGroups' => $this->permissions->allGroupedByModule(),
+            ...$this->accessOptions($request, $role),
         ];
 
         if ($request->ajax()) {
@@ -124,7 +123,7 @@ class RoleController extends Controller
 
         $data = [
             'role' => $role->load('permissions'),
-            'permissionGroups' => $this->permissions->allGroupedByModule(),
+            ...$this->accessOptions($request, $role),
         ];
 
         return view('roles.partials.permissions-form', $data);
@@ -145,6 +144,18 @@ class RoleController extends Controller
         }
 
         return redirect()->route('roles.index')->with('success', 'Permisos del rol actualizados correctamente.');
+    }
+
+    private function accessOptions(Request $request, ?Role $role = null): array
+    {
+        if (! $request->user()->can('roles.assign-permissions')) {
+            return [];
+        }
+
+        return [
+            'permissionGroups' => $this->permissions->allGroupedByModule($role?->guard_name ?? 'web'),
+            'copyRoles' => $this->roleRepository->availableToCopy($role),
+        ];
     }
 
     private function validationFailure(Request $request, ValidationException $exception): JsonResponse|RedirectResponse

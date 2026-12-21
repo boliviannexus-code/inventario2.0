@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Branch;
+use App\Models\Company;
 use App\Models\Country;
 use App\Models\MeasurementUnit;
 use App\Models\Product;
 use App\Models\ProductPresentation;
 use App\Services\CategoryService;
 use App\Services\LinameCatalog;
+use App\Services\LinameProductImporter;
 use App\Services\ProductService;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +35,34 @@ class ProductController extends Controller
 
         return view('products.index', [
             'products' => $this->products->paginate(),
+            'emptyCompanies' => auth()->user()->can('create', Product::class)
+                ? CompanyContext::scope(Company::query(), column: 'id')
+                    ->whereDoesntHave('products', fn ($products) => $products->withTrashed())
+                    ->orderBy('name')->get(['id', 'name'])
+                : collect(),
         ]);
+    }
+
+    public function importLiname(Request $request, LinameProductImporter $importer): RedirectResponse
+    {
+        $this->authorize('viewAny', Product::class);
+        $this->authorize('create', Product::class);
+        $request->validate(['company_id' => ['required', 'integer', 'min:1']]);
+        $company = CompanyContext::scope(Company::query(), column: 'id')->findOrFail($request->integer('company_id'));
+
+        try {
+            $result = $importer->import($company->id, onlyIfEmpty: true);
+        } catch (\RuntimeException $exception) {
+            report($exception);
+
+            return to_route('products.index')->with('liname_error', 'No se pudo importar LINAME. Revisa que la categoría Medicamentos, el tipo Medicamento, las formas y las concentraciones estén activos.');
+        }
+
+        if ($result['products'] === 0) {
+            return to_route('products.index')->with('liname_error', 'La empresa ya tiene productos. Se conservó el catálogo existente.');
+        }
+
+        return to_route('products.index')->with('success', "Se cargaron {$result['products']} medicamentos y {$result['variants']} variantes en {$company->name}.");
     }
 
     public function create(Request $request): View
