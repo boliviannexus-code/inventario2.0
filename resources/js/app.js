@@ -406,7 +406,8 @@ function initTomSelects(scope = document) {
 
         new TomSelect(select, {
             allowEmptyOption: !select.matches('[data-pos-product-picker], [data-pos-variant-picker], [data-pos-presentation-picker]'),
-            create: false,
+            create: select.matches('[data-ingredient]'),
+            createFilter: input => input.trim().length > 0 && input.trim().length <= 255,
             dropdownParent: 'body',
             maxItems: select.multiple ? null : 1,
             placeholder: select.dataset.placeholder ?? 'Seleccionar',

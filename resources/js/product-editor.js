@@ -4,6 +4,7 @@ export function productEditor(scope, initSelects) {
     const root = scope.querySelector('#product-editor');
     if (!root) return;
     const form = root.closest('form');
+    const lockedLiname = root.dataset.linameLocked === '1';
     const find = selector => root.querySelector(selector);
     const field = key => form.elements.namedItem('variant[' + key + ']');
     const extras = find('[data-extras]');
@@ -32,7 +33,12 @@ export function productEditor(scope, initSelects) {
     const units = JSON.parse(root.dataset.units);
     const type = () => types[form.elements.product_type_id.value] || {};
     const set = (element, value) => {
-        if (element.tomselect) element.tomselect.setValue(String(value));
+        if (element.tomselect) {
+            if (element.matches('[data-ingredient]') && value && !element.tomselect.options[value]) {
+                element.tomselect.addOption({value: String(value), text: String(value)});
+            }
+            element.tomselect.setValue(String(value));
+        }
         else element.value = value;
     };
     const categories = JSON.parse(root.dataset.categories);
@@ -108,14 +114,19 @@ export function productEditor(scope, initSelects) {
         medicines = [];
         try {
             medicines = await lookup({ liname: 1 });
-            for (const name of new Set(medicines.map(row => row[0]))) {
-                find('#ingredients').append(new Option(name, name));
-            }
-            components().forEach(row => suggest(row, false));
+            components().forEach(row => {
+                populateIngredients(row);
+                suggest(row, false);
+            });
         } catch {
             medicines = null;
             find('#barcode-status').textContent = 'LINAME no disponible. Puedes completar los datos manualmente.';
         }
+    }
+    function populateIngredients(row) {
+        const control = row.querySelector('[data-ingredient]').tomselect;
+        if (!control) return;
+        control.addOptions([...new Set((medicines || []).map(item => item[0]))].map(name => ({value: name, text: name})));
     }
     const clear = row => {
         row.querySelectorAll('input, select').forEach(el => set(el, el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''));
@@ -131,7 +142,8 @@ export function productEditor(scope, initSelects) {
         find('#components').append(row);
         renumber();
         initSelects(row);
-        row.querySelector('input').focus();
+        populateIngredients(row);
+        row.querySelector('[data-ingredient]').tomselect?.focus();
         refresh();
     };
     root.addEventListener('click', event => {
@@ -157,7 +169,14 @@ export function productEditor(scope, initSelects) {
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
         show('#fraction-toggle', allowed);
-        if (medicine) loadMedicines();
+        if (medicine && !lockedLiname) loadMedicines();
+        if (lockedLiname) {
+            components().forEach(row => {
+                row.querySelector('[data-ingredient]').tomselect?.lock();
+                row.querySelector('[data-strength]').tomselect?.lock();
+            });
+            field('pharmaceutical_form_id').tomselect?.lock();
+        }
         for (const key of ['batch','expiration']) {
             const required = current['requires_' + key];
             if (changed === form.elements.product_type_id || required) field(key).checked = !!required;
@@ -233,7 +252,7 @@ export function productEditor(scope, initSelects) {
                     result.components.forEach((item, i) => {
                         if (i >= components().length) find('#add-component').click();
                         const row = components()[i];
-                        row.querySelector('[data-ingredient]').value = item.ingredient;
+                        set(row.querySelector('[data-ingredient]'), item.ingredient);
                         set(row.querySelector('[data-strength]'), item.strength || '');
                         row.querySelector('[data-atq]').value = item.atq || '';
                         suggest(row, false);

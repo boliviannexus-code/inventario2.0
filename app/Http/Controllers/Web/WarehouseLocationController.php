@@ -74,6 +74,10 @@ class WarehouseLocationController extends Controller
             'detail.max' => 'El detalle admite hasta 2000 caracteres.',
         ]);
 
+        if ($location->exists && \App\Models\VariantBranch::where('warehouse_location_id', $location->id)->where('location_level', '>', $data['levels'])->exists()) {
+            throw ValidationException::withMessages(['levels' => 'Hay productos asignados a niveles superiores. Reasígnalos antes de reducir los niveles.']);
+        }
+
         try {
             DB::transaction(fn () => $location->fill($data)->save());
         } catch (UniqueConstraintViolationException $e) {

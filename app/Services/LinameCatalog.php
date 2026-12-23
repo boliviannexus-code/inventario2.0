@@ -25,9 +25,12 @@ class LinameCatalog
     public function references(): array
     {
         $references = [];
-        foreach ($this->rows() as [$code, , $form, , $atq, $details]) {
+        foreach ($this->rows() as [$code, $ingredient, $form, $strength, $atq, $details]) {
             $references[$code] = $details + [
                 'atq' => $atq,
+                'ingredient' => $ingredient,
+                'form' => $this->formName($form),
+                'strength' => $strength,
                 'original_form' => $this->formName($form) !== $form ? $form : null,
                 'review' => ! preg_match('/^[A-Z][0-9]{4}$/D', $code) || ! preg_match('/^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$/D', $atq),
             ];

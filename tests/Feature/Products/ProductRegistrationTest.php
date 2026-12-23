@@ -52,16 +52,23 @@ class ProductRegistrationTest extends TestCase
     public function test_registration_purchase_link_update_and_duplicate_rollback(): void
     {
         $data = $this->setupForm();
+        $this->get(route('products.create'))->assertOk()->assertSee('data-ingredient data-tom-select', false);
         $company = auth()->user()->company;
         $branch = Branch::factory()->for($company)->create();
         $warehouse = Warehouse::factory()->for($branch)->create();
         $location = $warehouse->locations()->create(['name' => 'A', 'levels' => 1]);
-        $data['variant']['branches'] = [['branch_id' => $branch->id, 'warehouse_location_id' => $location->id, 'minimum' => 2]];
+        $data['variant']['branches'] = [['branch_id' => $branch->id, 'warehouse_location_id' => $location->id, 'location_level' => 1, 'minimum' => 2]];
+        $invalid = $data;
+        $invalid['variant']['branches'][0]['location_level'] = 2;
+        $this->post(route('products.store'), $invalid)->assertSessionHasErrors('variant');
+        $invalid['variant']['branches'][0]['location_level'] = null;
+        $this->post(route('products.store'), $invalid)->assertSessionHasErrors('variant');
         $this->post(route('products.store'), $data + ['income' => 1])->assertSessionHasNoErrors()->assertRedirect();
         $product = Product::sole();
         $variant = $product->variants()->sole();
         $this->assertTrue((bool) $variant->ready);
         $this->assertSame(2, $variant->settings()->sole()->minimum);
+        $this->assertSame(1, $variant->settings()->sole()->location_level);
         $this->assertEqualsCanonicalizing([1, 10, 100], $variant->packs->pluck('units_per_package')->all());
         $this->assertEquals(25, $variant->packs->firstWhere('kind', 'blister')->sale_price);
         $box = $variant->packs->firstWhere('kind', 'box');

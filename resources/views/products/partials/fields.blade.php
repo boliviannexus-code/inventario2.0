@@ -1,4 +1,5 @@
 @php
+    $lockedLiname = filled($variant?->liname_code);
     $currentCategory = $categories[$product?->category_id ?? 0] ?? null;
     $selectedParent = old('category_id',$currentCategory['parent'] ?? $product?->category_id);
     $selectedChildren = (array) old('subcategory_ids', $product?->subcategoryIds() ?? []);
@@ -13,7 +14,7 @@
 @if($duplicate)
     <div class="alert alert-info">Revisa la copia antes de guardarla. Se generará un nuevo SKU. No se copian existencias, códigos de barras ni listas de precios especiales.</div>
 @endif
-<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}"
+<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}" data-liname-locked="{{ (int) $lockedLiname }}"
      data-categories="{{ json_encode(array_values($categories)) }}"
      data-types="{{ $types->keyBy('id')->toJson() }}" data-units="{{ $units->pluck('abbreviation','id')->toJson() }}">
     <input type="hidden" name="variant[id]" value="{{ old('variant.id', $new ? null : $variant?->id) }}">
@@ -74,12 +75,14 @@
     @include('products.partials.liname')
     <fieldset data-medicine hidden class="mt-3">
         <legend class="h4">Composición del medicamento</legend>
-        <datalist id="ingredients"></datalist>
         <div id="components">
-            @foreach(old('variant.components',$variant?->components->toArray() ?: [[]]) as $i=>$component)
+            @foreach($lockedLiname ? ($variant->components->toArray() ?: [[]]) : old('variant.components',$variant?->components->toArray() ?: [[]]) as $i=>$component)
                 <div class="row g-2 mb-2" data-component>
                     <label class="col-md-4"><span class="form-label">Principio activo</span>
-                        <input list="ingredients" class="form-control" name="variant[components][{{ $i }}][ingredient]" value="{{ $component['ingredient'] ?? '' }}" data-ingredient>
+                        <select class="form-select" name="variant[components][{{ $i }}][ingredient]" data-ingredient data-tom-select data-placeholder="Buscar o escribir principio activo">
+                            <option value="">Seleccionar</option>
+                            @if(filled($component['ingredient'] ?? null))<option value="{{ $component['ingredient'] }}" selected>{{ $component['ingredient'] }}</option>@endif
+                        </select>
                     </label>
                     <input type="hidden" data-atq name="variant[components][{{ $i }}][atq]" value="{{ $component['atq'] ?? '' }}">
                     <div class="col-md-3"><label class="form-label">Concentración</label>
@@ -88,18 +91,18 @@
                             @foreach($concentrations as $entry)<option value="{{ $entry->id }}" @selected(($component['concentration_id'] ?? null)==$entry->id)>{{ $entry->name }}</option>@endforeach
                         </select>
                     </div>
-                    <div class="col-md-4"><label class="form-label">Opciones LINAME</label><select class="form-select" data-suggestions><option>Seleccionar combinación</option></select></div>
-                    <div class="col-md-1 align-self-end"><button class="btn btn-outline-secondary" type="button" data-remove aria-label="Quitar componente">×</button></div>
+                    <div class="col-md-4" @if($lockedLiname) hidden @endif><label class="form-label">Opciones LINAME</label><select class="form-select" data-suggestions><option>Seleccionar combinación</option></select></div>
+                    <div class="col-md-1 align-self-end" @if($lockedLiname) hidden @endif><button class="btn btn-outline-secondary" type="button" data-remove aria-label="Quitar componente">×</button></div>
                 </div>
             @endforeach
         </div>
         <div class="row g-2 align-items-end">
-            <div class="col-md-4"><button class="btn btn-link" type="button" id="add-component">+ Agregar principio activo</button></div>
+            <div class="col-md-4" @if($lockedLiname) hidden @endif><button class="btn btn-link" type="button" id="add-component">+ Agregar principio activo</button></div>
             <div class="col-md-4">
                 <label class="form-label">Forma farmacéutica</label>
                 <select class="form-select" name="variant[pharmaceutical_form_id]" data-tom-select>
                     <option value="">Seleccionar</option>
-                    @foreach($forms as $entry)<option value="{{ $entry->id }}" @selected($value('pharmaceutical_form_id')==$entry->id)>{{ $entry->name }}</option>@endforeach
+                    @foreach($forms as $entry)<option value="{{ $entry->id }}" @selected(($lockedLiname ? $variant->pharmaceutical_form_id : $value('pharmaceutical_form_id'))==$entry->id)>{{ $entry->name }}</option>@endforeach
                 </select>
             </div>
             <label class="col-md-4"><span class="form-label">Condición de dispensación</span>
@@ -151,16 +154,19 @@
             @php($setting=$variant?->settings->firstWhere('branch_id',$branch->id))
             <div class="row g-2 align-items-end mb-2">
                 <input type="hidden" name="variant[branches][{{ $i }}][branch_id]" value="{{ $branch->id }}">
-                <div class="col-md-6"><label class="form-label">Ubicación predeterminada · {{ $branch->name }}</label>
-                    <select class="form-select" name="variant[branches][{{ $i }}][warehouse_location_id]" data-tom-select>
+                <div class="col-md-5"><label class="form-label">Ubicación predeterminada · {{ $branch->name }}</label>
+                    <select class="form-select" name="variant[branches][{{ $i }}][warehouse_location_id]" data-location-select data-tom-select>
                         <option value="">Sin asignar</option>
                         @foreach($branch->warehouses as $warehouse)
                             @foreach($warehouse->locations as $location)
-                                <option value="{{ $location->id }}" @selected(old("variant.branches.$i.warehouse_location_id",$setting?->warehouse_location_id)==$location->id)>{{ $warehouse->name }} · {{ $location->name }}</option>
+                                <option value="{{ $location->id }}" data-levels="{{ $location->levels }}" @selected(old("variant.branches.$i.warehouse_location_id",$setting?->warehouse_location_id)==$location->id)>{{ $warehouse->name }} · {{ $location->name }}</option>
                             @endforeach
                         @endforeach
                     </select>
                 </div>
+                <label class="col-md-2"><span class="form-label">Nivel</span>
+                    <input class="form-control" type="number" min="1" name="variant[branches][{{ $i }}][location_level]" value="{{ old("variant.branches.$i.location_level",$setting?->location_level) }}" data-location-level>
+                </label>
                 <label class="col-md-3"><span class="form-label">Stock mínimo</span>
                     <input class="form-control" type="number" min="0" name="variant[branches][{{ $i }}][minimum]" value="{{ old("variant.branches.$i.minimum",$setting?->minimum) }}">
                 </label>
@@ -181,3 +187,19 @@
     <p class="text-danger" role="alert"></p>
     <div class="d-flex gap-2"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn btn-primary" data-save>Crear</button></div>
 </dialog>
+
+<script>
+document.querySelectorAll('[data-location-select]').forEach(select => {
+    const level = select.closest('.row').querySelector('[data-location-level]');
+    function updateLevel() {
+        const option = select.selectedOptions[0];
+        const count = option?.dataset.levels;
+        level.required = !!count;
+        level.disabled = !count;
+        if (count) level.max = count;
+        else { level.value = ''; level.removeAttribute('max'); }
+    }
+    select.addEventListener('change', updateLevel);
+    updateLevel();
+});
+</script>

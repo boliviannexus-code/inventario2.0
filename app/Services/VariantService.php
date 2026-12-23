@@ -45,9 +45,10 @@ class VariantService
             'barcode' => 'nullable|string|max:128',
             'prices' => 'array|list|max:100', 'prices.*' => 'array:name,kind,price',
             'prices.*.kind' => 'required|in:base,box,blister,purchase', 'prices.*.name' => $text, 'prices.*.price' => $money,
-            'branches' => 'array', 'branches.*' => 'array:branch_id,warehouse_location_id,minimum,maximum,reorder',
+            'branches' => 'array', 'branches.*' => 'array:branch_id,warehouse_location_id,location_level,minimum,maximum,reorder',
             'branches.*.branch_id' => ['required', 'integer', 'distinct', $catalog('branches')],
             'branches.*.warehouse_location_id' => 'nullable|integer',
+            'branches.*.location_level' => 'nullable|integer|min:1',
             'branches.*.minimum' => $count, 'branches.*.maximum' => $count, 'branches.*.reorder' => $count,
         ];
         foreach (['batch', 'expiration', 'fractional'] as $key) {
@@ -79,6 +80,11 @@ class VariantService
             $variant = empty($data['new']) ? $default : null;
         }
         $variant ??= $product->variants()->make(['is_default' => ! $default, 'company_id' => $company]);
+        $lockedLiname = $variant->exists && filled($variant->liname_code);
+        if ($lockedLiname) {
+            $data['pharmaceutical_form_id'] = $variant->pharmaceutical_form_id;
+            $data['components'] = $variant->components()->get()->map->only(['ingredient', 'concentration_id', 'atq'])->all();
+        }
         $variant->name = $data['name'] ?? ($variant->is_default ? 'Principal' : null);
         $this->check(filled($variant->name), 'Indica el nombre de la variante.');
         $variant->sku = $data['sku'] ?? $variant->sku ?? 'P-'.strtoupper(Str::random(12));
@@ -106,8 +112,10 @@ class VariantService
         $this->check($components->unique(fn ($row) => mb_strtolower($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
         $variant->ready = $variant->readyForSale($type, $data['price'] ?? 0, $data['base_id'] ?? null, $components);
         $variant->save();
-        $variant->components()->delete();
-        $variant->components()->createMany($components);
+        if (! $lockedLiname) {
+            $variant->components()->delete();
+            $variant->components()->createMany($components);
+        }
         if ($inventory) {
             $this->branches($variant, $data['branches'] ?? []);
         } else {
@@ -126,9 +134,13 @@ class VariantService
     {
         foreach ($rows as $row) {
             if ($id = $row['warehouse_location_id'] ?? null) {
-                $this->check(WarehouseLocation::whereKey($id)->whereHas('warehouse', fn ($q) => $q
-                    ->where('company_id', $variant->company_id)->where('branch_id', $row['branch_id'])->where('is_active', true))->exists(),
-                    'La ubicación no pertenece a la sucursal.');
+                $location = WarehouseLocation::whereKey($id)->whereHas('warehouse', fn ($q) => $q
+                    ->where('company_id', $variant->company_id)->where('branch_id', $row['branch_id'])->where('is_active', true))->first();
+                $this->check((bool) $location, 'La ubicación no pertenece a la sucursal.');
+                $this->check(isset($row['location_level']) && $row['location_level'] <= $location->levels, 'Selecciona un nivel válido para la ubicación.');
+            } else {
+                $this->check(empty($row['location_level']), 'Selecciona una ubicación para indicar el nivel.');
+                $row['location_level'] = null;
             }
             $saved = $variant->settings()->where('branch_id', $row['branch_id'])->first();
             if ($saved) {

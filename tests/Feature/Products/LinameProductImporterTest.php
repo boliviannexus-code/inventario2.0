@@ -9,6 +9,7 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\CompanyService;
 use App\Services\LinameProductImporter;
+use App\Services\VariantService;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\LinameProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,6 +77,20 @@ class LinameProductImporterTest extends TestCase
         }
         $this->actingAs($user)->get(route('products.show', $medicine->product))->assertOk()->assertSee('N0208');
         $this->get(route('products.edit', [$medicine->product, 'variant' => $medicine->id]))->assertOk()->assertSee('N0208');
+        $page = $this->get(route('products.edit', [$medicine->product, 'variant' => $medicine->id]));
+        $page->assertSee('data-liname-locked="1"', false)->assertDontSee('Los datos guardados difieren');
+        $formId = $medicine->pharmaceutical_form_id;
+        $original = $medicine->components->sole()->only(['ingredient', 'concentration_id', 'atq']);
+        $differentForm = PharmaceuticalForm::whereCompanyId($company->id)->where('id', '!=', $formId)->firstOrFail();
+        app(VariantService::class)->save($medicine->product, [
+            'id' => $medicine->id, 'name' => 'Nombre editable', 'pharmaceutical_form_id' => $differentForm->id,
+            'components' => [['ingredient' => 'Otro', 'concentration_id' => $original['concentration_id'], 'atq' => 'OTRO']],
+        ]);
+        $this->assertSame('Nombre editable', $medicine->refresh()->name);
+        $this->assertSame($formId, $medicine->pharmaceutical_form_id);
+        $this->assertSame($original, $medicine->components()->sole()->only(['ingredient', 'concentration_id', 'atq']));
+        $medicine->components()->update(['ingredient' => 'Modificado antes del bloqueo']);
+        $this->get(route('products.edit', [$medicine->product, 'variant' => $medicine->id]))->assertOk()->assertSee('Los datos guardados difieren');
         $this->getJson(route('datatables.products', ['columns' => [['data' => 'liname', 'name' => 'liname', 'searchable' => 'true']], 'search' => ['value' => 'N0208']]))
             ->assertOk()->assertJsonMissingPath('error')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $medicine->product_id);
     }
