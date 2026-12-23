@@ -1,5 +1,6 @@
 @php
-    $lockedLiname = filled($variant?->liname_code);
+    $sharedFormulation = collect($formulations)->firstWhere('id', $variant?->medicine_formulation_id);
+    $lockedLiname = ! $new && (filled($variant?->liname_code) || filled($sharedFormulation['liname_code'] ?? null));
     $currentCategory = $categories[$product?->category_id ?? 0] ?? null;
     $selectedParent = old('category_id',$currentCategory['parent'] ?? $product?->category_id);
     $selectedChildren = (array) old('subcategory_ids', $product?->subcategoryIds() ?? []);
@@ -14,13 +15,39 @@
 @if($duplicate)
     <div class="alert alert-info">Revisa la copia antes de guardarla. Se generará un nuevo SKU. No se copian existencias, códigos de barras ni listas de precios especiales.</div>
 @endif
-<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}" data-liname-locked="{{ (int) $lockedLiname }}"
+<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}" data-liname-locked="{{ (int) $lockedLiname }}" data-formulations="{{ json_encode($formulations) }}" data-wizard-initial="{{ max(1, min(4, (int) request('step', 1))) }}"
      data-categories="{{ json_encode(array_values($categories)) }}"
      data-types="{{ $types->keyBy('id')->toJson() }}" data-units="{{ $units->pluck('abbreviation','id')->toJson() }}">
     <input type="hidden" name="variant[id]" value="{{ old('variant.id', $new ? null : $variant?->id) }}">
     <input type="hidden" name="variant[new]" value="{{ (int)old('variant.new',$new) }}">
+    <section class="medicine-wizard" data-medicine-wizard hidden aria-label="Registro de medicamento">
+        <div class="medicine-wizard__top">
+            <div>
+                <span class="medicine-wizard__eyebrow"><i class="ti ti-pill" aria-hidden="true"></i> Registro de medicamento</span>
+                <h2 class="medicine-wizard__title">{{ $product ? $product->name : 'Un paso a la vez' }}</h2>
+                <p class="medicine-wizard__intro">Organiza el medicamento, su presentación y sus datos de venta.</p>
+            </div>
+            <span class="medicine-wizard__counter" data-wizard-counter aria-live="polite">Paso 1 de 4</span>
+        </div>
+        <div class="medicine-wizard__progress" role="progressbar" aria-label="Paso actual" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" data-wizard-progress>
+            <span data-wizard-progress-fill></span>
+        </div>
+        <nav class="medicine-wizard__steps" aria-label="Etapas del medicamento">
+            @foreach([
+                ['Medicamento', 'Datos generales', 'ti-pill'],
+                ['Forma y concentración', 'Composición', 'ti-flask'],
+                ['Producto comercial', 'Marca y laboratorio', 'ti-building-factory-2'],
+                ['Inventario y precio', 'Existencias y venta', 'ti-packages'],
+            ] as $step => [$label, $hint, $icon])
+                <button type="button" class="medicine-wizard__step" data-wizard-button="{{ $step + 1 }}">
+                    <span class="medicine-wizard__step-icon"><i class="ti {{ $icon }}" aria-hidden="true"></i></span>
+                    <span class="medicine-wizard__step-text"><span class="medicine-wizard__step-number">{{ $step + 1 }} / 4</span><strong>{{ $label }}</strong><small>{{ $hint }}</small></span>
+                </button>
+            @endforeach
+        </nav>
+    </section>
     <div class="row g-2">
-        <div class="col-md-3">
+        <div class="col-md-3" data-wizard-stage="1">
             <label class="form-label" for="product_type_id">Tipo de producto</label>
             <select class="form-select" name="product_type_id" id="product_type_id" data-tom-select required>
                 @foreach ($types as $type)
@@ -28,15 +55,15 @@
                 @endforeach
             </select>
         </div>
-        <label class="col-md-3"><span class="form-label">Código de barras</span>
-            <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$duplicate ? null : $base?->codes->first()?->code) }}" placeholder="Escanear o escribir" autofocus>
+        <label class="col-md-3" data-wizard-stage="3"><span class="form-label">Código de barras</span>
+            <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$duplicate ? null : $base?->codes->first()?->code) }}" placeholder="Escanear o escribir">
             <span class="form-hint" id="barcode-status" role="status"></span>
         </label>
-        <label class="col-md-6"><span class="form-label">Nombre comercial del producto</span>
+        <label class="col-md-6" data-wizard-stage="1"><span class="form-label">Nombre del medicamento o producto</span>
             <input class="form-control" name="name" value="{{ old('name',$product?->name) }}" required maxlength="255">
         </label>
         @foreach (['category_id'=>['Categoría',$selectedParent],'subcategory_id'=>['Subcategorías',json_encode($selectedChildren)]] as $field=>[$label,$selected])
-            <div class="col-md-3">
+            <div class="col-md-3" data-wizard-stage="1">
                 <label for="{{ $field }}" class="form-label">{{ $label }}</label>
                 <div class="d-flex gap-1">
                     @if($field === 'category_id')
@@ -51,9 +78,93 @@
                 </div>
             </div>
         @endforeach
+        <label class="col-md-3" data-medicine data-wizard-stage="1" hidden><span class="form-label">Condición de dispensación</span>
+            <select name="variant[dispensing]" class="form-select">
+                <option value="">Seleccionar</option>
+                @foreach(\App\Models\ProductVariant::DISPENSING_OPTIONS as $condition)
+                    <option value="{{ $condition }}" @selected($value('dispensing') === $condition)>{{ $condition }}</option>
+                @endforeach
+            </select>
+        </label>
+        <fieldset data-medicine hidden class="col-12 product-medicine-composition">
+        <legend class="visually-hidden">Composición del medicamento</legend>
+        <div class="medicine-composition-layout">
+            <section class="medicine-existing-forms mb-3" data-wizard-stage="2" aria-labelledby="existing-medicine-forms">
+                <h3 id="existing-medicine-forms" class="h4 mb-1">Formas y concentraciones registradas</h3>
+                @if(!$product)
+                    <p class="text-secondary mb-0">Guarda el medicamento para consultar sus formas y concentraciones registradas.</p>
+                @elseif($existingMedicineVariants->isEmpty())
+                    <p class="text-secondary mb-0">Este medicamento todavía no tiene formas y concentraciones registradas.</p>
+                @else
+                    <p class="text-secondary small mb-2">Consulta las opciones de este medicamento. Guarda los cambios antes de abrir otra.</p>
+                    <div class="list-group">
+                        @foreach($existingMedicineVariants as $existing)
+                            @php($currentForm = !$new && $variant?->id === $existing->id)
+                            <div class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div>
+                                    <strong>{{ $existing->form?->name ?? 'Forma sin configurar' }}</strong>
+                                    <span class="text-secondary"> · {{ $existing->components->map(fn ($component) => trim($component->ingredient.' '.$component->concentration?->name))->filter()->implode(' + ') ?: 'Concentración sin configurar' }}</span>
+                                    <div class="small text-secondary">{{ $existing->name }}</div>
+                                </div>
+                                @if($currentForm)
+                                    <span class="badge bg-primary-lt">Actual</span>
+                                @else
+                                    <a class="btn btn-outline-primary btn-sm" href="{{ route('products.edit', array_filter(['product' => $product->id, 'variant' => $existing->id, 'step' => 2, 'manage' => request()->boolean('manage') ? 1 : null])) }}">Abrir</a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        <div class="medicine-formulation-editor">
+        <h3 class="h4 mb-3" data-wizard-stage="2">Editar forma y concentración</h3>
+        <div class="mb-3" data-wizard-stage="2">
+            <label class="form-label">Usar formulación existente</label>
+            <select class="form-select" name="variant[medicine_formulation_id]" data-formulation data-tom-select data-placeholder="Buscar medicamento, forma o concentración">
+                <option value="">Crear o editar formulación</option>
+                @foreach($formulations as $formulation)
+                    <option value="{{ $formulation['id'] }}" @selected(old('variant.medicine_formulation_id', $lockedLiname ? $variant?->medicine_formulation_id : null) == $formulation['id'])>{{ $formulation['label'] }}</option>
+                @endforeach
+            </select>
+            <div class="form-hint">Selecciona una formulación para reutilizarla con otro laboratorio o marca.</div>
+        </div>
+        <div id="components">
+            @foreach($lockedLiname ? ($variant->components->toArray() ?: [[]]) : old('variant.components',$variant?->components->toArray() ?: [[]]) as $i=>$component)
+                <div class="row g-2 mb-2" data-component>
+                    <label class="col-md-4" data-wizard-stage="1"><span class="form-label">Principio activo</span>
+                        <select class="form-select" name="variant[components][{{ $i }}][ingredient]" data-ingredient data-tom-select data-placeholder="Buscar o escribir principio activo">
+                            <option value="">Seleccionar</option>
+                            @if(filled($component['ingredient'] ?? null))<option value="{{ $component['ingredient'] }}" selected>{{ $component['ingredient'] }}</option>@endif
+                        </select>
+                    </label>
+                    <input type="hidden" data-atq name="variant[components][{{ $i }}][atq]" value="{{ $component['atq'] ?? '' }}">
+                    <div class="col-md-3" data-wizard-stage="2"><label class="form-label">Concentración</label>
+                        <select class="form-select" data-strength data-tom-select name="variant[components][{{ $i }}][concentration_id]">
+                            <option value="">Seleccionar</option>
+                            @foreach($concentrations as $entry)<option value="{{ $entry->id }}" @selected(($component['concentration_id'] ?? null)==$entry->id)>{{ $entry->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4" data-wizard-stage="2" @if($lockedLiname) hidden @endif><label class="form-label">Opciones LINAME</label><select class="form-select" data-suggestions><option>Seleccionar combinación</option></select></div>
+                    <div class="col-md-1 align-self-end" data-wizard-stage="1" @if($lockedLiname) hidden @endif><button class="btn btn-outline-secondary" type="button" data-remove aria-label="Quitar componente">×</button></div>
+                </div>
+            @endforeach
+        </div>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4" data-wizard-stage="1" @if($lockedLiname) hidden @endif><button class="btn btn-link" type="button" id="add-component">+ Agregar principio activo</button></div>
+            <div class="col-md-4" data-wizard-stage="2">
+                <label class="form-label">Forma farmacéutica</label>
+                <select class="form-select" name="variant[pharmaceutical_form_id]" data-tom-select>
+                    <option value="">Seleccionar</option>
+                    @foreach($forms as $entry)<option value="{{ $entry->id }}" @selected(($lockedLiname ? $variant->pharmaceutical_form_id : $value('pharmaceutical_form_id'))==$entry->id)>{{ $entry->name }}</option>@endforeach
+                </select>
+            </div>
+        </div>
+        </div>
+        </div>
+    </fieldset>
         @foreach (['brand'=>['Marca comercial','brands',$brands],'manufacturer'=>['Fabricante o laboratorio','manufacturers',$manufacturers]] as $key=>[$label,$route,$entries])
             @php($field=$key.'_id')
-            <div class="col-md-3">
+            <div class="col-md-3" data-wizard-stage="3">
                 <label for="{{ $field }}" class="form-label">{{ $label }}</label>
                 <div class="d-flex gap-1">
                     <select id="{{ $field }}" name="{{ $field }}" class="form-select flex-fill w-100" data-tom-select>
@@ -68,53 +179,12 @@
                 </div>
             </div>
         @endforeach
-        <label class="col-md-4"><span class="form-label">{{ !$product ? 'Variante principal' : ($new ? 'Nueva variante' : 'Nombre de variante') }}</span>
+        <label class="col-md-4" data-wizard-stage="2"><span class="form-label">{{ !$product ? 'Variante principal' : ($new ? 'Nueva variante' : 'Nombre de variante') }}</span>
             <input class="form-control" name="variant[name]" maxlength="100" value="{{ $value('name') }}" placeholder="{{ $product ? 'Ej. sabor limón' : 'Principal' }}">
         </label>
     </div>
     @include('products.partials.liname')
-    <fieldset data-medicine hidden class="mt-3">
-        <legend class="h4">Composición del medicamento</legend>
-        <div id="components">
-            @foreach($lockedLiname ? ($variant->components->toArray() ?: [[]]) : old('variant.components',$variant?->components->toArray() ?: [[]]) as $i=>$component)
-                <div class="row g-2 mb-2" data-component>
-                    <label class="col-md-4"><span class="form-label">Principio activo</span>
-                        <select class="form-select" name="variant[components][{{ $i }}][ingredient]" data-ingredient data-tom-select data-placeholder="Buscar o escribir principio activo">
-                            <option value="">Seleccionar</option>
-                            @if(filled($component['ingredient'] ?? null))<option value="{{ $component['ingredient'] }}" selected>{{ $component['ingredient'] }}</option>@endif
-                        </select>
-                    </label>
-                    <input type="hidden" data-atq name="variant[components][{{ $i }}][atq]" value="{{ $component['atq'] ?? '' }}">
-                    <div class="col-md-3"><label class="form-label">Concentración</label>
-                        <select class="form-select" data-strength data-tom-select name="variant[components][{{ $i }}][concentration_id]">
-                            <option value="">Seleccionar</option>
-                            @foreach($concentrations as $entry)<option value="{{ $entry->id }}" @selected(($component['concentration_id'] ?? null)==$entry->id)>{{ $entry->name }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4" @if($lockedLiname) hidden @endif><label class="form-label">Opciones LINAME</label><select class="form-select" data-suggestions><option>Seleccionar combinación</option></select></div>
-                    <div class="col-md-1 align-self-end" @if($lockedLiname) hidden @endif><button class="btn btn-outline-secondary" type="button" data-remove aria-label="Quitar componente">×</button></div>
-                </div>
-            @endforeach
-        </div>
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4" @if($lockedLiname) hidden @endif><button class="btn btn-link" type="button" id="add-component">+ Agregar principio activo</button></div>
-            <div class="col-md-4">
-                <label class="form-label">Forma farmacéutica</label>
-                <select class="form-select" name="variant[pharmaceutical_form_id]" data-tom-select>
-                    <option value="">Seleccionar</option>
-                    @foreach($forms as $entry)<option value="{{ $entry->id }}" @selected(($lockedLiname ? $variant->pharmaceutical_form_id : $value('pharmaceutical_form_id'))==$entry->id)>{{ $entry->name }}</option>@endforeach
-                </select>
-            </div>
-            <label class="col-md-4"><span class="form-label">Condición de dispensación</span>
-                <select name="variant[dispensing]" class="form-select">
-                    <option value="">Seleccionar</option>
-                    @foreach(\App\Models\ProductVariant::DISPENSING_OPTIONS as $condition)
-                        <option value="{{ $condition }}" @selected($value('dispensing') === $condition)>{{ $condition }}</option>
-                    @endforeach
-                </select>
-            </label>
-        </div>
-    </fieldset>
+    <div data-wizard-stage="4">
     <h3 class="h4 mt-3">Presentaciones y venta</h3>
     @include('products.partials.pack-templates')
     <div class="row g-2 align-items-end">
@@ -176,6 +246,11 @@
     @unless($product)
         @include('products.partials.extras')
     @endunless
+    </div>
+    <div class="medicine-wizard__navigation mt-4" data-medicine-wizard hidden>
+        <button type="button" class="btn btn-outline-secondary" data-wizard-prev><i class="ti ti-arrow-left me-1" aria-hidden="true"></i> Anterior</button>
+        <button type="button" class="btn btn-primary" data-wizard-next>Siguiente <i class="ti ti-arrow-right ms-1" aria-hidden="true"></i></button>
+    </div>
     <p id="draft-warning" class="text-warning mt-3 mb-0" role="status" hidden></p>
 
 </div>

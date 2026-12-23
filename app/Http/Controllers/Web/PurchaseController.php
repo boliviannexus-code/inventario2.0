@@ -92,7 +92,7 @@ class PurchaseController extends Controller
         abort_unless(auth()->user()->can('purchases.create'), 403);
         $warehouse = $this->warehouses()->where('is_active', true)->findOrFail(request()->integer('warehouse'));
         $company = $warehouse->company_id;
-        $products = Product::with(['variants', 'packs.variant.settings', 'packs.codes', 'packs.unit', 'productType', 'legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
+        $products = Product::with(['variants.components.concentration', 'variants.form', 'packs.variant.settings', 'packs.variant.components.concentration', 'packs.variant.form', 'packs.codes', 'packs.unit', 'productType', 'legacyDetail.measurementUnit', 'brand', 'manufacturer', 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration'])
             ->where('company_id', $company)->where('active', true)->withCount('variants')->orderBy('name')->get();
         $units = Presentation::where('company_id', $company)->where('is_active', true)->get()->keyBy('id');
         $costs = DB::table('purchase_details as d')->join('purchases as p', 'p.id', '=', 'd.purchase_id')->where('p.entry_type', 'purchase')->where('p.status', 'completed')->whereNull('p.deleted_at')->where('p.warehouse_id', $warehouse->id)
@@ -137,7 +137,9 @@ class PurchaseController extends Controller
                 $last = $costs->get($product->id.'-'.$id);
                 $sale = $pack?->kind !== 'purchase' ? $pack?->sale_price : null;
                 $baseSale = $v ? $base?->sale_price : $product->legacyDetail?->sale_price;
-                $options[] = ['id' => $product->id.'-'.$id, 'product' => $product->id, 'label' => $product->display_name.($v ? ' · '.$v->name : ''), 'variant' => $v?->id, 'sku' => $v?->sku, 'codes' => $pack?->codes->pluck('code') ?? [],
+                $composition = $v?->components->map(fn ($component) => trim($component->ingredient.' '.$component->concentration?->name))->implode(' + ');
+                $label = implode(' · ', array_filter([$product->display_name, $v?->name, $v?->form?->name, $composition]));
+                $options[] = ['id' => $product->id.'-'.$id, 'product' => $product->id, 'label' => $label, 'variant' => $v?->id, 'sku' => $v?->sku, 'codes' => $pack?->codes->pluck('code') ?? [],
                     'unit' => $units[$id]->name, 'presentation' => $id, 'factor' => $factor, 'preferred' => $pack?->is_default_purchase,
                     'packName' => $pack?->unit?->name,
                     'baseName' => $base?->unit?->name ?? $product->legacyDetail?->measurementUnit?->name ?? 'unidad',

@@ -99,6 +99,7 @@ class LinameProductImporter
                     $variant->components()->create([
                         'ingredient' => $ingredient, 'concentration_id' => $strengths[$strength], 'atq' => $atq,
                     ]);
+                    app(MedicineGrouping::class)->sync($variant);
                     $default = false;
                     $variants++;
                 }

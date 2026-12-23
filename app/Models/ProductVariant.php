@@ -15,6 +15,11 @@ class ProductVariant extends Model
         return $this->belongsTo(PharmaceuticalForm::class, 'pharmaceutical_form_id');
     }
 
+    public function formulation()
+    {
+        return $this->belongsTo(MedicineFormulation::class, 'medicine_formulation_id');
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

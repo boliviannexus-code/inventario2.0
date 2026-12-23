@@ -918,3 +918,61 @@ body {
     .price-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .price-row > :first-child { grid-column: 1 / -1; }
 }
+
+/* Registro de medicamentos */
+.medicine-wizard {
+    --wizard-ink: #17304d;
+    --wizard-blue: #1767b6;
+    color: var(--wizard-ink);
+    background: linear-gradient(135deg, #f1f7ff 0%, #f8fbff 62%, #eef8f6 100%);
+    border: 1px solid #dbe8f5;
+    border-radius: 1rem;
+    padding: 1.35rem;
+    margin-bottom: 1.5rem;
+}
+.medicine-wizard__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.medicine-wizard__eyebrow { display: inline-flex; align-items: center; gap: .4rem; color: #2365a4; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.medicine-wizard__title { color: var(--wizard-ink); font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.2; margin: .4rem 0 .25rem; }
+.medicine-wizard__intro { color: #59718b; margin: 0; font-size: .9rem; }
+.medicine-wizard__counter { flex-shrink: 0; background: white; border: 1px solid #dce8f3; border-radius: 2rem; padding: .35rem .7rem; color: #355a7e; font-size: .78rem; font-weight: 700; }
+.medicine-wizard__progress { height: .3rem; margin: 1.25rem 0; border-radius: 1rem; background: #dce9f6; overflow: hidden; }
+.medicine-wizard__progress span { display: block; width: 25%; height: 100%; background: #277cc7; border-radius: inherit; transition: width .2s ease; }
+.medicine-wizard__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.medicine-wizard__step { min-width: 0; text-align: left; display: flex; gap: .7rem; align-items: center; padding: .75rem; border: 1px solid #dde8f2; border-radius: .75rem; background: rgba(255, 255, 255, .75); color: #526b84; transition: border-color .15s, background .15s, box-shadow .15s; }
+.medicine-wizard__step:hover { border-color: #86b9e5; background: #fff; }
+.medicine-wizard__step:focus-visible { outline: 3px solid #82b9ed; outline-offset: 2px; }
+.medicine-wizard__step.active { border-color: #428dcd; background: #fff; color: #174e82; box-shadow: 0 .2rem .7rem rgba(34, 100, 164, .12); }
+.medicine-wizard__step.is-previous { border-color: #c6e4dd; }
+.medicine-wizard__step-icon { display: grid; place-items: center; flex: 0 0 2.3rem; height: 2.3rem; border-radius: .65rem; background: #eaf2fb; color: #45749f; font-size: 1.25rem; }
+.medicine-wizard__step.active .medicine-wizard__step-icon { color: white; background: #277cc7; }
+.medicine-wizard__step.is-previous .medicine-wizard__step-icon { color: #237e70; background: #e3f4ef; }
+.medicine-wizard__step-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.medicine-wizard__step-number { font-size: .68rem; color: #70869c; font-weight: 700; }
+.medicine-wizard__step-text strong { font-size: .82rem; color: inherit; }
+.medicine-wizard__step-text small { font-size: .72rem; color: #70869c; margin-top: .15rem; }
+.medicine-wizard__navigation { display: flex; justify-content: space-between; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--tblr-border-color); }
+@media (max-width: 900px) { .medicine-wizard__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) {
+    .medicine-wizard { padding: 1rem; }
+    .medicine-wizard__step { padding: .6rem; }
+    .medicine-wizard__step-icon { display: none; }
+    .medicine-wizard__step-text strong { overflow-wrap: normal; word-break: normal; }
+    .medicine-wizard__step-text small { display: none; }
+    .medicine-wizard__counter { font-size: .7rem; }
+}
+
+@media (min-width: 768px) {
+    #product-editor[data-wizard-current="1"] .product-medicine-composition { width: 50%; flex: 0 0 auto; }
+    #product-editor[data-wizard-current="1"] .product-medicine-composition [data-component] > label[data-wizard-stage="1"] { width: 80%; }
+}
+
+@media (min-width: 992px) {
+    #product-editor[data-wizard-current="2"] .medicine-composition-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+    #product-editor[data-wizard-current="2"] .medicine-formulation-editor [data-component] > [data-wizard-stage="2"] { width: 50%; }
+    #product-editor[data-wizard-current="2"] .medicine-formulation-editor > .row > [data-wizard-stage="2"] { width: 100%; }
+}

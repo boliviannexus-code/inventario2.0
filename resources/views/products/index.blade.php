@@ -58,11 +58,9 @@
                     <th>ID</th>
                     <th>Imagen</th>
                     <th>Producto</th>
-                    <th>LINAME</th>
-                    <th>Marca</th>
-                    <th>Laboratorio</th>
                     <th>Tipo</th>
                     <th>Categoría</th>
+                    <th>Subcategoría</th>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
                 </tr>
@@ -74,11 +72,9 @@
                 {"data":"id","name":"products.id"},
                 {"data":"image","name":"image","orderable":false,"searchable":false},
                 {"data":"name","name":"products.name"},
-                {"data":"liname","name":"liname","orderable":false,"defaultContent":"—"},
-                {"data":"brand_name","name":"brands.name","defaultContent":"—"},
-                {"data":"manufacturer_name","name":"manufacturers.name","defaultContent":"—"},
                 {"data":"type_name","name":"product_types.name","defaultContent":"-"},
-                {"data":"category_name","name":"categories.name","defaultContent":"-"},
+                {"data":"category_display","name":"category_display","defaultContent":"—"},
+                {"data":"subcategory_display","name":"subcategory_display","defaultContent":"—"},
                 {"data":"active","name":"products.active","orderable":false,"searchable":false},
                 {"data":"actions","name":"actions","orderable":false,"searchable":false,"className":"text-end"}
             ]

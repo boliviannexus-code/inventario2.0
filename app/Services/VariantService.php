@@ -28,6 +28,7 @@ class VariantService
         $text = 'nullable|string|max:255';
         $count = 'nullable|integer|min:0|max:2147483647';
         $rules = [
+            'medicine_formulation_id' => 'nullable|integer',
             'id' => 'nullable|integer', 'new' => 'boolean', 'name' => 'nullable|string|max:100', 'sku' => 'nullable|string|max:80',
             'country_id' => 'nullable|integer|exists:countries,id',
             'base_id' => ['nullable', 'integer', $catalog('measurement_units')],
@@ -80,8 +81,23 @@ class VariantService
             $variant = empty($data['new']) ? $default : null;
         }
         $variant ??= $product->variants()->make(['is_default' => ! $default, 'company_id' => $company]);
-        $lockedLiname = $variant->exists && filled($variant->liname_code);
-        if ($lockedLiname) {
+        $lockedLiname = $variant->exists && (filled($variant->liname_code) || ($variant->medicine_formulation_id && \DB::table('medicine_formulations')->where('id', $variant->medicine_formulation_id)->whereNotNull('liname_code')->exists()));
+        $originalForm = $variant->pharmaceutical_form_id;
+        $originalComponents = $variant->exists ? $variant->components()->get() : collect();
+        $requestedFormulation = $data['medicine_formulation_id'] ?? null;
+        if ($requestedFormulation) {
+            $this->check($medicine, 'La formulación solo corresponde a medicamentos.');
+            $source = app(MedicineGrouping::class)->source((int) $requestedFormulation, $company);
+            $this->check((bool) $source, 'La formulación no está disponible para esta empresa.');
+            $this->check(! $lockedLiname || $variant->medicine_formulation_id == $requestedFormulation,
+                'No se puede cambiar la formulación de una variante LINAME.');
+            $this->check(! $variant->exists || ! $variant->medicine_formulation_id || $variant->medicine_formulation_id == $requestedFormulation
+                || ! $product->inventoryMovements()->where('product_variant_id', $variant->id)->exists(),
+                'No se puede cambiar la formulación de una variante con movimientos.');
+            $data['pharmaceutical_form_id'] = $source->pharmaceutical_form_id;
+            $data['components'] = $source->components->map->only(['ingredient', 'concentration_id', 'atq'])->all();
+        }
+        if ($lockedLiname && ! $requestedFormulation) {
             $data['pharmaceutical_form_id'] = $variant->pharmaceutical_form_id;
             $data['components'] = $variant->components()->get()->map->only(['ingredient', 'concentration_id', 'atq'])->all();
         }
@@ -104,6 +120,13 @@ class VariantService
             }
         }
         $components = $medicine ? collect($data['components'] ?? [])->filter(fn ($row) => filled($row['ingredient'] ?? null)) : collect();
+        if ($medicine && $variant->exists && $product->inventoryMovements()->where('product_variant_id', $variant->id)->exists()) {
+            $identity = fn ($items) => collect($items)->map(fn ($row) => [mb_strtolower(Str::squish($row['ingredient'] ?? '')),
+                (int) ($row['concentration_id'] ?? 0), (string) ($row['atq'] ?? '')])->sortBy(fn ($row) => $row[0])->values()->all();
+            $previouslyUnspecified = ! $originalForm && $originalComponents->isEmpty();
+            $this->check($previouslyUnspecified || ((int) $originalForm === (int) $variant->pharmaceutical_form_id && $identity($originalComponents) === $identity($components)),
+                'No se puede cambiar la composición o forma de una variante con movimientos. Crea otra variante.');
+        }
         if ($medicine) {
             foreach ($data['components'] ?? [] as $row) {
                 $this->check(! empty($row['ingredient']) || (empty($row['concentration_id']) && empty($row['atq'])), 'Indica el principio activo de cada concentración.');
@@ -112,10 +135,11 @@ class VariantService
         $this->check($components->unique(fn ($row) => mb_strtolower($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
         $variant->ready = $variant->readyForSale($type, $data['price'] ?? 0, $data['base_id'] ?? null, $components);
         $variant->save();
-        if (! $lockedLiname) {
+        if (! $lockedLiname || $requestedFormulation) {
             $variant->components()->delete();
             $variant->components()->createMany($components);
         }
+        app(MedicineGrouping::class)->sync($variant->unsetRelation('components'));
         if ($inventory) {
             $this->branches($variant, $data['branches'] ?? []);
         } else {

@@ -107,3 +107,11 @@ La suite de Laravel usa PostgreSQL de pruebas. InventoryEntryTest cubre borrador
 - `resources/views/purchases/show.blade.php`
 - `resources/views/sales/show.blade.php`
 - `docs/ingresos-mercaderia.md`
+
+## Registro de medicamentos por etapas
+
+En Productos → Nuevo producto, al seleccionar el tipo Medicamento se muestran cuatro etapas: medicamento, forma y concentración, producto comercial, e inventario y precio. Se puede guardar como borrador y continuar después. Para registrar otra marca o laboratorio, crea un producto comercial nuevo y, en la segunda etapa, elige una formulación existente; cada producto mantiene sus propios precios, códigos y existencias.
+
+Una formulación vinculada a LINAME conserva protegidos su principio activo, concentración, forma y código ATQ. Las variantes antiguas que no coinciden con la referencia quedan sin agrupar para revisión. En el catálogo, «Sin agrupar: revisar» también puede indicar que faltan datos para identificar la formulación. Las variantes con movimientos no admiten cambios de composición o forma, salvo completar datos cuando antes estaban totalmente vacíos.
+
+Desde el catálogo, «Abrir medicamento» inicia el asistente en los datos generales. «Formas y presentaciones» muestra la información del medicamento y sus formas y concentraciones. Las presentaciones se consultan al desplegar cada forma. «Editar forma y concentración» y «Editar presentaciones» abren directamente la etapa correspondiente; al agregar una forma nueva se proponen los principios activos de la variante principal.

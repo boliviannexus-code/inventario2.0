@@ -98,7 +98,7 @@ class ProductService
                     $product = $this->products->create(CompanyContext::applyToData($this->normalize($data, true)));
                 } else {
                     if (array_key_exists('product_type_id', $data) && (int) $data['product_type_id'] !== (int) $product->product_type_id && $product->variants()->exists()) {
-                        if ($product->variants()->whereNotNull('liname_code')->exists()) {
+                        if ($product->variants()->where(fn ($q) => $q->whereNotNull('liname_code')->orWhereHas('formulation', fn ($f) => $f->whereNotNull('liname_code')))->exists()) {
                             throw ValidationException::withMessages(['product_type_id' => 'No se puede cambiar el tipo de un producto importado de LINAME.']);
                         }
                         if (! $variant || $product->variants()->count() > 1 || ! empty($variant['new']) || $product->inventoryMovements()->exists()) {

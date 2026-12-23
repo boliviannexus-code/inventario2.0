@@ -98,7 +98,15 @@ class CategoryProductTypeTest extends TestCase
         $this->get(route('products.show', $product))->assertOk()->assertSee('Salud › Dolor')->assertSee('Salud › Fiebre');
         $this->get(route('products.edit', $product))->assertOk()->assertSee('data-selected="'.json_encode($data['subcategory_ids']).'"', false);
         $this->getJson(route('datatables.products', ['draw' => 1, 'length' => 10]))
-            ->assertOk()->assertJsonPath('data.0.category_name', 'Dolor · Fiebre');
+            ->assertOk()->assertJsonPath('data.0.category_name', 'Dolor · Fiebre')
+            ->assertJsonPath('data.0.category_display', 'Salud')->assertJsonPath('data.0.subcategory_display', 'Dolor · Fiebre');
+        $this->get(route('products.index'))->assertOk()->assertSee('<th>Subcategoría</th>', false)
+            ->assertDontSee('<th>Composición</th>', false)->assertDontSee('<th>LINAME</th>', false)
+            ->assertDontSee('<th>Marca</th>', false)->assertDontSee('<th>Laboratorio</th>', false);
+        foreach (['category_display' => 'Salud', 'subcategory_display' => 'Fiebre'] as $field => $term) {
+            $this->getJson(route('datatables.products', ['columns' => [['data' => $field, 'name' => $field, 'searchable' => 'true', 'orderable' => 'true']],
+                'search' => ['value' => $term], 'order' => [['column' => 0, 'dir' => 'asc']]]))->assertOk()->assertJsonMissingPath('error')->assertJsonPath('recordsFiltered', 1);
+        }
         $groups = $this->get(route('pos.index'))->assertOk()->viewData('quickSaleCategories');
         $this->assertEqualsCanonicalizing([$one->id, $two->id], $groups->modelKeys());
         foreach ($groups as $group) {
@@ -126,5 +134,7 @@ class CategoryProductTypeTest extends TestCase
         $this->put(route('products.update', $product), ['subcategory_ids' => null] + $data)->assertSessionHasNoErrors();
         $this->assertSame($root->id, $product->refresh()->category_id);
         $this->assertSame([], $product->subcategoryIds());
+        $this->getJson(route('datatables.products'))->assertOk()->assertJsonPath('data.0.category_display', 'Salud')
+            ->assertJsonPath('data.0.subcategory_display', null);
     }
 }

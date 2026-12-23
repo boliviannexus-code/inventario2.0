@@ -42,7 +42,7 @@ class PosController extends Controller
             ->with([
                 'media', 'productType', 'additionalCategories:id', 'legacyDetail.measurementUnit', 'brand', 'manufacturer',
                 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration',
-                'packs' => fn ($q) => $q->with(['prices', 'codes', 'unit', 'variant.packs', 'variant.components.concentration'])
+                'packs' => fn ($q) => $q->with(['prices', 'codes', 'unit', 'variant.packs', 'variant.components.concentration', 'variant.form'])
                     ->where('is_active', true)->where('kind', '!=', 'purchase')->where('sale_price', '>', 0)
                     ->whereHas('variant', fn ($v) => $v->sellable()),
             ])
@@ -91,7 +91,7 @@ class PosController extends Controller
                     $row['name'] = $pack->unit ? $pack->unit->name.' × '.$pack->units_per_package : (! empty($row['service']) ? 'Servicio' : $pack->name);
 
                     return $row + [
-                        'variant' => $variant->id, 'variantName' => $variant->name, 'sku' => $variant->sku,
+                        'variant' => $variant->id, 'variantName' => implode(' · ', array_filter([$variant->name, $variant->form?->name])), 'sku' => $variant->sku,
                         'ingredients' => $ingredients, 'codes' => $pack->codes->pluck('code')->all(),
                         'price' => $pack->sale_price, 'lists' => $pack->prices->pluck('price', 'name'),
                     ];

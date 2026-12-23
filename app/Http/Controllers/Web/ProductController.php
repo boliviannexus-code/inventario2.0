@@ -81,12 +81,15 @@ class ProductController extends Controller
         return $this->saved($request, $product, true);
     }
 
-    public function show(Request $request, Product $product): View
+    public function show(Request $request, Product $product): View|RedirectResponse
     {
         $this->authorize('view', $product);
+        if (! $request->ajax() && $product->productType?->code === 'MEDICINE' && $request->user()->can('update', $product)) {
+            return to_route('products.edit', ['product' => $product, 'step' => 1]);
+        }
 
         return view($request->ajax() ? 'products.partials.show' : 'products.show', [
-            'product' => $product->load(['category.parent', 'additionalCategories.parent', 'productType', 'brand', 'manufacturer', 'company', 'variants.packs.codes']),
+            'product' => $product->load(['category.parent', 'additionalCategories.parent', 'productType', 'brand', 'manufacturer', 'company', 'variants.packs.codes', 'variants.formulation', 'variants.form', 'variants.components.concentration']),
             'references' => app(LinameCatalog::class)->references(),
         ]);
     }
@@ -94,7 +97,8 @@ class ProductController extends Controller
     public function variants(Request $request, Product $product): View
     {
         $this->authorize('view', $product);
-        $variants = $product->variants()->with(['packs.codes', 'packs.prices', 'packs.unit'])
+        $product->load(['productType', 'category.parent', 'additionalCategories', 'manufacturer', 'brand']);
+        $variants = $product->variants()->with(['packs.codes', 'packs.prices', 'packs.unit', 'form', 'components.concentration', 'formulation'])
             ->orderByDesc('is_default')->orderBy('name')->get();
         $sellable = $product->active ? $product->variants()->sellable()->pluck('id') : collect();
         $stock = $request->user()->can('inventory.view')
@@ -145,6 +149,11 @@ class ProductController extends Controller
         if ($product->relationLoaded('registeredVariant') && $product->registeredVariant->packs()->where('kind', 'base')->where('is_active', false)->exists()) {
             $message = 'Cambios guardados. La variante sigue inactiva.';
         }
+        if ($request->filled('continue_step') && $product->relationLoaded('registeredVariant')) {
+            $step = max(1, min(4, $request->integer('continue_step')));
+            return redirect()->route('products.edit', array_filter(['product' => $product->id, 'variant' => $product->registeredVariant->id, 'step' => $step, 'manage' => $request->boolean('manage') ? 1 : null]))->with('success', $message);
+        }
+
         if ($request->boolean('income')) {
             return redirect()->route('purchases.create', ['product_id' => $product->id,
                 'presentation_id' => $product->registeredVariant->packs()->where('is_default_purchase', true)->value('presentation_id')]);
@@ -226,12 +235,29 @@ class ProductController extends Controller
             $variant->liname_code = null;
             $variant->registration = $variant->valid_until = null;
         }
-        $variant?->load(['packs.codes', 'settings', 'components']);
+        if ($new && ! $duplicate && $product->productType?->code === 'MEDICINE') {
+            $source = $product->variants()->with('components')->orderByDesc('is_default')->orderBy('id')->first();
+            if ($source) {
+                $variant = $product->variants()->make();
+                $variant->setRelation('components', $source->components->map(fn ($component) => new \App\Models\VariantComponent(['ingredient' => $component->ingredient])));
+                $variant->setRelation('packs', collect());
+                $variant->setRelation('settings', collect());
+                $variant->setRelation('formulation', null);
+            }
+        }
+        if ($variant?->exists) {
+            $variant->load(['packs.codes', 'settings', 'components', 'formulation']);
+        }
+
+        $existingMedicineVariants = $product && $product->productType?->code === 'MEDICINE'
+            ? $product->variants()->with(['form', 'components.concentration'])->orderByDesc('is_default')->orderBy('name')->get()
+            : collect();
 
         $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get();
 
-        return $options + compact('product', 'variant', 'new', 'duplicate') + [
-            'references' => $variant?->liname_code ? app(LinameCatalog::class)->references() : [],
+        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants') + [
+            'references' => app(LinameCatalog::class)->references(),
+            'formulations' => app(\App\Services\MedicineGrouping::class)->options($company),
             'categories' => $this->categories->productOptions($company),
             'countries' => Country::orderBy('name')->get(),
             'units' => $units,

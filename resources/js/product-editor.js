@@ -161,6 +161,67 @@ export function productEditor(scope, initSelects) {
     });
     const showPackSuggestions = initPackTemplates({find, field, units, set, refresh});
     const warning = find('#draft-warning');
+    const formulationSelect = find('[data-formulation]');
+    const formulations = JSON.parse(root.dataset.formulations || '[]');
+    let stage = Math.max(1, Math.min(4, Number(root.dataset.wizardInitial) || 1));
+    let applyingFormulation = false;
+    function renderWizard() {
+        const enabled = type().code === 'MEDICINE';
+        root.dataset.wizardCurrent = String(stage);
+        root.querySelectorAll('[data-medicine-wizard]').forEach(el => { el.hidden = !enabled; el.classList.toggle('d-none', !enabled); });
+        root.querySelectorAll('[data-wizard-stage]').forEach(el => el.classList.toggle('d-none',
+            (el.matches('[data-medicine]') && !enabled) || (enabled && Number(el.dataset.wizardStage) !== stage)));
+        root.querySelectorAll('[data-wizard-button]').forEach(el => {
+            const active = Number(el.dataset.wizardButton) === stage;
+            el.classList.toggle('active', active);
+            el.classList.toggle('is-previous', Number(el.dataset.wizardButton) < stage);
+            if (active) el.setAttribute('aria-current', 'step');
+            else el.removeAttribute('aria-current');
+        });
+        find('[data-wizard-counter]').textContent = `Paso ${stage} de 4`;
+        find('[data-wizard-progress]').setAttribute('aria-valuenow', String(stage));
+        find('[data-wizard-progress-fill]').style.width = `${stage * 25}%`;
+        find('[data-wizard-prev]').disabled = stage === 1;
+        find('[data-wizard-next]').disabled = stage === 4;
+        const saveNext = form.querySelector('[data-wizard-continue]');
+        if (saveNext) { saveNext.hidden = !enabled || stage === 4; saveNext.classList.toggle('d-none', saveNext.hidden); saveNext.value = String(stage + 1); }
+    }
+    root.querySelectorAll('[data-wizard-button]').forEach(button => button.addEventListener('click', () => {
+        stage = Number(button.dataset.wizardButton); renderWizard();
+    }));
+    find('[data-wizard-prev]').addEventListener('click', () => { stage = Math.max(1, stage - 1); renderWizard(); });
+    find('[data-wizard-next]').addEventListener('click', () => { stage = Math.min(4, stage + 1); renderWizard(); });
+    form.addEventListener('invalid', event => {
+        const section = event.target.closest('[data-wizard-stage]');
+        if (section && type().code === 'MEDICINE') { stage = Number(section.dataset.wizardStage); renderWizard(); }
+    }, true);
+    formulationSelect.addEventListener('change', () => {
+        const chosen = formulations.find(item => String(item.id) === formulationSelect.value);
+        if (!chosen) { refresh(); return; }
+        applyingFormulation = true;
+        components().forEach(row => { row.querySelector('[data-ingredient]').tomselect?.unlock(); row.querySelector('[data-strength]').tomselect?.unlock(); row.querySelector('[data-remove]').disabled = false; });
+        field('pharmaceutical_form_id').tomselect?.unlock();
+        find('#add-component').disabled = false;
+        while (components().length > chosen.components.length) components().at(-1).remove();
+        while (components().length < chosen.components.length) {
+            const row = component.cloneNode(true);
+            clear(row);
+            find('#components').append(row);
+            renumber();
+            initSelects(row);
+            populateIngredients(row);
+        }
+        renumber();
+        set(field('pharmaceutical_form_id'), chosen.form);
+        chosen.components.forEach((component, index) => {
+            const row = components()[index];
+            set(row.querySelector('[data-ingredient]'), component.ingredient);
+            set(row.querySelector('[data-strength]'), component.concentration_id);
+            row.querySelector('[data-atq]').value = component.atq || '';
+        });
+        applyingFormulation = false;
+        refresh();
+    });
     function refresh(changed) {
         const current = type();
         const inventory = current.tracks_inventory && current.code !== 'SERVICE';
@@ -170,13 +231,21 @@ export function productEditor(scope, initSelects) {
         show('[data-medicine]', medicine);
         show('#fraction-toggle', allowed);
         if (medicine && !lockedLiname) loadMedicines();
-        if (lockedLiname) {
+        const compositionLocked = lockedLiname || (!!formulationSelect.value && !applyingFormulation);
+        if (compositionLocked) {
             components().forEach(row => {
                 row.querySelector('[data-ingredient]').tomselect?.lock();
                 row.querySelector('[data-strength]').tomselect?.lock();
             });
             field('pharmaceutical_form_id').tomselect?.lock();
+        } else {
+            components().forEach(row => { row.querySelector('[data-ingredient]').tomselect?.unlock(); row.querySelector('[data-strength]').tomselect?.unlock(); });
+            field('pharmaceutical_form_id').tomselect?.unlock();
         }
+        find('#add-component').disabled = compositionLocked;
+        components().forEach(row => { row.querySelector('[data-remove]').disabled = compositionLocked; row.querySelector('[data-suggestions]').disabled = compositionLocked; });
+        if (lockedLiname) formulationSelect.tomselect?.lock();
+        renderWizard();
         for (const key of ['batch','expiration']) {
             const required = current['requires_' + key];
             if (changed === form.elements.product_type_id || required) field(key).checked = !!required;

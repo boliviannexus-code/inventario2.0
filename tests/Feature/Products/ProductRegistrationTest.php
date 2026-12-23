@@ -241,6 +241,10 @@ class ProductRegistrationTest extends TestCase
             ['ingredient' => 'A', 'concentration_id' => Concentration::whereCompanyId($company)->firstOrFail()->id]],
             'pharmaceutical_form_id' => PharmaceuticalForm::whereCompanyId($company)->firstOrFail()->id];
         $this->put(route('products.update', $product), $form)->assertSessionHasNoErrors();
+        $altered = $form;
+        $altered['variant']['components'][0]['ingredient'] = 'Otro';
+        $this->put(route('products.update', $product), $altered)->assertSessionHasErrors('variant');
+        $this->assertSame('A', $product->variants()->sole()->components()->sole()->ingredient);
         $this->get(route('pos.index'))->assertOk()->assertSee($product->name);
         $this->post(route('pos.sales.store'), ['items' => [$item]])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('sale_details', ['presentation_id' => $item['presentation_id'], 'quantity' => 10]);
@@ -302,6 +306,53 @@ class ProductRegistrationTest extends TestCase
         auth()->user()->revokePermissionTo('products.update');
         $this->patch($status, ['active' => 0])->assertForbidden();
         $this->get($url)->assertOk()->assertDontSee('Duplicar');
+    }
+
+    public function test_medicine_management_starts_with_medicine_and_opens_the_requested_stage(): void
+    {
+        $data = $this->setupForm();
+        $company = auth()->user()->company_id;
+        $data['product_type_id'] = ProductType::whereCompanyId($company)->whereCode('MEDICINE')->sole()->id;
+        $data['variant'] += ['dispensing' => 'Venta libre', 'components' => [[
+            'ingredient' => 'Zinc', 'concentration_id' => Concentration::whereCompanyId($company)->firstOrFail()->id,
+        ]], 'pharmaceutical_form_id' => PharmaceuticalForm::whereCompanyId($company)->firstOrFail()->id];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $variant = $product->variants()->sole();
+        $editForm = route('products.edit', [$product, 'manage' => 1, 'variant' => $variant->id, 'step' => 2]);
+        $editPacks = route('products.edit', [$product, 'manage' => 1, 'variant' => $variant->id, 'step' => 4]);
+        $this->get(route('products.variants', $product))->assertOk()
+            ->assertSeeInOrder(['Principios activos:', 'Zinc', 'Formas y concentraciones', 'Ver presentaciones'])
+            ->assertSee($editForm)->assertSee($editPacks)->assertSee('<details', false);
+        $this->get($editPacks)->assertOk()->assertSee('data-wizard-initial="4"', false);
+        $this->get(route('products.show', $product))->assertRedirect(route('products.edit', ['product' => $product, 'step' => 1]));
+        $wizard = $this->get(route('products.edit', [$product, 'step' => 1]))->assertOk();
+        $wizard->assertSee('Registro de medicamento')->assertSee('data-wizard-progress', false)
+            ->assertDontSee('Ahora estás en')->assertSee('data-wizard-button="4"', false)
+            ->assertSee('data-medicine data-wizard-stage="1" hidden><span class="form-label">Condición de dispensación', false);
+        $actions = $this->getJson(route('datatables.products'))->assertOk()->json('data.0.actions');
+        $this->assertStringContainsString(route('products.edit', [$product, 'step' => 1]), $actions);
+        $this->assertStringContainsString('Abrir medicamento', $actions);
+        auth()->user()->revokePermissionTo('products.update');
+        $readOnlyActions = $this->getJson(route('datatables.products'))->assertOk()->json('data.0.actions');
+        $this->assertStringContainsString(route('products.show', $product), $readOnlyActions);
+        $this->assertStringNotContainsString('Abrir medicamento', $readOnlyActions);
+        $this->get(route('products.show', $product))->assertOk()->assertSee($product->name);
+        auth()->user()->givePermissionTo(Permission::findOrCreate('products.update'));
+        $this->get(route('products.edit', [$product, 'manage' => 1, 'new_variant' => 1, 'step' => 2]))
+            ->assertOk()->assertSee('data-wizard-initial="2"', false)->assertSee('value="Zinc" selected', false)
+            ->assertSee('name="variant[new]" value="1"', false);
+        $this->put(route('products.update', $product), $data + ['manage' => 1, 'continue_step' => 3])
+            ->assertSessionHasNoErrors()->assertRedirect(route('products.edit', ['product' => $product->id, 'variant' => $variant->id, 'step' => 3, 'manage' => 1]));
+        $otherForm = PharmaceuticalForm::whereCompanyId($company)->where('id', '!=', $variant->pharmaceutical_form_id)->firstOrFail();
+        $otherStrength = Concentration::whereCompanyId($company)->where('id', '!=', $data['variant']['components'][0]['concentration_id'])->firstOrFail();
+        $otherVariant = $product->variants()->create(['company_id' => $company, 'name' => 'Otra formulación',
+            'sku' => 'ZINC-OTRO', 'is_default' => false, 'pharmaceutical_form_id' => $otherForm->id]);
+        $otherVariant->components()->create(['ingredient' => 'Zinc', 'concentration_id' => $otherStrength->id]);
+        $otherUrl = route('products.edit', ['product' => $product->id, 'variant' => $otherVariant->id, 'step' => 2, 'manage' => 1]);
+        $this->get($editForm)->assertOk()->assertSee('Formas y concentraciones registradas')
+            ->assertSee($otherForm->name)->assertSee($otherStrength->name)->assertSee($otherUrl)->assertSee('Actual');
+
     }
 
     public function test_duplicate_extra_barcode_rolls_back_entire_registration(): void
