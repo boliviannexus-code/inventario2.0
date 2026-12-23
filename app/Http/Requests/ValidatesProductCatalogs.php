@@ -3,11 +3,40 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Models\ProductType;
 use App\Support\CompanyContext;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 trait ValidatesProductCatalogs
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('name')) {
+            return;
+        }
+
+        $product = $this->route('product');
+        $company = CompanyContext::id() ?? $product?->company_id;
+        $type = $this->input('product_type_id', $product?->product_type_id);
+        if (! is_numeric($type) || ! ProductType::where('company_id', $company)->whereKey((int) $type)->where('code', 'MEDICINE')->exists()) {
+            return;
+        }
+
+        if ($product && ! $this->has('name')) {
+            $this->merge(['name' => $product->name]);
+
+            return;
+        }
+
+        $generic = collect($this->input('variant.components', []))->pluck('ingredient')
+            ->filter(fn ($ingredient) => is_string($ingredient) && filled($ingredient))
+            ->map(fn ($ingredient) => Str::squish($ingredient))->implode(' + ');
+        if ($generic !== '') {
+            $this->merge(['name' => $generic]);
+        }
+    }
+
     private function catalogRules(?Product $product): array
     {
         $company = CompanyContext::id() ?? $product?->company_id;

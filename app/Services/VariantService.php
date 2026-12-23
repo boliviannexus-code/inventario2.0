@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Concentration;
 use App\Models\MeasurementUnit;
 use App\Models\Presentation;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\WarehouseLocation;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -101,8 +103,6 @@ class VariantService
             $data['pharmaceutical_form_id'] = $variant->pharmaceutical_form_id;
             $data['components'] = $variant->components()->get()->map->only(['ingredient', 'concentration_id', 'atq'])->all();
         }
-        $variant->name = $data['name'] ?? ($variant->is_default ? 'Principal' : null);
-        $this->check(filled($variant->name), 'Indica el nombre de la variante.');
         $variant->sku = $data['sku'] ?? $variant->sku ?? 'P-'.strtoupper(Str::random(12));
         $variant->fractional = ! empty($data['fractional']);
         $this->check(! $variant->fractional || ($inventory && $type->allows_fraction), 'Este tipo no permite fraccionar.');
@@ -132,7 +132,19 @@ class VariantService
                 $this->check(! empty($row['ingredient']) || (empty($row['concentration_id']) && empty($row['atq'])), 'Indica el principio activo de cada concentración.');
             }
         }
-        $this->check($components->unique(fn ($row) => mb_strtolower($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
+        $this->check($components->unique(fn ($row) => IngredientCatalog::key($row['ingredient']))->count() === $components->count(), 'Principio activo repetido.');
+        if ($components->isNotEmpty() && ! $lockedLiname && ! $requestedFormulation) {
+            $catalog = app(IngredientCatalog::class);
+            $components = $components->map(function ($row) use ($company, $catalog) {
+                $row['ingredient'] = $catalog->remember($company, $row['ingredient']);
+
+                return $row;
+            });
+        }
+        $variant->name = $medicine && ! filled($data['name'] ?? null)
+            ? $this->medicineName($variant, $components)
+            : ($data['name'] ?? ($variant->is_default ? 'Principal' : null));
+        $this->check(filled($variant->name), 'Indica el nombre de la variante.');
         $variant->ready = $variant->readyForSale($type, $data['price'] ?? 0, $data['base_id'] ?? null, $components);
         $variant->save();
         if (! $lockedLiname || $requestedFormulation) {
@@ -152,6 +164,26 @@ class VariantService
         }
 
         return $variant->unsetRelation('packs');
+    }
+
+    private function medicineName(ProductVariant $variant, Collection $components): string
+    {
+        $ids = $components->pluck('concentration_id')->filter();
+        $names = Concentration::whereKey($ids->all())->pluck('name', 'id');
+        $strengths = $ids->map(fn ($id) => $names->get($id))->filter()->implode(' + ');
+        $name = trim($variant->form?->name.' '.$strengths);
+
+        $base = $name === '' ? 'Sin formulación' : Str::limit($name, 100, '');
+        $taken = ProductVariant::where('product_id', $variant->product_id)
+            ->when($variant->exists, fn ($query) => $query->whereKeyNot($variant->id))
+            ->pluck('name')->flip();
+        $candidate = $base;
+        for ($i = 2; $taken->has($candidate); $i++) {
+            $suffix = " ($i)";
+            $candidate = Str::limit($base, 100 - strlen($suffix), '').$suffix;
+        }
+
+        return $candidate;
     }
 
     private function branches(ProductVariant $variant, array $rows): void

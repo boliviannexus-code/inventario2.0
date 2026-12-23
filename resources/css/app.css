@@ -102,6 +102,10 @@ body {
     max-width: 980px;
 }
 
+.form-panel:has(#product-editor .medicine-wizard:not([hidden])) {
+    max-width: none;
+}
+
 .product-image-thumb,
 .product-image-preview,
 .product-image-show,
@@ -961,9 +965,13 @@ body {
     .medicine-wizard__counter { font-size: .7rem; }
 }
 
+#product-editor[data-wizard-current="3"] .product-medicine-composition { display: none; }
+
 @media (min-width: 768px) {
+    #product-editor .medicine-wizard:not([hidden]) ~ .row > [data-wizard-stage="3"] { width: 50%; }
+    #product-editor .medicine-wizard:not([hidden]) ~ .row > [data-product-name] { width: 100%; }
     #product-editor[data-wizard-current="1"] .product-medicine-composition { width: 50%; flex: 0 0 auto; }
-    #product-editor[data-wizard-current="1"] .product-medicine-composition [data-component] > label[data-wizard-stage="1"] { width: 80%; }
+    #product-editor[data-wizard-current="1"] .product-medicine-composition [data-component] > div[data-wizard-stage="1"] { width: 80%; }
 }
 
 @media (min-width: 992px) {
@@ -973,6 +981,4 @@ body {
         gap: 1.5rem;
         align-items: start;
     }
-    #product-editor[data-wizard-current="2"] .medicine-formulation-editor [data-component] > [data-wizard-stage="2"] { width: 50%; }
-    #product-editor[data-wizard-current="2"] .medicine-formulation-editor > .row > [data-wizard-stage="2"] { width: 100%; }
 }

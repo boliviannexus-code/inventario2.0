@@ -1,3 +1,4 @@
+import {formulationChoices} from './medicine-formulations';
 import {initPackTemplates} from './pack-templates';
 
 export function productEditor(scope, initSelects) {
@@ -81,52 +82,23 @@ export function productEditor(scope, initSelects) {
         return response.json();
     });
     const text = (select, value) => select.tomselect?.options[value]?.text || '';
-    function suggest(row, apply) {
-        const ingredient = row.querySelector('[data-ingredient]').value.trim().toLowerCase();
-        const choices = (medicines || []).filter(item => item[0].toLowerCase() === ingredient);
-        const select = row.querySelector('[data-suggestions]');
-        const code = row.querySelector('[data-atq]');
-        const strength = row.querySelector('[data-strength]');
-        const shape = field('pharmaceutical_form_id');
-        select.replaceChildren(new Option('Seleccionar combinación', ''));
-        for (const [, formId, strengthId, classification] of choices) {
-            select.add(new Option([text(shape, formId), text(strength, strengthId), classification].join(' · '), select.length));
-        }
-        select.onchange = () => {
-            const option = choices[Number(select.value) - 1];
-            if (!option) return;
-            set(shape, option[1]);
-            set(strength, option[2]);
-            code.value = option[3] || '';
-            refresh();
-        };
-        if (apply) {
-            code.value = '';
-            set(strength, '');
-            if (choices.length === 1) {
-                select.selectedIndex = 1;
-                select.onchange();
-            }
-        }
-    }
     async function loadMedicines() {
         if (medicines) return;
         medicines = [];
         try {
-            medicines = await lookup({ liname: 1 });
+            const result = await lookup({ liname: 1, ingredients: 1 });
+            medicines = result.medicines;
+            const options = new Map(result.ingredients.map(item => [item.name, item]));
+            for (const item of root.ingredientOptions || []) options.set(item.name, item);
+            root.ingredientOptions = [...options.values()];
             components().forEach(row => {
-                populateIngredients(row);
-                suggest(row, false);
+                row.querySelector('[data-ingredient]').dispatchEvent(new Event('ingredients-ready'));
             });
+            updateChoices(true);
         } catch {
             medicines = null;
-            find('#barcode-status').textContent = 'LINAME no disponible. Puedes completar los datos manualmente.';
+            find('[data-formulation-hint]').textContent = 'LINAME no disponible. Puedes usar el catálogo propio o configurar manualmente.';
         }
-    }
-    function populateIngredients(row) {
-        const control = row.querySelector('[data-ingredient]').tomselect;
-        if (!control) return;
-        control.addOptions([...new Set((medicines || []).map(item => item[0]))].map(name => ({value: name, text: name})));
     }
     const clear = row => {
         row.querySelectorAll('input, select').forEach(el => set(el, el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''));
@@ -142,7 +114,6 @@ export function productEditor(scope, initSelects) {
         find('#components').append(row);
         renumber();
         initSelects(row);
-        populateIngredients(row);
         row.querySelector('[data-ingredient]').tomselect?.focus();
         refresh();
     };
@@ -161,13 +132,90 @@ export function productEditor(scope, initSelects) {
     });
     const showPackSuggestions = initPackTemplates({find, field, units, set, refresh});
     const warning = find('#draft-warning');
+    const productName = form.elements.namedItem('name');
+    const nameLabel = find('[data-name-label]');
+    const genericHint = find('[data-generic-hint]');
     const formulationSelect = find('[data-formulation]');
     const formulations = JSON.parse(root.dataset.formulations || '[]');
     let stage = Math.max(1, Math.min(4, Number(root.dataset.wizardInitial) || 1));
+    const formulationId = field('medicine_formulation_id');
+    let choices = [];
+    let previousIngredients;
     let applyingFormulation = false;
+    function updateChoices(force = false) {
+        const rows = components();
+        const ingredients = rows.map(row => row.querySelector('[data-ingredient]').value.trim());
+        productName.placeholder = ingredients.filter(Boolean).join(' + ') || 'Escribe el nombre comercial';
+        const signature = JSON.stringify(ingredients);
+        if (!force && signature === previousIngredients) return;
+        if (previousIngredients !== undefined && signature !== previousIngredients && !lockedLiname) {
+            formulationId.value = '';
+        }
+        previousIngredients = signature;
+        rows.forEach((row, i) => {
+            row.querySelector('[data-strength-ingredient]').textContent = ingredients[i] ? '· ' + ingredients[i] : '';
+        });
+        choices = formulationChoices(ingredients, formulations, medicines || [],
+            id => text(field('pharmaceutical_form_id'), id), id => text(find('[data-strength]'), id));
+        const active = formulationId.value
+            ? choices.find(item => String(item.id) === formulationId.value)
+            : force ? choices.find(item => item.value === formulationSelect.value) : null;
+        replaceOptions(formulationSelect, choices, active?.value || '', 'Configurar manualmente');
+        formulationSelect.tomselect.wrapper.hidden = lockedLiname && !active;
+        find('[data-formulation-hint]').textContent = lockedLiname ? '' : choices.length
+            ? 'Elige una sugerencia de LINAME o de tu catálogo, o configura los campos manualmente.'
+            : 'Sin sugerencias para esta composición. Completa los campos manualmente.';
+        showManualFields();
+    }
+    function showManualFields() {
+        root.querySelectorAll('[data-manual-form]').forEach(el => { el.hidden = !!formulationSelect.value; });
+    }
+    function formulationSummary() {
+        const selected = select => select.value ? text(select, select.value) || select.selectedOptions[0]?.text : '';
+        const shape = selected(field('pharmaceutical_form_id')) || 'Forma pendiente';
+        const parts = components().map(row => {
+            const ingredient = row.querySelector('[data-ingredient]').value.trim();
+            const strength = selected(row.querySelector('[data-strength]'));
+            if (!ingredient && !strength) return '';
+            return [ingredient, strength || 'Concentración pendiente'].filter(Boolean).join(' ');
+        }).filter(Boolean);
+        return [shape, parts.join(' + ') || 'Concentración pendiente'].join(' · ');
+    }
+
+    const commercialList = find('[data-commercial-list]');
+    async function showCommercials() {
+        if (!commercialList) return;
+        const key = [field('pharmaceutical_form_id').value, ...components().map(row => row.querySelector('[data-strength]').value)].join(':');
+        const id = String(formulationId.value || choices.find(item => item.value === key)?.id || '');
+        if (commercialList.dataset.commercialList === id) return;
+        commercialList.dataset.commercialList = id;
+        commercialList.replaceChildren();
+        if (!id) return;
+        try {
+            const result = await lookup({commercial_for: id, current: root.dataset.variant, creating: root.dataset.product ? 0 : 1});
+            if (commercialList.dataset.commercialList === id) commercialList.innerHTML = result.html;
+        } catch {
+            if (commercialList.dataset.commercialList === id) commercialList.textContent = 'No se pudieron consultar las variantes comerciales.';
+        }
+    }
+    commercialList?.addEventListener('click', event => {
+        if (event.target.closest('[data-commercial-packs]')) { stage = 4; renderWizard(); }
+    });
+    const addCommercial = form.querySelector('[data-add-commercial]');
     function renderWizard() {
         const enabled = type().code === 'MEDICINE';
         root.dataset.wizardCurrent = String(stage);
+        if (enabled && stage === 3) {
+            find('[data-selected-formulation]').textContent = formulationSummary();
+            showCommercials();
+        }
+        if (enabled && stage === 4) {
+            const manufacturer = form.elements.manufacturer_id;
+            const lab = manufacturer.value ? text(manufacturer, manufacturer.value) : 'Laboratorio sin asignar';
+            find('[data-commercial-summary]').textContent = [productName.value.trim() || productName.placeholder, lab].join(' · ');
+            find('[data-commercial-composition]').textContent = formulationSummary();
+        }
+        if (addCommercial) addCommercial.hidden = !enabled || stage !== 4;
         root.querySelectorAll('[data-medicine-wizard]').forEach(el => { el.hidden = !enabled; el.classList.toggle('d-none', !enabled); });
         root.querySelectorAll('[data-wizard-stage]').forEach(el => el.classList.toggle('d-none',
             (el.matches('[data-medicine]') && !enabled) || (enabled && Number(el.dataset.wizardStage) !== stage)));
@@ -196,28 +244,16 @@ export function productEditor(scope, initSelects) {
         if (section && type().code === 'MEDICINE') { stage = Number(section.dataset.wizardStage); renderWizard(); }
     }, true);
     formulationSelect.addEventListener('change', () => {
-        const chosen = formulations.find(item => String(item.id) === formulationSelect.value);
+        const chosen = choices.find(item => item.value === formulationSelect.value);
+        formulationId.value = chosen?.id || '';
+        showManualFields();
         if (!chosen) { refresh(); return; }
         applyingFormulation = true;
-        components().forEach(row => { row.querySelector('[data-ingredient]').tomselect?.unlock(); row.querySelector('[data-strength]').tomselect?.unlock(); row.querySelector('[data-remove]').disabled = false; });
-        field('pharmaceutical_form_id').tomselect?.unlock();
-        find('#add-component').disabled = false;
-        while (components().length > chosen.components.length) components().at(-1).remove();
-        while (components().length < chosen.components.length) {
-            const row = component.cloneNode(true);
-            clear(row);
-            find('#components').append(row);
-            renumber();
-            initSelects(row);
-            populateIngredients(row);
-        }
-        renumber();
         set(field('pharmaceutical_form_id'), chosen.form);
-        chosen.components.forEach((component, index) => {
-            const row = components()[index];
-            set(row.querySelector('[data-ingredient]'), component.ingredient);
-            set(row.querySelector('[data-strength]'), component.concentration_id);
-            row.querySelector('[data-atq]').value = component.atq || '';
+        components().forEach((row, index) => {
+            const part = chosen.components[index];
+            set(row.querySelector('[data-strength]'), part.concentration_id);
+            row.querySelector('[data-atq]').value = part.atq || '';
         });
         applyingFormulation = false;
         refresh();
@@ -229,9 +265,18 @@ export function productEditor(scope, initSelects) {
         const allowed = inventory && current.allows_fraction;
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
+        show('[data-product-brand], [data-manual-variant-name], [data-extras]', !medicine);
         show('#fraction-toggle', allowed);
-        if (medicine && !lockedLiname) loadMedicines();
-        const compositionLocked = lockedLiname || (!!formulationSelect.value && !applyingFormulation);
+        productName.required = !medicine;
+        genericHint.hidden = !medicine;
+        nameLabel.textContent = medicine ? 'Nombre comercial' : 'Nombre del producto';
+        if (medicine) {
+            updateChoices();
+            loadMedicines();
+        } else {
+            productName.placeholder = '';
+        }
+        const compositionLocked = lockedLiname;
         if (compositionLocked) {
             components().forEach(row => {
                 row.querySelector('[data-ingredient]').tomselect?.lock();
@@ -243,7 +288,8 @@ export function productEditor(scope, initSelects) {
             field('pharmaceutical_form_id').tomselect?.unlock();
         }
         find('#add-component').disabled = compositionLocked;
-        components().forEach(row => { row.querySelector('[data-remove]').disabled = compositionLocked; row.querySelector('[data-suggestions]').disabled = compositionLocked; });
+        root.querySelectorAll('[data-quick="ingredient"]').forEach(button => { button.disabled = compositionLocked; });
+        components().forEach(row => { row.querySelector('[data-remove]').disabled = compositionLocked; });
         if (lockedLiname) formulationSelect.tomselect?.lock();
         renderWizard();
         for (const key of ['batch','expiration']) {
@@ -288,7 +334,14 @@ export function productEditor(scope, initSelects) {
         refresh(e.target);
     });
     root.addEventListener('change', e => {
-        if (e.target.matches('[data-ingredient]')) suggest(e.target.closest('[data-component]'), true);
+        if (e.target.matches('[data-ingredient]')) {
+            const row = e.target.closest('[data-component]');
+            row.querySelector('[data-atq]').value = '';
+            set(row.querySelector('[data-strength]'), '');
+        }
+        if (!applyingFormulation && !lockedLiname && e.target.closest('[data-manual-form]')) {
+            components().forEach(row => { row.querySelector('[data-atq]').value = ''; });
+        }
         if (e.target === field('fractional') && e.target.checked) {
             const boxId = Object.keys(units).find(id => units[id] === 'cj');
             if (boxId) set(field('purchase_id'), boxId);
@@ -307,7 +360,7 @@ export function productEditor(scope, initSelects) {
             status.textContent = result.duplicate && String(result.variant) !== root.dataset.variant ? 'Ya registrado en ' + result.duplicate : '';
             if (!result.name || (root.dataset.product && !root.dataset.variant)) return;
             status.textContent = 'Datos del catálogo maestro';
-            if (!form.elements.namedItem('name').value) form.elements.namedItem('name').value = result.name;
+            if (!productName.value) productName.value = result.name;
             const match = Object.values(types).find(t => t.code === result.type);
             if (match && !root.dataset.variant) set(form.elements.product_type_id, match.id);
             if (!root.dataset.variant && !field('fractional').checked) {
@@ -324,7 +377,6 @@ export function productEditor(scope, initSelects) {
                         set(row.querySelector('[data-ingredient]'), item.ingredient);
                         set(row.querySelector('[data-strength]'), item.strength || '');
                         row.querySelector('[data-atq]').value = item.atq || '';
-                        suggest(row, false);
                     });
                     refresh();
                 }
@@ -334,6 +386,7 @@ export function productEditor(scope, initSelects) {
                 filterCategories(matchCategory.parent || matchCategory.value, matchCategory.parent ? matchCategory.value : '');
             }
             for (const key of ['brand','manufacturer']) {
+                if (key === 'brand' && type().code === 'MEDICINE') continue;
                 const el = form.elements[key + '_id'];
                 const option = Object.values(el.tomselect.options).find(o => o.text === result[key] || o.text.startsWith(result[key] + ' (') || o.text.endsWith(' › ' + result[key]));
                 if (option && !el.value) set(el, option.value);
@@ -349,26 +402,42 @@ export function productEditor(scope, initSelects) {
     barcode.onkeydown = event => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            form.elements.namedItem('name').focus();
+            productName.focus();
         }
     };
+    let initialData;
+    const snapshot = () => new URLSearchParams(new FormData(form)).toString();
+    root.addEventListener('click', event => {
+        if (!event.target.closest('[data-switch-variant]')) return;
+        if (initialData !== snapshot() && !confirm('Hay cambios sin guardar. ¿Quieres descartarlos y cambiar de variante?')) {
+            event.preventDefault();
+        }
+    });
     const dialog = form.querySelector('#quick-create');
     const name = dialog.querySelector('input');
+    const description = dialog.querySelector('#quick-description textarea');
     const country = dialog.querySelector('#quick-country');
     const parent = dialog.querySelector('#quick-parent');
     const error = dialog.querySelector('p');
     const save = dialog.querySelector('[data-save]');
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     dialog.onkeydown = e => {
-        if (e.key === 'Enter') { e.preventDefault(); save.click(); }
+        if (e.key === 'Enter' && e.target === name) { e.preventDefault(); save.click(); }
     };
-    root.querySelectorAll('[data-quick]').forEach(button => button.onclick = () => {
-        const select = form.elements[button.dataset.quick];
+    root.addEventListener('click', event => {
+        const button = event.target.closest('[data-quick]');
+        if (!button || save.disabled) return;
+        const ingredient = button.dataset.quick === 'ingredient';
+        const select = ingredient ? button.closest('[data-component]').querySelector('[data-ingredient]') : form.elements[button.dataset.quick];
+        description.closest('label').hidden = !ingredient;
+        description.value = '';
         country.hidden = select.id !== 'manufacturer_id';
         const child = select === subcategory;
         const isCategory = select === category || child;
         parent.textContent = child ? text(category, category.value) : (isCategory ? type().name || '' : '');
-        name.value = error.textContent = '';
+        if (ingredient) parent.textContent = 'Se guardará en el catálogo de tu empresa al pulsar Crear.';
+        name.value = '';
+        error.textContent = '';
         dialog.querySelector('h3').textContent = button.getAttribute('aria-label');
         dialog.showModal();
         name.focus();
@@ -377,19 +446,26 @@ export function productEditor(scope, initSelects) {
             try {
                 const response = await fetch(button.dataset.targetUrl, {
                     method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json', 'X-Requested-With':'XMLHttpRequest'},
-                    body: JSON.stringify({ _token:form.elements._token.value, name:name.value, active:1, country_id:country.value, parent_id:child ? category.value : null,
+                    body: JSON.stringify({ _token:form.elements._token.value, name:name.value, description:ingredient ? description.value : undefined, active:1, country_id:country.value, parent_id:child ? category.value : null,
                         product_type_ids:select === category && type().id ? [type().id] : [] }),
                 });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.message);
-                if (isCategory) {
+                if (ingredient) {
+                    root.ingredientOptions ??= [];
+                    root.ingredientOptions.push(result.data);
+                    for (const row of components()) {
+                        row.querySelector('[data-ingredient]').dispatchEvent(new Event('ingredients-ready'));
+                    }
+                    set(select, result.data.name);
+                } else if (isCategory) {
                     const value = String(result.data.id);
                     categories.push({ value, text:name.value.trim(), name:name.value.trim(),
                         parent:child ? category.value : null, types:child || !type().id ? [] : [type().id] });
                     if (child) filterChildren([...subcategory.tomselect.getValue(), value]);
                     else filterCategories(value, '');
                 } else {
-                    select.tomselect.addOption({ value:String(result.data.id), text:name.value });
+                    select.tomselect.addOption({ value:String(result.data.id), text:result.data.name });
                     set(select, result.data.id);
                 }
                 dialog.close();
@@ -400,5 +476,6 @@ export function productEditor(scope, initSelects) {
     return () => {
         filterCategories(category.dataset.selected, JSON.parse(subcategory.dataset.selected));
         refresh();
+        initialData = snapshot();
     };
 }

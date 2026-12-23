@@ -11,9 +11,12 @@ use App\Models\Country;
 use App\Models\MeasurementUnit;
 use App\Models\Product;
 use App\Models\ProductPresentation;
+use App\Models\ProductVariant;
 use App\Services\CategoryService;
+use App\Services\IngredientCatalog;
 use App\Services\LinameCatalog;
 use App\Services\LinameProductImporter;
+use App\Services\MedicineGrouping;
 use App\Services\MedicinePackSuggestions;
 use App\Services\PresentationCatalog;
 use App\Services\ProductService;
@@ -149,6 +152,15 @@ class ProductController extends Controller
         if ($product->relationLoaded('registeredVariant') && $product->registeredVariant->packs()->where('kind', 'base')->where('is_active', false)->exists()) {
             $message = 'Cambios guardados. La variante sigue inactiva.';
         }
+        if ($request->boolean('add_commercial') && $request->user()->can('create', Product::class) && $request->user()->can('view', $product)) {
+            $formulation = $product->registeredVariant?->fresh()?->medicine_formulation_id;
+            if ($formulation) {
+                return to_route('products.create', ['commercial_for' => $formulation, 'step' => 3])->with('success', $message);
+            }
+
+            return to_route('products.edit', ['product' => $product, 'variant' => $product->registeredVariant?->id, 'step' => 2])
+                ->with('success', 'Borrador guardado. Completa la forma y concentración antes de agregar otra variante comercial.');
+        }
         if ($request->filled('continue_step') && $product->relationLoaded('registeredVariant')) {
             $step = max(1, min(4, $request->integer('continue_step')));
             return redirect()->route('products.edit', array_filter(['product' => $product->id, 'variant' => $product->registeredVariant->id, 'step' => $step, 'manage' => $request->boolean('manage') ? 1 : null]))->with('success', $message);
@@ -187,13 +199,39 @@ class ProductController extends Controller
             ->with('success', 'Producto eliminado correctamente.');
     }
 
+    public function storeIngredient(Request $request, IngredientCatalog $catalog): JsonResponse
+    {
+        abort_unless(CompanyContext::canOperate() && $request->user()->canAny(['products.create', 'products.update']), 403);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:1000',
+        ]);
+
+        return response()->json(['data' => $catalog->create(CompanyContext::id(), $data['name'], $data['description'] ?? null)], 201);
+    }
+
     public function lookup(Request $request, LinameCatalog $catalog): JsonResponse
     {
         abort_unless(CompanyContext::canOperate() && $request->user()->canAny(['products.create', 'products.update']), 403);
         $company = CompanyContext::id();
+        if ($request->filled('commercial_for')) {
+            $this->authorize('viewAny', Product::class);
+            $formulation = $request->integer('commercial_for');
+            $commercials = $this->commercialVariants($company, $formulation);
+
+            return response()->json(['html' => view('products.partials.commercial-variants', [
+                'commercials' => $commercials, 'formulation' => $formulation,
+                'currentId' => $request->integer('current'), 'creating' => $request->boolean('creating'),
+            ])->render()]);
+        }
         if ($request->boolean('liname')) {
-            return response()->json(collect($catalog->companyOptions($company)['medicines'])
-                ->map(fn ($row) => [$row[1], $row[2]->id, $row[3]->id, $row[4]]));
+            $medicines = collect($catalog->companyOptions($company)['medicines'])
+                ->map(fn ($row) => [$row[1], $row[2]->id, $row[3]->id, $row[4]]);
+
+            return response()->json($request->boolean('ingredients') ? [
+                'medicines' => $medicines,
+                'ingredients' => app(IngredientCatalog::class)->options($company),
+            ] : $medicines);
         }
         $code = $request->validate(['code' => 'required|string|max:128'])['code'];
         $find = fn ($id) => ProductPresentation::whereHas('codes', fn ($q) => $q->where('company_id', $id)->where('code', $code))
@@ -217,6 +255,14 @@ class ProductController extends Controller
         }
 
         return response()->json([]);
+    }
+
+    private function commercialVariants(?int $company, int $formulation)
+    {
+        return ProductVariant::where('company_id', $company)->where('medicine_formulation_id', $formulation)
+            ->whereHas('product', fn ($query) => $query->where('company_id', $company))
+            ->with(['product.manufacturer', 'packs.unit', 'packs.codes', 'packs.prices'])
+            ->orderBy('id')->get();
     }
 
     private function formOptions(?Product $product = null): array
@@ -249,15 +295,32 @@ class ProductController extends Controller
             $variant->load(['packs.codes', 'settings', 'components', 'formulation']);
         }
 
+        $commercialSource = null;
+        if (! $product && request()->filled('commercial_for')) {
+            $this->authorize('viewAny', Product::class);
+            $source = app(MedicineGrouping::class)->source(request()->integer('commercial_for'), $company);
+            abort_unless($source?->product, 404);
+            $commercialSource = $source->product;
+            $this->authorize('view', $commercialSource);
+            $variant = new ProductVariant($source->only(['medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing']));
+            $variant->setRelation('components', $source->components);
+            $variant->setRelation('formulation', $source->formulation);
+            $variant->setRelation('packs', collect());
+            $variant->setRelation('settings', collect());
+        }
+        $commercials = ! $new && $variant?->medicine_formulation_id && auth()->user()->can('viewAny', Product::class)
+            ? $this->commercialVariants($company, $variant->medicine_formulation_id)
+            : collect();
+
         $existingMedicineVariants = $product && $product->productType?->code === 'MEDICINE'
             ? $product->variants()->with(['form', 'components.concentration'])->orderByDesc('is_default')->orderBy('name')->get()
             : collect();
 
         $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get();
 
-        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants') + [
+        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants', 'commercialSource', 'commercials') + [
             'references' => app(LinameCatalog::class)->references(),
-            'formulations' => app(\App\Services\MedicineGrouping::class)->options($company),
+            'formulations' => app(MedicineGrouping::class)->options($company),
             'categories' => $this->categories->productOptions($company),
             'countries' => Country::orderBy('name')->get(),
             'units' => $units,

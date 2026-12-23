@@ -398,6 +398,49 @@ function initAdminDataTables() {
     });
 }
 
+function ingredientSettings(select) {
+    const clean = value => value.trim().replace(/\s+/gu, ' ');
+    const key = value => clean(value).toLowerCase();
+    const entries = new Map();
+    const label = (data, escape) => {
+        if (!data.value) return '<div>Seleccionar</div>';
+        const source = entries.get(key(data.value))?.source || '';
+        return `<div>${escape(data.text)} <small class="text-secondary ms-1">${escape(source)}</small></div>`;
+    };
+    return {
+        create: false,
+        onInitialize() {
+            const editor = select.closest('#product-editor');
+            const description = select.closest('[data-component]').querySelector('[data-ingredient-description]');
+            const describe = () => {
+                description.textContent = entries.get(key(select.value))?.description || '';
+                description.hidden = !description.textContent;
+            };
+            const populate = () => {
+                const current = key(select.value);
+                for (const item of editor.ingredientOptions) {
+                    entries.set(key(item.name), item);
+                    if (key(item.name) !== current && !this.options[item.name]) {
+                        this.addOption({value: item.name, text: item.name});
+                    }
+                }
+                this.clearCache();
+                if (select.value) this.updateOption(select.value, {...this.options[select.value]});
+                if (this.isOpen) this.refreshOptions(false);
+                describe();
+            };
+            if (editor.ingredientOptions) populate();
+            select.addEventListener('ingredients-ready', populate);
+            select.addEventListener('change', describe);
+        },
+        render: {
+            option: label,
+            item: label,
+            no_results: () => '<div class="no-results">Sin resultados. Usa el botón + para crear un principio activo.</div>',
+        },
+    };
+}
+
 function initTomSelects(scope = document) {
     scope.querySelectorAll('select[data-tom-select]').forEach((select) => {
         if (select.tomselect) {
@@ -406,8 +449,6 @@ function initTomSelects(scope = document) {
 
         new TomSelect(select, {
             allowEmptyOption: !select.matches('[data-pos-product-picker], [data-pos-variant-picker], [data-pos-presentation-picker]'),
-            create: select.matches('[data-ingredient]'),
-            createFilter: input => input.trim().length > 0 && input.trim().length <= 255,
             dropdownParent: 'body',
             maxItems: select.multiple ? null : 1,
             placeholder: select.dataset.placeholder ?? 'Seleccionar',
@@ -417,6 +458,7 @@ function initTomSelects(scope = document) {
                     return '<div class="no-results">Sin resultados</div>';
                 },
             },
+            ...(select.matches('[data-ingredient]') ? ingredientSettings(select) : {}),
         });
     });
 }

@@ -67,31 +67,14 @@
                 </div>
                 @if($base)
                     @if($medicine)<details class="mt-3"><summary class="text-primary">Ver presentaciones ({{ $variant->packs->count() }})</summary>@endif
-                    <div class="table-responsive mt-3">
-                        <table class="table table-sm mb-0">
-                            <thead><tr><th>Presentación</th><th>Códigos de barras</th><th class="text-end">Precio de venta</th></tr></thead>
-                            <tbody>
-                            @foreach($variant->packs as $pack)
-                                <tr>
-                                    <td>{{ $pack->unit?->name ?? $pack->name }} @if($pack->unit) × {{ $pack->units_per_package }} @endif</td>
-                                    <td>{{ $pack->codes->implode('code', ', ') ?: '—' }}</td>
-                                    <td class="text-end">
-                                        {{ $pack->kind === 'purchase' ? 'Solo compra' : ($pack->sale_price !== null ? number_format($pack->sale_price, 2) : 'Sin precio') }}
-                                        @foreach($pack->prices as $price)
-                                            <div class="text-muted">{{ $price->name }} · {{ number_format($price->price, 2) }}</div>
-                                        @endforeach
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                    @include('products.partials.pack-table')
                     @if($medicine)</details>@endif
                 @endif
             </div>
             @can('update', $product)
                 <footer class="card-footer d-flex flex-wrap gap-2">
                     @if($medicine)
+                        <a class="btn btn-sm btn-outline-primary" href="{{ route('products.edit', [$product, 'manage' => 1, 'variant' => $variant->id, 'step' => 3]) }}">Variantes comerciales</a>
                         <a class="btn btn-sm btn-outline-primary" href="{{ route('products.edit', [$product, 'manage' => 1, 'variant' => $variant->id, 'step' => 2]) }}">Editar forma y concentración</a>
                         <a class="btn btn-sm btn-outline-primary" href="{{ route('products.edit', [$product, 'manage' => 1, 'variant' => $variant->id, 'step' => 4]) }}">{{ $base ? 'Editar presentaciones' : 'Configurar presentaciones' }}</a>
                     @else

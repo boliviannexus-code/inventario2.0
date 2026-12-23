@@ -130,6 +130,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('prices/{product}', [PriceController::class, 'calculate'])->name('prices.calculate');
     });
     Route::post('products/liname', [ProductController::class, 'importLiname'])->name('products.liname.import');
+    Route::post('products/ingredients', [ProductController::class, 'storeIngredient'])->name('products.ingredients.store');
     Route::get('products/lookup', [ProductController::class, 'lookup'])->name('products.lookup');
     Route::get('products/{product}/variants', [ProductController::class, 'variants'])->name('products.variants');
     Route::patch('products/{product}/variants/{variant}', [ProductController::class, 'setVariantStatus'])->name('products.variants.status');
