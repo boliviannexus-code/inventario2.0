@@ -31,6 +31,57 @@ class ProductRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_medicine_shortcut_preselects_medicine_without_changing_regular_creation(): void
+    {
+        $data = $this->setupForm();
+        $medicine = ProductType::whereCompanyId(auth()->user()->company_id)->whereCode('MEDICINE')->sole();
+        $url = route('products.create', ['medicine' => 1]);
+        $this->get(route('products.index'))->assertOk()->assertSee($url);
+        foreach ([$url => $medicine->id, route('products.create') => $data['product_type_id']] as $page => $expected) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $document = new \DOMDocument;
+            @$document->loadHTML($html);
+            $this->assertSame((string) $expected, (new \DOMXPath($document))->evaluate('string(//select[@id="product_type_id"]/option[@selected]/@value)'));
+        }
+    }
+
+    public function test_product_wizard_validates_without_writing_until_confirmation(): void
+    {
+        $data = $this->setupForm();
+        $preview = route('products.preview.store');
+        $headers = ['X-Requested-With' => 'XMLHttpRequest'];
+        $this->get(route('products.create'))->assertOk()->assertSee($preview)
+            ->assertSee('data-product-wizard', false)->assertSee('data-product-review', false);
+        $this->postJson($preview, [])->assertJsonValidationErrors(['name', 'category_id']);
+        $this->postJson($preview, ['name' => $data['name'], 'category_id' => $data['category_id'],
+            'product_type_id' => $data['product_type_id']])->assertOk()->assertJsonPath('success', true);
+        $this->postJson($preview, array_replace_recursive($data, ['variant' => ['price' => -1]]))->assertJsonValidationErrors('price');
+        $this->postJson($preview, array_replace_recursive($data, ['variant' => ['blister' => 12]]))->assertJsonValidationErrors('variant');
+        $this->postJson($preview, $data)->assertOk();
+        $this->assertDatabaseCount('products', 0);
+        $this->postJson(route('products.store'), $data, $headers)->assertCreated()->assertJsonPath('redirect_url', route('products.index'));
+        $product = Product::sole();
+        $this->get(route('products.edit', $product))->assertOk()->assertSee(route('products.preview.update', $product));
+        $data['name'] = 'Nombre editado';
+        $this->putJson(route('products.preview.update', $product), $data)->assertOk();
+        $this->assertSame('Producto', $product->refresh()->name);
+        $this->putJson(route('products.update', $product), $data, $headers)->assertOk()->assertJsonPath('redirect_url', route('products.index'));
+        $this->assertSame('Nombre editado', $product->refresh()->name);
+    }
+
+    public function test_service_preview_and_save_without_inventory(): void
+    {
+        $data = $this->setupForm();
+        $data['product_type_id'] = ProductType::whereCompanyId(auth()->user()->company_id)->whereCode('SERVICE')->sole()->id;
+        $data['variant'] = ['price' => 15];
+        $this->postJson(route('products.preview.store'), $data)->assertOk();
+        $this->assertDatabaseCount('products', 0);
+        $this->postJson(route('products.store'), $data, ['X-Requested-With' => 'XMLHttpRequest'])->assertCreated();
+        $variant = Product::sole()->variants()->sole();
+        $this->assertTrue((bool) $variant->ready);
+        $this->assertNull($variant->packs()->sole()->measurement_unit_id);
+    }
+
     public function test_fractional_sale_requires_box_as_purchase_unit(): void
     {
         $data = $this->setupForm();
@@ -123,7 +174,7 @@ class ProductRegistrationTest extends TestCase
         $this->get(route('products.show', $product))->assertOk()->assertSee('Otra');
     }
 
-    public function test_commercial_variants_share_only_the_formulation_and_keep_their_own_packs(): void
+    public function test_commercial_variants_start_with_the_first_variants_defaults_and_keep_their_own_packs(): void
     {
         $data = $this->setupForm();
         $company = auth()->user()->company_id;
@@ -151,12 +202,20 @@ class ProductRegistrationTest extends TestCase
             ->assertDontSee('Organiza el medicamento, su presentación y sus datos de venta.')
             ->assertSee('Variantes comerciales de esta formulación')->assertSee('list-group-item', false)
             ->assertSee('name="variant[medicine_formulation_id]" value="'.$formulation.'"', false)
-            ->assertSee('name="variant[barcode]" value=""', false)->assertSee('name="variant[price]" value=""', false)
-            ->assertSee('name="variant[id]" value=""', false)->assertSee('name="name" value="Paracetamol"', false)
+            ->assertSee('name="variant[barcode]" value=""', false)
+            ->assertSee('name="variant[id]" value=""', false)->assertSee('name="name" value="Marca SAE"', false)
             ->assertSee('medicine-wizard__title">Paracetamol</h2>', false);
         $document = new \DOMDocument;
         @$document->loadHTML($commercialPage->getContent());
         $xpath = new \DOMXPath($document);
+        $this->assertSame(0, $xpath->query('//select[@name="manufacturer_id"]/option[@selected]')->length);
+        foreach (['purchase_id', 'base_id'] as $unit) {
+            $this->assertSame((string) $data['variant'][$unit], $xpath->evaluate('string(//select[@name="variant['.$unit.']"]/option[@selected]/@value)'));
+        }
+        foreach (['price', 'box', 'blister', 'box_price'] as $key) {
+            $this->assertEquals($data['variant'][$key], $xpath->evaluate('string(//input[@name="variant['.$key.']"]/@value)'));
+        }
+        $this->assertSame(1, $xpath->query('//input[@name="variant[fractional]" and @checked]')->length);
         foreach (['purchase_id', 'base_id', 'price', 'fractional', 'box', 'batch', 'expiration'] as $field) {
             $this->assertSame(1, $xpath->query('//*[@data-wizard-stage="3"]//*[@name="variant['.$field.']"]')->length);
             $this->assertSame(0, $xpath->query('//*[@data-wizard-stage="4"]//*[@name="variant['.$field.']"]')->length);
@@ -169,10 +228,12 @@ class ProductRegistrationTest extends TestCase
         $data['variant'] = ['new' => 1, 'medicine_formulation_id' => $formulation, 'dispensing' => 'Venta libre',
             'base_id' => $data['variant']['base_id'], 'purchase_id' => $data['variant']['purchase_id'], 'price' => 4, 'barcode' => 'BAGO-01', 'fractional' => 1,
             'box' => 20, 'box_price' => 70, 'codes' => ['box' => 'BAGO-20']];
-        $this->put(route('products.update', $first->product_id), $data)->assertSessionHasNoErrors();
+        $this->put(route('products.update', $first->product_id), $data + ['commercial_formulation' => $formulation])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('products', 1);
         $second = Product::sole()->variants()->whereKeyNot($first->id)->sole();
         $this->assertSame('Marca Bagó', $second->commercial_name);
+        $this->get($url)->assertOk()->assertSee('name="name" value="Marca SAE"', false)
+            ->assertSee('name="variant[box]" value="100"', false);
         $this->assertSame($labs[1]->id, $second->manufacturer_id);
         $this->assertSame($first->product_id, $second->product_id);
         $this->assertSame($formulation, $second->medicine_formulation_id);
@@ -191,7 +252,8 @@ class ProductRegistrationTest extends TestCase
         $this->assertSame(2, $summaryXpath->query('//*[@data-summary-form]//*[@data-summary-commercial]')->length);
         $this->get(route('products.edit', [$first->product_id, 'step' => 3]))->assertOk()
             ->assertSee($url)->assertSee('Variantes comerciales de esta formulación')->assertSee('Bagó')
-            ->assertSee('Guarda los cambios antes de cambiar de variante.')
+            ->assertSee('data-commercial-dialog', false)->assertSee('data-commercial-current>Editar', false)
+            ->assertSee('data-open-commercial href="'.e($url).'"', false)
             ->assertSee('data-switch-variant data-commercial-edit', false)
             ->assertSee('BAGO-20')->assertSee('230.00')->assertSee('70.00')
             ->assertSee(route('products.edit', [$second->product_id, 'variant' => $second->id, 'step' => 3]))
@@ -199,7 +261,13 @@ class ProductRegistrationTest extends TestCase
         $this->get(route('products.edit', [$second->product_id, 'variant' => $second->id, 'step' => 3]), ['X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()->assertSee('name="variant[id]" value="'.$second->id.'"', false)->assertSee('value="Marca Bagó"', false);
         $lookup = route('products.lookup', ['commercial_for' => $formulation, 'product' => $first->product_id]);
-        $this->getJson($lookup)->assertOk()->assertSee('BAGO-20');
+        $html = $this->getJson($lookup)->assertOk()->assertSee('BAGO-20')->json('html');
+        $document = new \DOMDocument;
+        @$document->loadHTML($html);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(2, $xpath->query('//button[@data-view-packs]')->length);
+        $this->assertSame(2, $xpath->query('//dialog[@data-saved-packs]//table')->length);
+        $this->assertSame(1, $xpath->query('//dialog[@aria-labelledby="saved-packs-'.$second->id.'"]//td[contains(., "BAGO-20")]')->length);
         $data['name'] = 'Otra forma';
         $data['variant'] = ['new' => 1, 'dispensing' => 'Venta libre',
             'pharmaceutical_form_id' => PharmaceuticalForm::whereCompanyId($company)->where('id', '!=', $first->pharmaceutical_form_id)->firstOrFail()->id,
@@ -235,6 +303,56 @@ class ProductRegistrationTest extends TestCase
         $other->givePermissionTo(['products.create', 'products.update', 'products.view']);
         $this->actingAs($other)->get($url)->assertForbidden();
         $this->getJson($lookup)->assertNotFound();
+    }
+
+    public function test_medicine_first_step_saves_by_ajax_and_returns_the_second_step(): void
+    {
+        $data = $this->setupForm();
+        $data['product_type_id'] = ProductType::whereCompanyId(auth()->user()->company_id)->whereCode('MEDICINE')->sole()->id;
+        $data['name'] = '';
+        $data['variant'] = ['components' => [['ingredient' => 'Zinc']]];
+        $data['continue_step'] = 2;
+        $headers = ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'];
+        $response = $this->post(route('products.store'), $data, $headers)->assertOk()->assertJsonPath('success', true);
+        $product = Product::sole();
+        $variant = $product->variants()->sole();
+        $url = route('products.edit', ['product' => $product, 'variant' => $variant, 'step' => 2]);
+        $response->assertJsonPath('next_url', $url);
+        $this->get($url)->assertOk()->assertSee('data-wizard-initial="2"', false);
+        $data['variant']['id'] = $variant->id;
+        $this->put(route('products.update', $product), $data, $headers)->assertOk()->assertJsonPath('next_url', $url);
+        $this->assertSame(1, $product->variants()->count());
+    }
+
+    public function test_new_medicine_lists_commercial_variants_for_form_ids_submitted_as_text(): void
+    {
+        $data = $this->setupForm();
+        $company = auth()->user()->company_id;
+        $form = PharmaceuticalForm::whereCompanyId($company)->firstOrFail()->id;
+        $strength = Concentration::whereCompanyId($company)->firstOrFail()->id;
+        $data['product_type_id'] = ProductType::whereCompanyId($company)->whereCode('MEDICINE')->sole()->id;
+        $data['commercial_editor'] = '1';
+        $data['name'] = 'Marca inicial';
+        $data['variant'] = ['pharmaceutical_form_id' => (string) $form,
+            'components' => [['ingredient' => 'Zinc', 'concentration_id' => (string) $strength]]];
+        $headers = ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'];
+        $this->post(route('products.store'), $data + ['continue_step' => '3'], $headers)->assertOk();
+        $product = Product::sole();
+        $first = $product->variants()->sole();
+        $formulation = $first->medicine_formulation_id;
+        $row = \DB::table('medicine_formulations')->where('id', $formulation);
+        $identity = fn ($id) => hash('sha256', json_encode([$id, [['zinc', $strength]]]));
+        $this->assertSame($identity($form), $row->value('identity'));
+        $row->update(['identity' => $identity((string) $form)]);
+        $data['commercial_formulation'] = (string) $formulation;
+        $data['variant'] = ['new' => '1'];
+        $data['name'] = 'Marca nueva';
+        $response = $this->put(route('products.update', $product), $data + ['save_variant' => '1'], $headers)->assertOk();
+        $this->assertSame(2, $product->variants()->where('medicine_formulation_id', $formulation)->count());
+        $this->get($response->json('next_url'))->assertOk()->assertViewHas('commercials', fn ($items) =>
+            $items->pluck('commercial_name')->all() === ['Marca inicial', 'Marca nueva']);
+        $this->getJson(route('products.lookup', ['commercial_for' => $formulation, 'product' => $product->id]))
+            ->assertOk()->assertSee('Marca inicial')->assertSee('Marca nueva');
     }
 
     public function test_generic_draft_uses_ingredients_until_a_commercial_name_is_entered(): void
@@ -548,6 +666,8 @@ class ProductRegistrationTest extends TestCase
         auth()->user()->givePermissionTo(Permission::findOrCreate('products.update'));
         $newUrl = route('products.edit', [$product, 'manage' => 1, 'new_variant' => 1, 'step' => 2]);
         $this->get($editForm)->assertOk()->assertSee($newUrl)->assertSee('+ Nueva forma y concentración')
+            ->assertSee('data-form-dialog', false)->assertSee('data-edit-current', false)
+            ->assertSee('data-open-form href="'.e($newUrl).'"', false)->assertSee('Guardar y continuar')
             ->assertDontSee('Renombrar en catálogo')->assertDontSee('+ Crear forma');
         foreach (['pharmaceutical-forms.create', 'pharmaceutical-forms.update'] as $permission) {
             auth()->user()->givePermissionTo(Permission::findOrCreate($permission));
@@ -573,11 +693,37 @@ class ProductRegistrationTest extends TestCase
         $otherVariant = $product->variants()->where('is_default', false)->sole();
         $this->assertSame($otherForm->name.' '.$otherStrength->name, $otherVariant->name);
         $otherUrl = route('products.edit', ['product' => $product->id, 'variant' => $otherVariant->id, 'step' => 2, 'manage' => 1]);
+        $summary = $this->get(route('products.edit', [$product, 'step' => 4, 'manage' => 1]))->assertOk();
+        $document = new \DOMDocument;
+        @$document->loadHTML($summary->getContent());
+        $this->assertStringNotContainsString('SKU', (new \DOMXPath($document))->evaluate('string(//*[@data-wizard-stage="4"][@aria-labelledby="medicine-summary-title"])'));
+        $links = (new \DOMXPath($document))->query('//*[@data-summary-commercial]//a[normalize-space()="Configurar"]');
+        $this->assertSame(1, $links->length);
+        $this->assertSame($otherUrl, $links->item(0)->getAttribute('href'));
+        $editLinks = (new \DOMXPath($document))->query('//*[@data-summary-commercial]//a[normalize-space()="Editar"]');
+        $this->assertSame(1, $editLinks->length);
+        $this->assertSame(route('products.edit', [$product, 'variant' => $variant->id, 'step' => 2, 'manage' => 1]), $editLinks->item(0)->getAttribute('href'));
+        $this->assertNotNull($otherVariant->medicine_formulation_id);
+        $this->get($otherUrl)->assertOk()->assertSee('data-wizard-initial="2"', false)
+            ->assertSee('name="variant[id]" value="'.$otherVariant->id.'"', false)
+            ->assertSee('name="variant[medicine_formulation_id]" value="'.$otherVariant->medicine_formulation_id.'"', false);
         $this->get($editForm)->assertOk()->assertSee('Formas y concentraciones registradas')
-            ->assertSee($otherForm->name)->assertSee($otherStrength->name)->assertSee($otherUrl)->assertSee('Actual');
+            ->assertSee($otherForm->name)->assertSee($otherStrength->name)->assertSee($otherUrl)->assertSee('Actual')
+            ->assertSee('data-open-form href="'.e($otherUrl).'"', false)
+            ->assertSee('data-form-select href="'.e($otherUrl).'"', false);
+        $this->get($otherUrl)->assertOk()->assertDontSee('data-form-select href="'.e($otherUrl).'"', false)
+            ->assertSee('data-form-select href="'.e(route('products.edit', [$product, 'variant' => $variant->id, 'step' => 2, 'manage' => 1])).'"', false);
 
-        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
-        $this->assertTrue($product->variants()->where('name', $otherVariant->name.' (2)')->exists());
+        $duplicate = $data;
+        $duplicate['variant']['components'][0]['ingredient'] = ' ZINC ';
+        $duplicate['variant']['pharmaceutical_form_id'] = (string) $otherForm->id;
+        $duplicate['variant']['components'][0]['concentration_id'] = (string) $otherStrength->id;
+        $this->putJson(route('products.update', $product), $duplicate + ['continue_step' => 3], ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertUnprocessable()->assertJsonValidationErrors('variant')->assertSee('registrada para el medicamento');
+        $duplicate['variant'] = ['new' => 1, 'medicine_formulation_id' => $otherVariant->medicine_formulation_id];
+        $this->putJson(route('products.update', $product), $duplicate + ['commercial_editor' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors('variant');
+        $this->assertSame(2, $product->variants()->count());
 
         $data['variant']['new'] = 0;
         $data['variant']['id'] = $otherVariant->id;

@@ -134,6 +134,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('products/lookup', [ProductController::class, 'lookup'])->name('products.lookup');
     Route::get('products/{product}/variants', [ProductController::class, 'variants'])->name('products.variants');
     Route::patch('products/{product}/variants/{variant}', [ProductController::class, 'setVariantStatus'])->name('products.variants.status');
+    Route::post('products/preview', [ProductController::class, 'previewStore'])->name('products.preview.store');
+    Route::put('products/{product}/preview', [ProductController::class, 'previewUpdate'])->name('products.preview.update');
     Route::resource('products', ProductController::class);
     Route::prefix('users')->name('users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->middleware('permission:users.view')->name('index');

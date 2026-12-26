@@ -12,7 +12,7 @@
             || ($variant->form?->source_name ?? $variant->form?->name) !== $reference['form']
             || $component?->atq !== $reference['atq'];
     @endphp
-    <div class="bg-light rounded p-2 mt-2">
+    <div class="bg-light rounded p-2 mt-2" data-liname-reference>
         <strong>LINAME 2026 · {{ $linameCode }}</strong>
         @if(!empty($linameMismatch))<div class="text-warning">Los datos guardados difieren del catálogo LINAME original. Revísalos antes de usar esta variante.</div>@endif
         @if($reference)

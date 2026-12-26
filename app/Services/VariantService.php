@@ -23,6 +23,14 @@ class VariantService
         }
     }
 
+    public function validatePreview(?int $company, array $input, bool $inventory): void
+    {
+        $data = $this->validate($company, $input);
+        if ($inventory && (isset($data['purchase_id']) || ! empty($data['fractional']))) {
+            $this->packSpecifications($company, true, $data);
+        }
+    }
+
     private function validate(?int $company, array $input): array
     {
         $catalog = fn ($table) => Rule::exists($table, 'id')->where('company_id', $company)->where('is_active', true)->withoutTrashed();
@@ -71,7 +79,7 @@ class VariantService
         ])->validate();
     }
 
-    public function save(Product $product, array $input): ProductVariant
+    public function save(Product $product, array $input, bool $newForm = false): ProductVariant
     {
         $company = $product->company_id;
         $type = $product->productType;
@@ -155,6 +163,18 @@ class VariantService
                 return $row;
             });
         }
+        if ($medicine && $newForm && $variant->pharmaceutical_form_id) {
+            $composition = fn ($rows) => $rows->map(fn ($row) => [
+                IngredientCatalog::key($row['ingredient']),
+                (int) ($row['concentration_id'] ?? 0),
+            ])->sort()->values()->all();
+            $requested = $composition($components);
+            $duplicate = $product->variants()
+                ->where('pharmaceutical_form_id', $variant->pharmaceutical_form_id)
+                ->with('components')->get()
+                ->contains(fn ($existing) => $composition($existing->components) === $requested);
+            $this->check(! $duplicate, 'Esta forma y concentración ya está registrada para el medicamento. Selecciona la existente o cambia la forma o la concentración.');
+        }
         $variant->name = $medicine && ! filled($data['name'] ?? null)
             ? $this->medicineName($variant, $components)
             : ($data['name'] ?? ($variant->is_default ? 'Principal' : null));
@@ -227,13 +247,13 @@ class VariantService
         }
     }
 
-    private function packs(ProductVariant $variant, bool $inventory, array $data): void
+    private function packSpecifications(?int $company, bool $inventory, array $data): array
     {
-        $units = MeasurementUnit::where('company_id', $variant->company_id)->where('is_active', true)->get();
+        $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->get();
         $base = $inventory ? $units->find($data['base_id'] ?? null) : null;
         $buy = $inventory ? $units->find($data['purchase_id'] ?? null) ?? $base : null;
         $specs = ['base' => [$base, 1, $data['price'] ?? null]];
-        if ($variant->fractional) {
+        if (! empty($data['fractional'])) {
             $box = $units->firstWhere('abbreviation', 'cj');
             $blister = $units->firstWhere('abbreviation', 'bl');
             $this->check($box && $buy?->id === $box->id, 'La venta fraccionada requiere que la unidad de compra sea caja.');
@@ -255,6 +275,12 @@ class VariantService
         foreach ($prices as $row) {
             $this->check(isset($specs[$row['kind']],$row['name'],$row['price']), 'Completa el nombre, presentación y precio de cada lista.');
         }
+        return [$specs, $buy, $prices];
+    }
+
+    private function packs(ProductVariant $variant, bool $inventory, array $data): void
+    {
+        [$specs, $buy, $prices] = $this->packSpecifications($variant->company_id, $inventory, $data);
         foreach ($variant->packs as $old) {
             if (isset($data['codes'])) {
                 $old->codes()->delete();

@@ -468,7 +468,7 @@ function initTomSelects(scope = document) {
 
         new TomSelect(select, {
             allowEmptyOption: !select.matches('[data-pos-product-picker], [data-pos-variant-picker], [data-pos-presentation-picker]'),
-            dropdownParent: 'body',
+            dropdownParent: select.matches('[data-formulation], [data-manual-form] select, [data-product-fields] [data-wizard-stage="3"] select') ? null : 'body',
             maxItems: select.multiple ? null : 1,
             placeholder: select.dataset.placeholder ?? 'Seleccionar',
             plugins: select.id === 'subcategory_id' ? ['remove_button'] : ['clear_button'],

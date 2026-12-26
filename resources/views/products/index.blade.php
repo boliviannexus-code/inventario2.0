@@ -37,6 +37,9 @@
                 <a class="btn btn-outline-primary btn-sm" href="{{ route('prices.index') }}">Gestionar precios</a>
             @endcan
             @can('products.create')
+                <a class="btn btn-outline-primary btn-sm" href="{{ route('products.create', ['medicine' => 1]) }}">
+                    Nuevo medicamento
+                </a>
                 <a
                     class="btn btn-primary btn-sm"
                     href="{{ route('products.create') }}"

@@ -40,7 +40,7 @@ class BrandTest extends TestCase
         $path = $brand->logo;
         Storage::disk('public')->assertExists($path);
         $this->get(route('brands.show', $brand))->assertOk()->assertSee($brand->logo_url);
-        $this->get(route('products.create'))->assertOk()->assertSee('Marca local');
+        $this->get(route('products.create'))->assertOk()->assertDontSee('name="brand_id"', false)->assertDontSee('Marca local');
         $payload = [
             'name' => 'Champú', 'purchase_price' => 1, 'sale_price' => 2, 'minimum_stock' => 0,
             'category_id' => Category::factory()->for($user->company)->create()->id,

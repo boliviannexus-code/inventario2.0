@@ -85,6 +85,21 @@ class ProductController extends Controller
         return view($request->ajax() ? 'products.partials.create-form' : 'products.create', $this->formOptions());
     }
 
+    public function previewStore(StoreProductRequest $request): JsonResponse
+    {
+        $this->products->validatePreview(null, $request->validated());
+
+        return response()->json(['success' => true]);
+    }
+
+    public function previewUpdate(UpdateProductRequest $request, Product $product): JsonResponse
+    {
+        $this->authorize('update', $product);
+        $this->products->validatePreview($product, $request->validated());
+
+        return response()->json(['success' => true]);
+    }
+
     public function store(StoreProductRequest $request): JsonResponse|RedirectResponse
     {
         $product = $this->products->create($request->validated());
@@ -186,14 +201,18 @@ class ProductController extends Controller
         }
 
         if ($request->boolean('income')) {
-            return redirect()->route('purchases.create', ['product_id' => $product->id,
+            $url = route('purchases.create', ['product_id' => $product->id,
                 'presentation_id' => $product->registeredVariant->packs()->where('is_default_purchase', true)->value('presentation_id')]);
+
+            return $request->ajax() ? response()->json(['success' => true, 'redirect_url' => $url]) : redirect($url);
         }
 
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => $message,
+                'redirect_url' => ! $created && $request->boolean('manage') && $request->user()->can('view', $product)
+                    ? route('products.variants', $product) : route('products.index'),
                 'data' => [
                     'id' => $product->id,
                 ],
@@ -304,14 +323,21 @@ class ProductController extends Controller
             $variant->registration = $variant->valid_until = null;
         }
         if ($new && ! $duplicate && $product->productType?->code === 'MEDICINE') {
-            $source = $product->variants()->with(['components', 'formulation'])->when(request()->filled('commercial_for'), fn ($q) => $q->where('medicine_formulation_id', request()->integer('commercial_for')))->orderByDesc('is_default')->orderBy('id')->first();
-            if (request()->filled('commercial_for')) abort_unless($source, 404);
+            $commercial = request()->filled('commercial_for');
+            $source = $product->variants()->with(['components', 'formulation'])
+                ->when($commercial,
+                    fn ($query) => $query->where('medicine_formulation_id', request()->integer('commercial_for'))->with(['packs', 'settings']),
+                    fn ($query) => $query->orderByDesc('is_default'))
+                ->orderBy('id')->first();
+            if ($commercial) abort_unless($source, 404);
             if ($source) {
-                $commercial = request()->filled('commercial_for');
-                $variant = $product->variants()->make($commercial ? $source->only(['medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing']) : []);
+                $variant = $product->variants()->make($commercial ? $source->only([
+                    'medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing',
+                    'commercial_name', 'fractional', 'batch', 'expiration',
+                ]) : []);
                 $variant->setRelation('components', $commercial ? $source->components : $source->components->map(fn ($component) => new \App\Models\VariantComponent(['ingredient' => $component->ingredient])));
-                $variant->setRelation('packs', collect());
-                $variant->setRelation('settings', collect());
+                $variant->setRelation('packs', $commercial ? $source->packs : collect());
+                $variant->setRelation('settings', $commercial ? $source->settings : collect());
                 $variant->setRelation('formulation', $commercial ? $source->formulation : null);
             }
         }

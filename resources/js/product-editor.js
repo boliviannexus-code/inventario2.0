@@ -1,3 +1,4 @@
+import {productWizard} from './product-wizard';
 import {formulationChoices} from './medicine-formulations';
 import {initPackTemplates} from './pack-templates';
 import Swal from 'sweetalert2';
@@ -196,6 +197,11 @@ export function productEditor(scope, initSelects) {
     }
 
     const commercialList = find('[data-commercial-list]');
+    commercialList?.addEventListener('click', event => {
+        const trigger = event.target.closest('[data-view-packs]');
+        if (trigger) trigger.closest('.list-group-item').querySelector('[data-saved-packs]').showModal();
+        event.target.closest('[data-close-packs]')?.closest('dialog').close();
+    });
     async function showCommercials() {
         if (!commercialList) return;
         const key = [field('pharmaceutical_form_id').value, ...components().map(row => row.querySelector('[data-strength]').value)].join(':');
@@ -213,10 +219,61 @@ export function productEditor(scope, initSelects) {
             if (commercialList.dataset.commercialList === id) commercialList.textContent = 'No se pudieron consultar las variantes comerciales.';
         }
     }
+    const formDialog = find('[data-form-dialog]');
+    const composition = find('.medicine-formulation-editor');
+    const layout = composition.parentElement;
+    const modalContent = find('[data-form-content]');
+    const commercialDialog = find('[data-commercial-dialog]');
+    const commercialContent = find('[data-commercial-content]');
+    const productFields = find('[data-product-fields]');
+    const productLayout = productFields.parentElement;
+
+    function openEditorDialog(modal) {
+        const controls = modal === formDialog ? composition.querySelectorAll('select, input')
+            : productFields.querySelectorAll('[data-wizard-stage="3"] :is(input, select)');
+        const original = Array.from(controls, el => ({
+            el, value: el.value, checked: el.checked, manual: el.dataset.manual,
+        }));
+        modal.querySelector(':scope > [data-modal-error]').hidden = true;
+        modal.onclose = () => {
+            if (modal.returnValue === 'saved') return;
+            clearTimeout(timer);
+            for (const {el, value, checked, manual} of original) {
+                if (el.tomselect) el.tomselect.setValue(value, true);
+                else if (el.type === 'checkbox') el.checked = checked;
+                else el.value = value;
+                if (manual === undefined) delete el.dataset.manual;
+                else el.dataset.manual = manual;
+                if (el.matches('[data-location-select]')) el.dispatchEvent(new Event('change'));
+            }
+            status.textContent = '';
+            showManualFields();
+            refresh();
+        };
+        modal.returnValue = '';
+        modal.showModal();
+        modal.scrollTop = 0;
+    }
+    root.addEventListener('click', event => {
+        if (event.target.closest('[data-edit-current]')) openEditorDialog(formDialog);
+        if (event.target.closest('[data-commercial-current]')) openEditorDialog(commercialDialog);
+    });
+    for (const modal of [formDialog, commercialDialog]) {
+        modal.querySelector('[data-modal-cancel]').onclick = () => modal.close();
+        modal.querySelector('[data-modal-continue]').onclick = () => form.requestSubmit(find('[data-wizard-next]'));
+        modal.addEventListener('cancel', event => {
+            if (form.inert) event.preventDefault();
+        });
+    }
+
+    const renderProductWizard = productWizard({root, form, type, field, find});
     function renderWizard() {
         const enabled = type().code === 'MEDICINE';
-        form.querySelectorAll('[data-product-form-actions]').forEach(el => { el.hidden = enabled; el.classList.toggle('d-none', enabled); });
         root.dataset.wizardCurrent = String(stage);
+        const fieldsContainer = enabled && stage === 3 ? commercialContent : productLayout;
+        if (productFields.parentElement !== fieldsContainer) fieldsContainer.append(productFields);
+        const container = enabled && stage === 2 ? modalContent : layout;
+        if (composition.parentElement !== container) container.append(composition);
         if (enabled) find('[data-selected-formulation]').textContent = formulationSummary();
         if (enabled && stage === 3) {
             showCommercials();
@@ -246,6 +303,7 @@ export function productEditor(scope, initSelects) {
         const finish = find('[data-wizard-finish]');
         finish.hidden = stage !== 4;
         finish.classList.toggle('d-none', finish.hidden);
+        renderProductWizard();
     }
     root.querySelectorAll('[data-wizard-button]').forEach(button => button.addEventListener('click', () => {
         if (Number(button.dataset.wizardButton) === 4) {
@@ -278,17 +336,18 @@ export function productEditor(scope, initSelects) {
         const current = type();
         const inventory = current.tracks_inventory && current.code !== 'SERVICE';
         const medicine = current.code === 'MEDICINE';
-        show('[data-nonmedicine-pack-templates]', !medicine);
+        show('[data-product-registration]', !medicine && current.requires_registration);
+        show('[data-nonmedicine-pack-templates]', !medicine && inventory);
         const allowed = inventory && current.allows_fraction;
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
-        show('[data-product-brand], [data-manual-variant-name], [data-extras]', !medicine);
+        show('[data-manual-variant-name], [data-extras]', !medicine);
         const purchase = units[field('purchase_id').value];
         const canFraction = allowed && purchase === 'cj';
         if (!canFraction) field('fractional').checked = false;
         show('#fraction-toggle', canFraction);
         productName.required = !medicine;
-        nameLabel.textContent = medicine ? 'Nombre comercial' : 'Nombre del producto';
+        nameLabel.textContent = medicine ? 'Nombre comercial' : current.code === 'SERVICE' ? 'Nombre del servicio' : 'Nombre del producto';
         if (medicine) {
             updateChoices();
             loadMedicines();
@@ -325,7 +384,7 @@ export function productEditor(scope, initSelects) {
         show('[data-for="purchase_factor"]', separate);
         show('[data-for="box"],[data-for="blister"],[data-for="box_price"]', fraction);
         show('[data-for="blister_price"]', blister);
-        find('#price-label').textContent = fraction ? 'Precio de venta por unidad' : 'Precio de venta';
+        find('#price-label').textContent = current.code === 'SERVICE' ? 'Precio del servicio' : fraction ? 'Precio de venta por unidad' : 'Precio de venta';
         for (const key of ['box','blister']) {
             const input = field(key + '_price');
             if (changed === input) input.dataset.manual = input.value ? 'yes' : '';
@@ -400,10 +459,9 @@ export function productEditor(scope, initSelects) {
             if (matchCategory && !root.dataset.variant) {
                 filterCategories(matchCategory.parent || matchCategory.value, matchCategory.parent ? matchCategory.value : '');
             }
-            for (const key of ['brand','manufacturer']) {
-                if (key === 'brand' && type().code === 'MEDICINE') continue;
-                const el = form.elements[key + '_id'];
-                const option = Object.values(el.tomselect.options).find(o => o.text === result[key] || o.text.startsWith(result[key] + ' (') || o.text.endsWith(' › ' + result[key]));
+            if (type().code === 'MEDICINE' && result.manufacturer) {
+                const el = form.elements.manufacturer_id;
+                const option = Object.values(el.tomselect.options).find(o => o.text === result.manufacturer || o.text.startsWith(result.manufacturer + ' (') || o.text.endsWith(' › ' + result.manufacturer));
                 if (option && !el.value) set(el, option.value);
             }
         } catch (error) { status.textContent = error.message; }
@@ -422,7 +480,10 @@ export function productEditor(scope, initSelects) {
     };
     let initialData;
     const snapshot = () => new URLSearchParams(new FormData(form)).toString();
-    async function replaceEditor(url) {
+    function destroySelects(container) {
+        container.querySelectorAll('select[data-tom-select]').forEach(select => select.tomselect?.destroy());
+    }
+    async function replaceEditor(url, modalTrigger = null) {
         const headers = {Accept: 'text/html'};
         if (form.hasAttribute('data-ajax-form')) headers['X-Requested-With'] = 'XMLHttpRequest';
         const response = await fetch(url, {headers});
@@ -430,22 +491,45 @@ export function productEditor(scope, initSelects) {
         const document = new DOMParser().parseFromString(await response.text(), 'text/html');
         const replacement = document.querySelector('#product-editor')?.closest('form');
         if (!replacement) throw new Error('No se pudo cargar el formulario.');
-        form.querySelectorAll('select[data-tom-select]').forEach(select => select.tomselect?.destroy());
+        if (!modalTrigger) destroySelects(form);
         form.replaceWith(replacement);
         const initialize = productEditor(replacement, initSelects);
         initSelects(replacement);
         initialize?.();
-        if (!replacement.hasAttribute('data-ajax-form')) window.history.replaceState(window.history.state, '', url);
+        if (modalTrigger) {
+            const commercial = modalTrigger.hasAttribute('data-open-commercial');
+            const editorDialog = replacement.querySelector(commercial ? '[data-commercial-dialog]' : '[data-form-dialog]');
+            editorDialog.addEventListener('close', () => {
+                if (editorDialog.returnValue === 'saved') {
+                    destroySelects(form);
+                    return;
+                }
+                destroySelects(replacement);
+                replacement.replaceWith(form);
+                form.inert = false;
+                form.removeAttribute('aria-busy');
+                modalTrigger.focus();
+            }, {once: true});
+            replacement.querySelector(commercial ? '[data-commercial-current]' : '[data-edit-current]').click();
+        } else if (!replacement.hasAttribute('data-ajax-form')) window.history.replaceState(window.history.state, '', url);
+        return replacement;
     }
     form.addEventListener('submit', async event => {
-        const button = event.submitter;
-        if (!button?.matches('[data-wizard-save]')) return;
+        const activeDialog = [formDialog, commercialDialog].find(modal => modal.open);
+        const button = formDialog.open ? find('[data-wizard-next]') : event.submitter;
+        const advance = stage < 4 && type().code === 'MEDICINE'
+            && button?.matches('[data-wizard-next]') && button.value === String(stage + 1);
+        if (!advance && !button?.matches('[data-wizard-save]')) return;
         event.preventDefault();
         event.stopPropagation();
         if (form.inert) return;
         const body = new FormData(form, button);
         form.inert = true;
         form.setAttribute('aria-busy', 'true');
+        const busyButton = activeDialog && advance ? activeDialog.querySelector(':scope > div > [data-modal-continue]') : button;
+        const modalError = activeDialog?.querySelector(':scope > [data-modal-error]');
+        if (modalError) modalError.hidden = true;
+        busyButton.classList.add('btn-loading');
         let savedUrl = '';
         try {
             const response = await fetch(form.action, {method: form.method.toUpperCase(), body,
@@ -457,16 +541,26 @@ export function productEditor(scope, initSelects) {
             }
             savedUrl = payload.next_url;
             if (!savedUrl) throw new Error('No se recibió la ubicación de la variante guardada.');
-            await replaceEditor(savedUrl);
+            activeDialog?.close('saved');
+            const editor = await replaceEditor(savedUrl);
+            if (advance) {
+                editor.querySelector(`[data-wizard-button="${stage + 1}"]`)?.focus();
+                return;
+            }
             Swal.fire({icon: 'success', title: 'Variante guardada', text: payload.message, timer: 2200, showConfirmButton: false});
         } catch (error) {
-            if (savedUrl) {
+            if (modalError && activeDialog.open) {
+                modalError.textContent = error.message;
+                modalError.hidden = false;
+                modalError.scrollIntoView({block: 'nearest'});
+            } else if (savedUrl) {
                 const result = await Swal.fire({icon: 'warning', title: 'Variante guardada', text: 'No se pudo actualizar el formulario. Abre la variante guardada para continuar.', confirmButtonText: 'Abrir variante guardada'});
                 if (result.isConfirmed) window.location.assign(savedUrl);
             } else {
                 Swal.fire({icon: 'error', title: 'No se pudo guardar la variante', text: error.message || 'Inténtalo de nuevo.'});
             }
         } finally {
+            busyButton.classList.remove('btn-loading');
             form.inert = false;
             form.removeAttribute('aria-busy');
         }
@@ -475,7 +569,7 @@ export function productEditor(scope, initSelects) {
         const link = event.target.closest('[data-switch-variant]');
         if (!link) return;
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const ajaxEdit = link.matches('[data-commercial-edit], [data-form-edit]');
+        const ajaxEdit = link.matches('[data-commercial-edit], [data-form-edit], [data-form-select]');
         const hasChanges = initialData !== snapshot();
         if (!hasChanges && !ajaxEdit) return;
         event.preventDefault();
@@ -495,7 +589,14 @@ export function productEditor(scope, initSelects) {
         form.inert = true;
         form.setAttribute('aria-busy', 'true');
         try {
-            await replaceEditor(link.href);
+            const list = link.closest('.medicine-form-list');
+            const scrollTop = list?.scrollTop;
+            const editor = await replaceEditor(link.href, link.matches('[data-open-form], [data-open-commercial]') ? link : null);
+            if (link.hasAttribute('data-form-select')) {
+                const updatedList = editor.querySelector('.medicine-form-list');
+                updatedList.scrollTop = scrollTop;
+                updatedList.focus({preventScroll: true});
+            }
         } catch (error) {
             form.inert = false;
             form.removeAttribute('aria-busy');

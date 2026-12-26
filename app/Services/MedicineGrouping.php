@@ -18,12 +18,24 @@ class MedicineGrouping
             });
     }
 
+    private function formulationKeys(ProductVariant $variant): array
+    {
+        $parts = $variant->components
+            ->map(fn ($row) => [IngredientCatalog::key($row->ingredient), (int) $row->concentration_id])
+            ->sortBy(fn ($row) => $row[0])->values()->all();
+        $form = (int) $variant->pharmaceutical_form_id;
+        $key = fn ($id) => hash('sha256', json_encode([$id, $parts], JSON_UNESCAPED_UNICODE));
+
+        // Older form submissions used the text ID, while database reads used an integer.
+        return [$key($form), $key((string) $form)];
+    }
+
     private function validSource(ProductVariant $source, object $formulation): bool
     {
         if ($formulation->liname_code && ($source->liname_code !== $formulation->liname_code || ! $this->matchesReference($source, $formulation->liname_code))) return false;
-        $parts = $source->components->map(fn ($row) => [mb_strtolower(Str::squish($row->ingredient)), $row->concentration_id])->sortBy(fn ($row) => $row[0])->values();
-        $identity = hash('sha256', json_encode([$source->pharmaceutical_form_id, $parts->all()], JSON_UNESCAPED_UNICODE));
-        return (bool) ($source->pharmaceutical_form_id && $source->components->isNotEmpty() && $identity === $formulation->identity);
+
+        return $source->pharmaceutical_form_id && $source->components->isNotEmpty()
+            && in_array($formulation->identity, $this->formulationKeys($source), true);
     }
 
     public function source(int $formulationId, ?int $companyId): ?ProductVariant
@@ -94,9 +106,10 @@ class MedicineGrouping
             $variant->newQuery()->whereKey($variant->id)->update(['medicine_formulation_id' => null]);
             return;
         }
-        $parts = $components->map(fn ($row) => [mb_strtolower(Str::squish($row->ingredient)), $row->concentration_id])->sortBy(fn ($row) => $row[0])->values();
-        $key = hash('sha256', json_encode([$variant->pharmaceutical_form_id, $parts->all()], JSON_UNESCAPED_UNICODE));
-        $formulation = DB::table('medicine_formulations')->where('medicine_group_id', $group->id)->where('identity', $key)->first();
+        [$key, $legacyKey] = $this->formulationKeys($variant);
+        $formulation = DB::table('medicine_formulations')->where('medicine_group_id', $group->id)
+            ->whereIn('identity', [$key, $legacyKey])
+            ->orderByRaw('CASE WHEN identity = ? THEN 0 ELSE 1 END', [$key])->first();
         if (! $formulation) {
             DB::table('medicine_formulations')->insertOrIgnore(['medicine_group_id' => $group->id, 'pharmaceutical_form_id' => $variant->pharmaceutical_form_id,
                 'identity' => $key, 'liname_code' => $variant->liname_code, 'created_at' => now(), 'updated_at' => now()]);

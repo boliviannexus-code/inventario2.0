@@ -42,6 +42,14 @@ class ProductService
         return $this->save($product, $data);
     }
 
+    public function validatePreview(?Product $product, array $data): void
+    {
+        $this->resolveCategory($product, $data);
+        $company = $product?->company_id ?? CompanyContext::id();
+        $type = \App\Models\ProductType::where('company_id', $company)->find($data['product_type_id'] ?? $product?->product_type_id);
+        $this->variants->validatePreview($company, $data['variant'] ?? [], $type?->tracks_inventory && $type->code !== 'SERVICE');
+    }
+
     private function resolveCategory(?Product $product, array $data): array
     {
         $company = $product?->company_id ?? CompanyContext::id();
@@ -133,7 +141,7 @@ class ProductService
                 $product->additionalCategories()->sync($additional);
                 $product->load('additionalCategories');
                 if ($create || $variant !== null || ! $product->variants()->exists()) {
-                    $saved = $this->variants->save($product, $variant ?? []);
+                    $saved = $this->variants->save($product, $variant ?? [], newForm: ! empty($variant['new']) && ! ($commercialEditor && $commercialFormulation));
                     $product->setRelation('registeredVariant', $saved);
                 }
                 foreach ($extras as $extra) {

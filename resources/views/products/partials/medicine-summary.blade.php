@@ -10,7 +10,6 @@
             <div class="medicine-summary__form-heading">
                 <span class="medicine-summary__icon"><i class="ti ti-flask" aria-hidden="true"></i></span>
                 <div>
-                    <span class="medicine-summary__eyebrow">Forma y concentración</span>
                     <h3 class="h4 mb-1">{{ $formVariant->form?->name ?? 'Forma pendiente' }} · {{ $formVariant->components->map(fn ($component) => trim($component->ingredient.' '.($component->concentration?->name ?? '')))->filter()->implode(' + ') ?: 'Concentración pendiente' }}</h3>
                     <span class="text-secondary small">Dispensación: {{ $formVariant->dispensing ?? 'Sin configurar' }}</span>
                 </div>
@@ -20,9 +19,15 @@
                     @php($base = $commercial->packs->firstWhere('kind', 'base'))
                     @php($purchase = $commercial->packs->firstWhere('is_default_purchase', true))
                     <div class="medicine-summary__variant" data-summary-commercial>
-                        <div class="d-flex flex-wrap justify-content-between gap-2">
-                            <div><strong>{{ $commercial->commercial_name ?? $product?->name }}</strong><div class="text-secondary small">{{ $commercial->manufacturer?->name ?? ($commercial->commercial_name === null ? $product?->manufacturer?->name : null) ?? 'Laboratorio sin asignar' }} · SKU {{ $commercial->sku }}</div></div>
-                            <span class="badge {{ $commercial->ready ? 'bg-success-lt' : 'bg-warning-lt' }} align-self-start">{{ $commercial->ready ? 'Configurada' : 'Borrador' }}</span>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-1">
+                            <div><strong>{{ $commercial->commercial_name ?? $product?->name }}</strong> <span class="text-secondary small">· {{ $commercial->manufacturer?->name ?? ($commercial->commercial_name === null ? $product?->manufacturer?->name : null) ?? 'Laboratorio sin asignar' }}</span></div>
+                            <div class="d-flex align-items-center gap-2 ms-auto">
+                                <span class="badge {{ $commercial->ready ? 'bg-success-lt' : 'bg-warning-lt' }}">{{ $commercial->ready ? 'Configurada' : 'Borrador' }}</span>
+                                @php($action = $commercial->ready ? 'Editar' : 'Configurar')
+                                <a class="btn btn-sm {{ $commercial->ready ? 'btn-outline-primary' : 'btn-primary' }}" data-switch-variant data-form-edit
+                                   href="{{ route('products.edit', array_filter(['product' => $product->id, 'variant' => $commercial->id, 'step' => 2, 'manage' => request()->boolean('manage') ? 1 : null])) }}"
+                                   aria-label="{{ $action }} {{ $commercial->commercial_name ?? $product?->name }}">{{ $action }}</a>
+                            </div>
                         </div>
                         <div class="medicine-summary__details">
                             <span><strong>Compra:</strong> {{ $purchase?->unit?->name ?? 'Sin configurar' }}</span>
@@ -30,7 +35,7 @@
                             <span><strong>Precio:</strong> {{ $base?->sale_price !== null ? 'Bs '.number_format($base->sale_price, 2, ',', '.') : 'Sin precio' }}</span>
                         </div>
                         @if($commercial->packs->isNotEmpty())
-                            <div class="small text-secondary mt-2">Presentaciones: {{ $commercial->packs->map(fn ($pack) => ($pack->unit?->name ?? $pack->name).' × '.$pack->units_per_package)->implode(' · ') }}</div>
+                            <div class="small text-secondary">Presentaciones: {{ $commercial->packs->map(fn ($pack) => ($pack->unit?->name ?? $pack->name).' × '.$pack->units_per_package)->implode(' · ') }}</div>
                         @endif
                     </div>
                 @endforeach
