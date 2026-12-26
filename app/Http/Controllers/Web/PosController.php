@@ -14,12 +14,14 @@ use App\Models\PaymentMethod;
 use App\Models\PointOfSale;
 use App\Models\Presentation;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\CashRegisterService;
 use App\Services\FractionalSaleService;
 use App\Services\SaleService;
 use App\Support\CompanyContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -42,7 +44,7 @@ class PosController extends Controller
             ->with([
                 'media', 'productType', 'additionalCategories:id', 'legacyDetail.measurementUnit', 'brand', 'manufacturer',
                 'legacyDetail.pharmaceuticalForm', 'legacyDetail.concentration',
-                'packs' => fn ($q) => $q->with(['prices', 'codes', 'unit', 'variant.packs', 'variant.components.concentration', 'variant.form'])
+                'packs' => fn ($q) => $q->with(['prices', 'codes', 'unit', 'variant.packs', 'variant.components.concentration', 'variant.form', 'variant.manufacturer'])
                     ->where('is_active', true)->where('kind', '!=', 'purchase')->where('sale_price', '>', 0)
                     ->whereHas('variant', fn ($v) => $v->sellable()),
             ])
@@ -84,14 +86,21 @@ class PosController extends Controller
             }
             $stockAvailability[$product->id]['presentations'] = collect($available)
                 ->filter(fn ($row) => isset($packs[$row['id']]))
-                ->map(function ($row) use ($packs) {
+                ->map(function ($row) use ($packs, $product) {
                     $pack = $packs[$row['id']];
                     $variant = $pack->variant;
                     $ingredients = $variant->components->map(fn ($component) => trim($component->ingredient.' '.$component->concentration?->name))->implode(', ');
                     $row['name'] = $pack->unit ? $pack->unit->name.' × '.$pack->units_per_package : (! empty($row['service']) ? 'Servicio' : $pack->name);
 
+                    $variantName = $product->productType?->code === 'MEDICINE'
+                        ? collect([$variant->commercial_name ?? $product->name,
+                            $variant->manufacturer?->name ?? ($variant->commercial_name === null ? $product->manufacturer?->name : null),
+                            $this->medicineVariantLabel($variant)])->filter(fn ($value) => filled($value))
+                            ->unique(fn ($value) => mb_strtolower(trim($value)))->implode(' · ')
+                        : $variant->name;
+
                     return $row + [
-                        'variant' => $variant->id, 'variantName' => implode(' · ', array_filter([$variant->name, $variant->form?->name])), 'sku' => $variant->sku,
+                        'variant' => $variant->id, 'variantName' => $variantName, 'sku' => $variant->sku,
                         'ingredients' => $ingredients, 'codes' => $pack->codes->pluck('code')->all(),
                         'price' => $pack->sale_price, 'lists' => $pack->prices->pluck('price', 'name'),
                     ];
@@ -126,6 +135,22 @@ class PosController extends Controller
             'stockAvailability' => $stockAvailability,
             'cashSummary' => $openRegister ? $this->cashRegisters->cashSummary($openRegister) : null,
         ]);
+    }
+
+    private function medicineVariantLabel(ProductVariant $variant): string
+    {
+        $strengths = $variant->components->map(fn ($component) => $component->concentration?->name)->filter()->implode(' + ');
+        $base = trim($variant->form?->name.' '.$strengths);
+        $base = $base === '' ? 'Sin formulación' : Str::limit($base, 100, '');
+
+        if (preg_match('/ \(([2-9]|[1-9][0-9]+)\)$/u', $variant->name, $match)) {
+            $display = Str::limit($base, 100 - strlen($match[0]), '');
+            if ($variant->name === $display.$match[0]) {
+                return $display;
+            }
+        }
+
+        return $variant->name;
     }
 
     public function open(OpenCashRegisterRequest $request): RedirectResponse

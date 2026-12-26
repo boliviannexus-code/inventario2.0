@@ -74,6 +74,7 @@
                     <th>Almacen</th>
                     <th>Usuario</th>
                     <th>Estado</th>
+                    <th>Estado de pago</th>
                     <th class="text-end">Total</th>
                     <th class="text-end">Acciones</th>
                 </tr>
@@ -92,6 +93,7 @@
                 {"data":"warehouse_name","name":"warehouses.name"},
                 {"data":"user_name","name":"users.name","defaultContent":"-"},
                 {"data":"status","name":"purchases.status"},
+                {"data":"payment_status","name":"payment_status","orderable":false,"searchable":false},
                 {"data":"total","name":"purchases.total","className":"text-end"},
                 {"data":"actions","name":"actions","orderable":false,"searchable":false,"className":"text-end"}
             ]

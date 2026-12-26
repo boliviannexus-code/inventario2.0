@@ -339,6 +339,7 @@ class ProductController extends Controller
                     'medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing',
                     'commercial_name', 'fractional', 'batch', 'expiration',
                 ]) : []);
+                $variant->dispensing = $product->variants()->where('is_default', true)->value('dispensing');
                 $variant->setRelation('components', $commercial ? $source->components : $source->components->map(fn ($component) => new \App\Models\VariantComponent(['ingredient' => $component->ingredient])));
                 $variant->setRelation('packs', $commercial ? $source->packs : collect());
                 $variant->setRelation('settings', $commercial ? $source->settings : collect());

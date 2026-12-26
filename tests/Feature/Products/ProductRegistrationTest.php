@@ -746,6 +746,36 @@ class ProductRegistrationTest extends TestCase
         $this->get($url)->assertOk()->assertDontSee('Duplicar');
     }
 
+    public function test_medicine_dispensing_is_shared_and_readiness_is_recalculated(): void
+    {
+        $data = $this->setupForm();
+        $company = auth()->user()->company_id;
+        $data['product_type_id'] = ProductType::whereCompanyId($company)->whereCode('MEDICINE')->sole()->id;
+        $forms = PharmaceuticalForm::whereCompanyId($company)->take(2)->get();
+        $data['variant'] += ['dispensing' => 'Venta libre', 'pharmaceutical_form_id' => $forms[0]->id,
+            'components' => [['ingredient' => 'Zinc', 'concentration_id' => Concentration::whereCompanyId($company)->firstOrFail()->id]]];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $first = $product->variants()->sole();
+        $secondData = $data;
+        $secondData['variant']['new'] = 1;
+        $secondData['variant']['pharmaceutical_form_id'] = $forms[1]->id;
+        unset($secondData['variant']['dispensing'], $secondData['variant']['barcode'], $secondData['variant']['codes']);
+        $this->put(route('products.update', $product), $secondData)->assertSessionHasNoErrors();
+        $second = $product->variants()->whereKeyNot($first->id)->sole();
+        $this->assertSame('Venta libre', $second->dispensing);
+        $this->assertTrue((bool) $second->ready);
+        $data['variant']['id'] = $first->id;
+        $data['variant']['dispensing'] = 'Con receta';
+        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->assertSame('Con receta', $second->refresh()->dispensing);
+        $this->assertTrue((bool) $second->ready);
+        $data['variant']['dispensing'] = null;
+        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->assertNull($second->refresh()->dispensing);
+        $this->assertFalse((bool) $second->ready);
+    }
+
     public function test_medicine_management_starts_with_medicine_and_opens_the_requested_stage(): void
     {
         $data = $this->setupForm();
@@ -856,6 +886,102 @@ class ProductRegistrationTest extends TestCase
         $this->post(route('products.store'), $data)->assertSessionHasErrors('variant');
         $this->assertDatabaseCount('products', 0);
         $this->assertDatabaseCount('product_variants', 0);
+    }
+
+    public function test_pos_shows_medicine_commercial_names_and_laboratories_without_repeating_form(): void
+    {
+        $form = $this->setupForm();
+        $user = auth()->user();
+        $company = $user->company;
+        $branch = Branch::factory()->for($company)->create();
+        $warehouse = Warehouse::factory()->for($branch)->create();
+        $pos = PointOfSale::factory()->for($branch)->create(['warehouse_id' => $warehouse->id]);
+        $pos->users()->sync([$user->id]);
+        CashRegister::factory()->create(['point_of_sale_id' => $pos->id, 'branch_id' => $branch->id, 'user_id' => $user->id, 'status' => 'open']);
+        $supplier = Supplier::factory()->for($company)->create();
+        Country::initialize();
+        $labs = collect(['SAE', 'Bagó'])->map(fn ($name) => Manufacturer::create(['company_id' => $company->id,
+            'name' => $name, 'active' => true, 'country_id' => Country::whereCode('BO')->sole()->id]));
+        $form['product_type_id'] = ProductType::whereCompanyId($company->id)->whereCode('MEDICINE')->sole()->id;
+        $form['name'] = 'Marca SAE';
+        $form['manufacturer_id'] = $labs[0]->id;
+        $form['commercial_editor'] = 1;
+        $form['variant'] += ['dispensing' => 'Venta libre', 'pharmaceutical_form_id' => PharmaceuticalForm::whereCompanyId($company->id)->firstOrFail()->id,
+            'components' => [['ingredient' => 'Paracetamol', 'concentration_id' => Concentration::whereCompanyId($company->id)->firstOrFail()->id]]];
+        $this->post(route('products.store'), $form)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $first = $product->variants()->sole();
+        $form['name'] = 'Marca Bagó';
+        $form['manufacturer_id'] = $labs[1]->id;
+        $form['commercial_formulation'] = $first->medicine_formulation_id;
+        $form['variant']['new'] = 1;
+        $form['variant']['medicine_formulation_id'] = $first->medicine_formulation_id;
+        $form['variant']['barcode'] = 'BAGO-NEW';
+        unset($form['variant']['codes']);
+        $this->put(route('products.update', $product), $form)->assertSessionHasNoErrors();
+        $second = $product->variants()->whereKeyNot($first->id)->sole();
+        foreach ([$first, $second] as $variant) {
+            $this->post(route('purchases.store'), ['warehouse_id' => $warehouse->id, 'supplier_id' => $supplier->id,
+                'purchase_date' => today()->toDateString(), 'items' => [['product_id' => $product->id,
+                    'presentation_id' => $variant->packs()->where('is_default_purchase', true)->sole()->presentation_id,
+                    'package_quantity' => 1, 'unit_price' => 2, 'batch_number' => 'LOTE-1', 'expires_on' => today()->addYear()->toDateString()]],
+            ])->assertSessionHasNoErrors();
+        }
+        $options = collect($this->get(route('pos.index'))->assertOk()->viewData('stockAvailability')[$product->id]['presentations'])->keyBy('id');
+        foreach ([[$first, 'Marca SAE', 'SAE'], [$second, 'Marca Bagó', 'Bagó']] as [$variant, $name, $lab]) {
+            $base = $variant->packs()->whereKind('base')->sole();
+            $this->assertSame($name.' · '.$lab.' · '.$first->name, $options[$base->presentation_id]['variantName']);
+        }
+        $this->assertSame($first->name.' (2)', $second->fresh()->name);
+        $second->update(['name' => 'Presentación especial (2)']);
+        $options = collect($this->get(route('pos.index'))->assertOk()->viewData('stockAvailability')[$product->id]['presentations'])->keyBy('id');
+        $base = $second->packs()->whereKind('base')->sole();
+        $this->assertSame('Marca Bagó · Bagó · Presentación especial (2)', $options[$base->presentation_id]['variantName']);
+    }
+
+    public function test_pos_sells_variants_created_by_new_product_wizard_from_their_own_level(): void
+    {
+        $form = $this->setupForm();
+        $user = auth()->user();
+        $company = $user->company;
+        $branch = Branch::factory()->for($company)->create();
+        $warehouse = Warehouse::factory()->for($branch)->create();
+        $rack = $warehouse->locations()->create(['name' => 'Estante', 'levels' => 2]);
+        $pos = PointOfSale::factory()->for($branch)->create(['warehouse_id' => $warehouse->id]);
+        $pos->users()->sync([$user->id]);
+        CashRegister::factory()->create(['point_of_sale_id' => $pos->id, 'branch_id' => $branch->id, 'user_id' => $user->id, 'status' => 'open']);
+        $supplier = Supplier::factory()->for($company)->create();
+        $unit = MeasurementUnit::whereCompanyId($company->id)->whereAbbreviation('und')->sole();
+        $box = MeasurementUnit::whereCompanyId($company->id)->whereAbbreviation('cj')->sole();
+        $form['primary_configured'] = 0;
+        $form['extras'] = [
+            ['name' => 'Roja', 'barcode' => 'ROJA-1', 'price' => 5, 'base_id' => $unit->id, 'purchase_id' => $box->id, 'fractional' => 1, 'box' => 10],
+            ['name' => 'Azul', 'barcode' => 'AZUL-1', 'price' => 8, 'base_id' => $unit->id, 'purchase_id' => $unit->id],
+        ];
+        $this->post(route('products.store'), $form)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $red = $product->variants()->whereName('Roja')->sole();
+        $blue = $product->variants()->whereName('Azul')->sole();
+        foreach ([[$red, 1, 1], [$blue, 2, 4]] as [$variant, $level, $quantity]) {
+            $this->post(route('purchases.store'), ['warehouse_id' => $warehouse->id, 'supplier_id' => $supplier->id, 'purchase_date' => today()->toDateString(),
+                'items' => [['product_id' => $product->id, 'presentation_id' => $variant->packs()->where('is_default_purchase', true)->sole()->presentation_id,
+                    'package_quantity' => $quantity, 'unit_price' => 2, 'warehouse_location_id' => $rack->id, 'location_level' => $level]],
+            ])->assertSessionHasNoErrors();
+        }
+        $options = collect($this->get(route('pos.index'))->assertOk()->viewData('stockAvailability')[$product->id]['presentations'])->keyBy('id');
+        $redBase = $red->packs()->whereKind('base')->sole();
+        $blueBase = $blue->packs()->whereKind('base')->sole();
+        $this->assertEquals(5, $options[$redBase->presentation_id]['price']);
+        $this->assertEquals(8, $options[$blueBase->presentation_id]['price']);
+        $this->assertSame('Estante · Nivel 1', $options[$redBase->presentation_id]['lots'][0]['location']);
+        $this->assertSame('Estante · Nivel 2', $options[$blueBase->presentation_id]['lots'][0]['location']);
+        $this->post(route('pos.sales.store'), ['items' => [
+            ['product_id' => $product->id, 'presentation_id' => $redBase->presentation_id, 'package_quantity' => 2, 'unit_price' => 5],
+            ['product_id' => $product->id, 'presentation_id' => $blueBase->presentation_id, 'package_quantity' => 1, 'unit_price' => 8],
+        ]])->assertSessionHasNoErrors();
+        $this->assertEquals(8, InventoryStock::whereProductVariantId($red->id)->sum('quantity'));
+        $this->assertEquals(3, InventoryStock::whereProductVariantId($blue->id)->sum('quantity'));
+        $this->assertEquals(18, Sale::sole()->total);
     }
 
     public function test_pos_selects_variant_and_keeps_two_sources_of_the_same_lot_separate(): void

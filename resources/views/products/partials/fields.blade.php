@@ -129,6 +129,7 @@
                     <option value="{{ $condition }}" @selected($value('dispensing') === $condition)>{{ $condition }}</option>
                 @endforeach
             </select>
+            <span class="form-hint">Se aplica a todas las variantes de este medicamento.</span>
         </label>
         <fieldset data-medicine hidden class="col-12 product-medicine-composition">
         <legend class="visually-hidden">Composición del medicamento</legend>

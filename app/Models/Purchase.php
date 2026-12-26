@@ -15,6 +15,7 @@ class Purchase extends Model implements Auditable
     use AuditsCompanyChanges, HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'payment_condition', 'payment_due_date', 'draft_initial_payment', 'draft_payment_method',
         'entry_type', 'entry_key', 'document', 'confirmed_at', 'confirmed_by', 'voided_at', 'voided_by', 'void_reason',
         'supplier_id', 'manufacturer_id',
         'warehouse_id',
@@ -33,6 +34,7 @@ class Purchase extends Model implements Auditable
     {
         return [
             'purchase_date' => 'date',
+            'payment_due_date' => 'date',
             'sequence_number' => 'integer',
             'subtotal' => 'decimal:2',
             'tax' => 'decimal:2',
@@ -82,6 +84,30 @@ class Purchase extends Model implements Auditable
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(PurchasePayment::class);
+    }
+
+    public function paidAmount(): string
+    {
+        return $this->payments->whereNull('voided_at')->reduce(fn ($sum, $payment) => bcadd($sum, $payment->amount, 2), '0.00');
+    }
+
+    public function paymentBalance(): string
+    {
+        return bcsub($this->total, $this->paidAmount(), 2);
+    }
+
+    public function paymentStatus(): string
+    {
+        if ($this->entry_type !== 'purchase' || $this->status !== 'completed') return '—';
+        if (! $this->payment_condition) return 'Sin información de pago';
+        if (bccomp($this->paymentBalance(), '0', 2) <= 0) return 'Pagado';
+        if ($this->payment_due_date && $this->payment_due_date->lt(today('America/La_Paz'))) return 'Vencido';
+        return bccomp($this->paidAmount(), '0', 2) > 0 ? 'Pago parcial' : 'Pendiente';
     }
 
     public function details(): HasMany

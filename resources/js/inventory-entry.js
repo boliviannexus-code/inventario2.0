@@ -254,11 +254,19 @@ export function initPurchaseForm() {
     document.querySelectorAll('#new-product,#new-supplier,#new-manufacturer').forEach(link =>
         link.addEventListener('click', () => window.addEventListener('focus', () => load(),{once:true})));
     type.onchange = () => {
+        document.querySelector('#entry-payment').hidden = type.value !== 'purchase';
         originSelect.isRequired = type.value === 'purchase';
         origin.required = originSelect.isRequired;
         originSelect.refreshState();
         notes.required = type.value === 'adjustment';
     };
+    const condition = form.elements.payment_condition;
+    const updatePayment = () => {
+        document.querySelector('#entry-due').hidden = condition.value !== 'credit';
+        document.querySelector('#entry-initial').hidden = condition.value !== 'credit';
+    };
+    condition.addEventListener('change', updatePayment);
+    updatePayment();
     type.onchange();
     form.addEventListener('input', totals);
     const review = document.querySelector('#entry-review');
@@ -279,6 +287,12 @@ export function initPurchaseForm() {
         if (!type.value) issue(type, 'Selecciona el tipo de ingreso.', true);
         if (!date.value || !date.validity.valid) issue(date, 'Indica la fecha de ingreso.', true);
         if (type.value === 'purchase' && !origin.value) issue(originSelect, 'Selecciona un laboratorio o distribuidor.');
+        if (type.value === 'purchase' && condition.value === 'credit') {
+            if (!form.elements.payment_due_date.value) issue(form.elements.payment_due_date, 'Indica el vencimiento del crédito.');
+            const initial = form.elements.initial_payment;
+            if (initial.value && (!initial.validity.valid || Number(initial.value) > Number(form.querySelector('#entry-total').value))) issue(initial, 'El abono inicial debe ser válido y no superar el total.');
+        }
+        if (type.value === 'purchase' && (condition.value === 'cash' || Number(form.elements.initial_payment.value) > 0) && !form.elements.initial_payment_method.value.trim()) issue(form.elements.initial_payment_method, 'Indica el método del pago inicial.');
         if (type.value === 'adjustment' && !notes.value.trim()) issue(notes, 'Escribe el motivo del ajuste.');
         if (!lines.size) issue(search, 'Agrega al menos un producto.');
         let number = 0;

@@ -235,7 +235,7 @@ class AdminDataTableController extends Controller
         $dateTo = $shouldDefaultToToday ? now()->toDateString() : $request->input('date_to');
 
         $query = Purchase::query()
-            ->with(['details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration'])
+            ->with(['payments', 'details.product.manufacturer', 'details.product.brand', 'details.product.legacyDetail.pharmaceuticalForm', 'details.product.legacyDetail.concentration'])
             ->select('purchases.*', 'suppliers.name as supplier_name',
                 DB::raw("CASE WHEN manufacturers.id IS NOT NULL THEN 'Laboratorio · ' || manufacturers.name ELSE 'Distribuidor · ' || suppliers.name END AS origin_name"), 'warehouses.name as warehouse_name', 'users.name as user_name')
             ->leftJoin('manufacturers', 'manufacturers.id', '=', 'purchases.manufacturer_id')
@@ -260,6 +260,7 @@ class AdminDataTableController extends Controller
             ->filterColumn('origin_name', fn ($query, $keyword) => $query->where(fn ($origin) => $origin
                 ->whereLike('manufacturers.name', "%$keyword%")->orWhereLike('suppliers.name', "%$keyword%")))
             ->orderColumn('origin_name', 'origin_name $1')
+            ->addColumn('payment_status', fn (Purchase $purchase) => $purchase->paymentStatus())
             ->addColumn('entry_label', fn (Purchase $purchase) => $purchase->entryLabel())
             ->addColumn('medicines', fn (Purchase $purchase) => $purchase->details->pluck('product.display_name')->filter()->implode(', '))
             ->filterColumn('medicines', function ($query, $keyword) {

@@ -1,5 +1,6 @@
 import {productWizard} from './product-wizard';
 import {initBoxPrice} from './box-price';
+import {updateFractionPrice} from './fraction-price';
 import {initLocationLevels, syncLocationLevels} from './location-levels';
 import {formulationChoices} from './medicine-formulations';
 import {initPackTemplates} from './pack-templates';
@@ -331,18 +332,20 @@ export function productEditor(scope, initSelects) {
         const controls = modal === formDialog ? composition.querySelectorAll('select, input')
             : productFields.querySelectorAll('[data-wizard-stage="3"] :is(input, select)');
         const original = Array.from(controls, el => ({
-            el, value: el.value, checked: el.checked, manual: el.dataset.manual,
+            el, value: el.value, checked: el.checked, manual: el.dataset.manual, inheritedPrice: el.dataset.inheritedPrice,
         }));
         modal.querySelector(':scope > [data-modal-error]').hidden = true;
         modal.onclose = () => {
             if (modal.returnValue === 'saved') return;
             clearTimeout(timer);
-            for (const {el, value, checked, manual} of original) {
+            for (const {el, value, checked, manual, inheritedPrice} of original) {
                 if (el.tomselect) el.tomselect.setValue(value, true);
                 else if (el.type === 'checkbox') el.checked = checked;
                 else el.value = value;
                 if (manual === undefined) delete el.dataset.manual;
                 else el.dataset.manual = manual;
+                if (inheritedPrice === undefined) delete el.dataset.inheritedPrice;
+                else el.dataset.inheritedPrice = inheritedPrice;
                 if (el.matches('[data-location-select]')) el.dispatchEvent(new Event('change'));
             }
             status.textContent = '';
@@ -489,11 +492,7 @@ export function productEditor(scope, initSelects) {
         find('#price-label').textContent = current.code === 'SERVICE' ? 'Precio del servicio' : fraction ? 'Precio de venta por unidad' : 'Precio de venta';
         for (const key of ['box','blister']) {
             const input = field(key + '_price');
-            if (changed === input) input.dataset.manual = input.value ? 'yes' : '';
-            if (!changed && input.value && Number(input.value) !== Number(field('price').value) * Number(field(key).value)) input.dataset.manual = 'yes';
-            if (!input.dataset.manual && !input.disabled) {
-                input.value = field(key).value && field('price').value ? (field(key).value * field('price').value).toFixed(2) : '';
-            }
+            updateFractionPrice(input, field(key), field('price'), changed, lockedCommercial && medicine);
         }
         const missing = [];
         if (!current.code) missing.push('tipo');

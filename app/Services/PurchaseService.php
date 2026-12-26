@@ -89,8 +89,20 @@ class PurchaseService
             if (bccomp($total, '9999999999.99', 2) > 0) {
                 throw ValidationException::withMessages(['items' => 'El total supera el límite del ingreso.']);
             }
+            $condition = $type === 'purchase' ? ($data['payment_condition'] ?? null) : null;
+            $due = $condition === 'credit' ? ($data['payment_due_date'] ?? null) : null;
+            $initial = $condition === 'cash' ? $total : ($data['initial_payment'] ?? '0');
+            if (! $draft && $condition === 'credit' && ! $due) {
+                throw ValidationException::withMessages(['payment_due_date' => 'Indica la fecha de vencimiento del crédito.']);
+            }
+            if (! $draft && bccomp($initial, $total, 2) > 0) {
+                throw ValidationException::withMessages(['initial_payment' => 'El abono no puede superar el total de la compra.']);
+            }
+            if (! $draft && $condition && bccomp($initial, '0', 2) > 0 && blank($data['initial_payment_method'] ?? null)) {
+                throw ValidationException::withMessages(['initial_payment_method' => 'Indica el método del pago inicial.']);
+            }
             // Keep the original author and sequence when replacing the contents of a draft.
-            $purchase->fill(['entry_type' => $type, 'manufacturer_id' => $data['manufacturer_id'] ?? null, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
+            $purchase->fill(['payment_condition' => $condition, 'payment_due_date' => $due, 'draft_initial_payment' => $draft && $condition === 'credit' ? ($data['initial_payment'] ?? null) : null, 'draft_payment_method' => $draft ? ($data['initial_payment_method'] ?? null) : null, 'entry_type' => $type, 'manufacturer_id' => $data['manufacturer_id'] ?? null, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
             foreach ($items as $index => $item) {
                 $location = $item['warehouse_location_id'];
                 $place = $location ? WarehouseLocation::where('warehouse_id', $warehouse->id)->whereKey($location)->first() : null;
@@ -116,6 +128,9 @@ class PurchaseService
                     'reference_id' => $purchase->id, 'reference_type' => 'purchase', 'notes' => $purchase->notes]);
             }
             if (! $draft) {
+                if ($condition && bccomp($initial, '0', 2) > 0) {
+                    $purchase->payments()->create(['amount' => $initial, 'paid_on' => $data['purchase_date'], 'method' => $data['initial_payment_method'] ?? 'Efectivo', 'user_id' => $userId]);
+                }
                 $purchase->update(['status' => 'completed', 'confirmed_at' => now(), 'confirmed_by' => $userId]);
             }
 
@@ -150,6 +165,9 @@ class PurchaseService
             $purchase = Purchase::lockForUpdate()->findOrFail($purchase->id);
             if ($purchase->status !== 'completed') {
                 throw ValidationException::withMessages(['purchase' => 'Solo se anulan ingresos confirmados.']);
+            }
+            if ($purchase->payments()->whereNull('voided_at')->exists()) {
+                throw ValidationException::withMessages(['purchase' => 'Anula primero los pagos vigentes de esta compra.']);
             }
             $moves = InventoryMovement::where('reference_type', 'purchase')->where('reference_id', $purchase->id)->orderByDesc('id')->get();
             $error = ValidationException::withMessages(['purchase' => 'Hay movimientos posteriores o saldo insuficiente. Solicita una corrección controlada.']);

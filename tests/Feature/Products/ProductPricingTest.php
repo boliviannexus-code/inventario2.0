@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\MeasurementUnit;
+use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\Supplier;
@@ -50,6 +51,12 @@ class ProductPricingTest extends TestCase
         $product = Product::sole();
         $packs = $product->variants->firstWhere('name', 'Limón')->packs->keyBy('kind');
         $other = $product->variants->firstWhere('name', 'Fresa')->packs->firstWhere('kind', 'base');
+        $manufacturer = Manufacturer::create(['company_id' => $company->id, 'name' => 'Laboratorio Prueba', 'active' => true]);
+        $other->variant->update(['commercial_name' => 'Marca Especial', 'manufacturer_id' => $manufacturer->id]);
+        $this->get(route('prices.index', ['q' => 'Marca Especial']))->assertOk()->assertSee('Marca Especial')->assertSee('Laboratorio Prueba');
+        $this->get(route('prices.index', ['q' => 'Laboratorio Prueba']))->assertOk()->assertSee('Marca Especial');
+        $this->get(route('prices.index', ['product_id' => $product->id, 'variant_id' => $other->product_variant_id]))
+            ->assertOk()->assertSee('Marca Especial')->assertDontSee('Limón');
         $url = route('prices.calculate', $product);
         $settings = ['pack_id' => $packs['base']->id, 'percentage' => '20'];
         $preview = ['action' => 'preview'] + $settings;

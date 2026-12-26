@@ -89,6 +89,7 @@ final class PermissionCatalog
         'payment-methods.delete',
         'inventory.view',
         'inventory.movements',
+        'accounts-payable.view', 'accounts-payable.pay', 'accounts-payable.void',
         'purchases.view',
         'purchases.create',
         'purchases.void',

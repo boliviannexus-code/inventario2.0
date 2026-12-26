@@ -51,6 +51,12 @@
 </div>
 <label class="col-md-7">Observaciones o motivo del ajuste<input class="form-control" name="notes" value="{{ old('notes',$draft?->notes) }}"></label>
 </div></div>
+<div class="card mb-3" id="entry-payment"><div class="card-body row g-2">
+    <label class="col-md-3">Condición de pago<select class="form-select" name="payment_condition"><option value="cash" @selected(old('payment_condition', $draft?->payment_condition ?? 'cash') === 'cash')>Contado</option><option value="credit" @selected(old('payment_condition', $draft?->payment_condition) === 'credit')>Crédito</option></select></label>
+    <label class="col-md-3" id="entry-due">Vencimiento del crédito<input class="form-control" type="date" name="payment_due_date" value="{{ old('payment_due_date', $draft?->payment_due_date?->toDateString()) }}"></label>
+    <label class="col-md-3" id="entry-initial">Abono inicial Bs<input class="form-control" type="number" min="0" step="0.01" name="initial_payment" value="{{ old('initial_payment', $draft?->draft_initial_payment ?? 0) }}"></label>
+    <label class="col-md-3">Método del pago inicial<input class="form-control" name="initial_payment_method" maxlength="255" value="{{ old('initial_payment_method', $draft?->draft_payment_method ?? 'Efectivo') }}"></label>
+</div><div class="card-footer text-secondary">Los pagos se registran independientemente de caja.</div></div>
 <div class="card">
 <section class="entry-product-picker m-3 p-3 rounded-3" aria-label="Productos del ingreso">
     <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center">

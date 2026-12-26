@@ -37,6 +37,9 @@
                         <span class="badge text-bg-success">Confirmado</span>
                     @endif
                 </dd>
+                @if ($purchase->entry_type === 'purchase' && $purchase->status === 'completed')
+                    <dt class="col-sm-3">Estado de pago</dt><dd class="col-sm-9">{{ $purchase->paymentStatus() }} @can('accounts-payable.view') · <a href="{{ route('accounts-payable.show', $purchase) }}">Ver cuenta y pagos</a>@endcan</dd>
+                @endif
                 <dt class="col-sm-3">Ingreso</dt><dd class="col-sm-9">{{ $purchase->entryLabel() }} · {{ $purchase->document }}</dd>
                 <dt class="col-sm-3">Observaciones</dt>
                 <dd class="col-sm-9">{{ $purchase->notes ?: '-' }}</dd>

@@ -18,12 +18,14 @@ class PriceController extends Controller
         $request->validate(['product_id' => 'nullable|integer', 'variant_id' => 'nullable|integer', 'q' => 'nullable|string|max:255']);
         $term = trim((string) $request->input('q'));
         $query = CompanyContext::scope(Product::query())
-            ->with(['manufacturer', 'brand', 'legacyDetail.measurementUnit', 'variants.packs.unit'])
+            ->with(['manufacturer', 'brand', 'legacyDetail.measurementUnit', 'variants.manufacturer', 'variants.packs.unit'])
             ->when($request->filled('product_id'), fn ($q) => $q->whereKey($request->integer('product_id')))
             ->when($term !== '', fn ($q) => $q->where(fn ($p) => $p->whereLike('name', "%{$term}%")
                 ->orWhereHas('manufacturer', fn ($m) => $m->whereLike('name', "%{$term}%"))
                 ->orWhereHas('variants', fn ($v) => $v->where(fn ($s) => $s->whereLike('name', "%{$term}%")
-                    ->orWhereLike('sku', "%{$term}%")->orWhereLike('liname_code', "%{$term}%")))
+                    ->orWhereLike('commercial_name', "%{$term}%")->orWhereLike('sku', "%{$term}%")
+                    ->orWhereLike('liname_code', "%{$term}%")
+                    ->orWhereHas('manufacturer', fn ($m) => $m->whereLike('name', "%{$term}%"))))
                 ->orWhereHas('packs.codes', fn ($c) => $c->whereLike('code', "%{$term}%"))))
             ->orderByRaw("EXISTS (SELECT 1 FROM purchase_details d JOIN purchases p ON p.id=d.purchase_id
                 WHERE d.product_id=products.id AND p.status='completed' AND p.deleted_at IS NULL) DESC")

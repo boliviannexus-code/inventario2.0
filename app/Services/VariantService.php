@@ -86,6 +86,7 @@ class VariantService
         $medicine = $type?->code === 'MEDICINE';
         $inventory = $type?->tracks_inventory && $type->code !== 'SERVICE';
         $data = $this->validate($company, $input);
+        $explicitDispensing = array_key_exists('dispensing', $data);
         $default = $product->variants()->where('is_default', true)->first();
         if (! empty($data['id'])) {
             $variant = $product->variants()->find($data['id']);
@@ -94,6 +95,9 @@ class VariantService
             $variant = empty($data['new']) ? $default : null;
         }
         $variant ??= $product->variants()->make(['is_default' => ! $default, 'company_id' => $company]);
+        if ($medicine && ! array_key_exists('dispensing', $data) && $default) {
+            $data['dispensing'] = $default->dispensing;
+        }
         if ($medicine) {
             if (array_key_exists('commercial_name', $data)) $variant->commercial_name = $data['commercial_name'];
             if (array_key_exists('manufacturer_id', $data)) $variant->manufacturer_id = $data['manufacturer_id'];
@@ -193,6 +197,15 @@ class VariantService
         }
         $disabled = $variant->packs()->where('kind', 'base')->where('is_active', false)->exists();
         $this->packs($variant, $inventory, $data);
+        if ($medicine && $explicitDispensing) {
+            $others = $product->variants()->whereKeyNot($variant->id)->with(['components', 'packs'])->get();
+            foreach ($others as $other) {
+                $other->dispensing = $data['dispensing'];
+                $base = $other->packs->firstWhere('kind', 'base');
+                $other->ready = $other->readyForSale($type, $base?->sale_price ?? 0, $base?->measurement_unit_id, $other->components);
+                $other->save();
+            }
+        }
         if ($disabled) {
             $variant->packs()->update(['is_active' => false]);
         }

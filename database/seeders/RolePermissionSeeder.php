@@ -55,6 +55,7 @@ class RolePermissionSeeder extends Seeder
             'payment-methods.create',
             'payment-methods.update',
             'inventory.view',
+            'accounts-payable.view', 'accounts-payable.pay', 'accounts-payable.void',
             'purchases.view',
             'purchases.create',
             'purchases.void',

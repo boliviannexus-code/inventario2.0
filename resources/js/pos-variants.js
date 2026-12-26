@@ -1,5 +1,5 @@
 const normalize = text => String(text ?? '').trim().toLocaleLowerCase('es');
-const variantLabel = p => [p.variantName, p.ingredients, p.sku].filter(Boolean).join(' · ');
+const variantLabel = p => p.variantName || '';
 export const packLabel = p => [p.variantName, p.name].filter(Boolean).join(' · ');
 
 export function initVariantPicker(product, picker, stock, showPresentations) {
@@ -23,6 +23,8 @@ export function initVariantPicker(product, picker, stock, showPresentations) {
         if (!all.some(p => p.variant)) index(option.barcode, option.value, null);
         for (const p of all) {
             terms.add(variantLabel(p));
+            terms.add(p.ingredients);
+            terms.add(p.sku);
             index(p.sku, option.value, null);
             for (const code of p.codes || []) {
                 terms.add(code);

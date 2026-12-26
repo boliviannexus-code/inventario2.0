@@ -6,7 +6,7 @@
 <div id="price-manager">
     <form method="GET" action="{{ route('prices.index') }}" class="card card-body mb-3">
         <div class="d-flex flex-wrap gap-2">
-            <input class="form-control flex-fill w-auto" type="search" aria-label="Buscar producto" placeholder="Nombre, variante, laboratorio, SKU o código de barras" name="q" value="{{ $term }}" maxlength="255">
+            <input class="form-control flex-fill w-auto" type="search" aria-label="Buscar producto" placeholder="Nombre comercial, variante, laboratorio, SKU o código de barras" name="q" value="{{ $term }}" maxlength="255">
             <button class="btn btn-primary"><i class="ti ti-search me-1"></i> Buscar</button>
             @if($term !== '' || request()->filled('product_id'))
                 <a class="btn" href="{{ route('prices.index') }}">Ver todos</a>
@@ -35,7 +35,12 @@
                 @endphp
                 <div class="price-row px-3 py-3 border-top">
                     <div>
-                        <strong>{{ $variant?->name ?? 'Producto sin variantes' }}</strong>
+                        @if($variant?->commercial_name !== null)
+                            <strong>{{ $variant->commercial_name }}</strong>
+                            <div class="small text-secondary">{{ $variant->manufacturer?->name ?? 'Laboratorio sin asignar' }} · {{ $variant->name }}</div>
+                        @else
+                            <strong>{{ $variant?->name ?? 'Producto sin variantes' }}</strong>
+                        @endif
                         <div class="small text-secondary">{{ $variant?->sku }}</div>
                         @if($pack || !$variant)<div>{{ $name }}</div>@endif
                     </div>
@@ -60,7 +65,7 @@
                         @else
                             <button type="button" class="btn btn-outline-primary" data-price-open
                                 data-url="{{ route('prices.calculate', $product) }}" data-pack="{{ $pack?->id }}"
-                                data-label="{{ implode(' · ', array_filter([$product->name, $variant?->name, $name])) }}"
+                                data-label="{{ implode(' · ', array_filter([$product->name, $variant?->commercial_name, $variant?->manufacturer?->name, $variant?->name, $name])) }}"
                                 data-percentage="{{ $last?->percentage ?? '20' }}">
                                 Calcular precio
                             </button>

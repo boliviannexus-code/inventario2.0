@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AdminDataTableController;
+use App\Http\Controllers\Web\AccountsPayableController;
 use App\Http\Controllers\Web\AuditController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BranchController;
@@ -90,6 +91,11 @@ Route::middleware('auth')->group(function (): void {
     Route::post('inventory/defragment', [InventoryMovementController::class, 'storeDefragmentation'])->middleware('permission:inventory.movements')->name('inventory.defragment.store');
     Route::get('inventory/kardex', [KardexController::class, 'index'])->middleware('permission:inventory.view')->name('inventory.kardex');
     Route::get('inventory/kardex/{product}', [KardexController::class, 'show'])->middleware('permission:inventory.view')->name('inventory.kardex.show');
+    Route::get('accounts-payable', [AccountsPayableController::class, 'index'])->name('accounts-payable.index');
+    Route::get('accounts-payable/{purchase}', [AccountsPayableController::class, 'show'])->name('accounts-payable.show');
+    Route::post('accounts-payable/{purchase}/classify', [AccountsPayableController::class, 'classify'])->name('accounts-payable.classify');
+    Route::post('accounts-payable/{purchase}/payments', [AccountsPayableController::class, 'pay'])->name('accounts-payable.pay');
+    Route::post('accounts-payable/{purchase}/payments/{payment}/void', [AccountsPayableController::class, 'voidPayment'])->name('accounts-payable.void');
     Route::resource('suppliers', SupplierController::class);
     Route::get('purchases/expiries', [PurchaseController::class, 'expiries'])->name('purchases.expiries');
     Route::get('purchases/catalog', [PurchaseController::class, 'catalog'])->name('purchases.catalog');

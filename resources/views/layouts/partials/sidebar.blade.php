@@ -1,7 +1,7 @@
 @php
     $catalogOpen = request()->routeIs('prices.*', 'products.*', 'product-presentations.*', 'categories.*', 'manufacturers.*', 'brands.*', 'product-types.*', 'pharmaceutical-forms.*', 'concentrations.*', 'measurement-units.*', 'payment-methods.*', 'suppliers.*');
     $operationsOpen = request()->routeIs('companies.*', 'branches.*', 'warehouses.*', 'point-of-sales.*');
-    $inventoryOpen = request()->routeIs('inventory.*', 'purchases.*');
+    $inventoryOpen = request()->routeIs('inventory.*', 'purchases.*', 'accounts-payable.*');
     $salesOpen = request()->routeIs('pos.*', 'sales.*');
     $reportsOpen = request()->routeIs('reports.*');
     $adminOpen = request()->routeIs('users.*', 'roles.*', 'permissions.*', 'audits.*', 'backups.*');
@@ -22,7 +22,7 @@
         || auth()->user()?->can('warehouses.view')
         || auth()->user()?->can('point-of-sales.view');
     $canInventory = auth()->user()?->can('inventory.view')
-        || auth()->user()?->can('purchases.view');
+        || auth()->user()?->can('purchases.view') || auth()->user()?->can('accounts-payable.view');
     $canSales = auth()->user()?->can('pos.access')
         || auth()->user()?->can('sales.view');
     $canReports = auth()->user()?->can('reports.view');
@@ -118,6 +118,9 @@
                                     </li>
                                 @endcan
 
+                                @can('accounts-payable.view')
+                                    <li class="nav-item {{ request()->routeIs('accounts-payable.*') ? 'active' : '' }}"><a class="nav-link" href="{{ route('accounts-payable.index') }}"><span class="nav-link-icon"><i class="ti ti-wallet"></i></span><span class="nav-link-title">Cuentas por pagar</span></a></li>
+                                @endcan
                                 @can('purchases.view')
                                     <li class="nav-item {{ request()->routeIs('purchases.*') ? 'active' : '' }}">
                                         <a class="nav-link" href="{{ route('purchases.index') }}">
