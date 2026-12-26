@@ -116,10 +116,13 @@ class ProductService
                         $variant['commercial_name'] = $data['name'] ?? null;
                         $variant['manufacturer_id'] = $data['manufacturer_id'] ?? null;
                         $generic = collect($variant['components'] ?? [])->pluck('ingredient')->filter()->implode(' + ');
-                        $data['name'] = $product?->name ?? ($generic ?: ($data['name'] ?? 'Medicamento'));
+                        $data['name'] = filled($data['generic_name'] ?? null)
+                            ? trim($data['generic_name'])
+                            : ($product?->name ?? ($generic ?: ($data['name'] ?? 'Medicamento')));
                         unset($data['manufacturer_id']);
                     }
                 }
+                unset($data['generic_name']);
                 $extras = array_values($data['extras'] ?? []);
                 $promoteFirst = ! $product && array_key_exists('primary_configured', $data) && ! $data['primary_configured'] && count($extras);
                 unset($data['extras'], $data['primary_configured']);

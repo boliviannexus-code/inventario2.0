@@ -259,7 +259,7 @@ export function productEditor(scope, initSelects) {
     function updateChoices(force = false) {
         const rows = components();
         const ingredients = rows.map(row => row.querySelector('[data-ingredient]').value.trim());
-        productName.placeholder = ingredients.filter(Boolean).join(' + ') || 'Escribe el nombre comercial';
+        productName.placeholder = 'Escribe el nombre comercial';
         const signature = JSON.stringify(ingredients);
         if (!force && signature === previousIngredients) return;
         if (previousIngredients !== undefined && signature !== previousIngredients && !lockedLiname) {
@@ -452,6 +452,7 @@ export function productEditor(scope, initSelects) {
         if (!canFraction) field('fractional').checked = false;
         show('#fraction-toggle', canFraction);
         productName.required = !medicine;
+        form.elements.generic_name.required = medicine;
         nameLabel.textContent = medicine ? 'Nombre comercial' : current.code === 'SERVICE' ? 'Nombre del servicio' : 'Nombre del producto';
         if (medicine) {
             updateChoices();

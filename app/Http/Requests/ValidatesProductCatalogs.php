@@ -23,6 +23,12 @@ trait ValidatesProductCatalogs
             return;
         }
 
+        if ($this->filled('generic_name')) {
+            $this->merge(['name' => $this->input('generic_name')]);
+
+            return;
+        }
+
         if ($product && ! $this->has('name')) {
             $this->merge(['name' => $product->name]);
 
@@ -47,6 +53,7 @@ trait ValidatesProductCatalogs
             'subcategory_ids.*' => ['required', 'integer', 'distinct'],
             'variant' => ['sometimes', 'array'],
             'commercial_editor' => ['sometimes', 'boolean'],
+            'generic_name' => [Rule::requiredIf($this->has('generic_name') && ProductType::where('company_id', $company)->whereKey($this->input('product_type_id', $product?->product_type_id))->where('code', 'MEDICINE')->exists()), 'nullable', 'string', 'max:255'],
             'commercial_formulation' => ['sometimes', 'integer', 'min:1'],
             'income' => ['sometimes', 'boolean'],
         ];

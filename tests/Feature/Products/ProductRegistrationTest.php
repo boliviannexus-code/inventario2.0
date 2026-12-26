@@ -357,6 +357,30 @@ class ProductRegistrationTest extends TestCase
             ->assertOk()->assertSee('Marca inicial')->assertSee('Marca nueva');
     }
 
+    public function test_medicine_accepts_an_independent_generic_name(): void
+    {
+        $data = $this->setupForm();
+        $company = auth()->user()->company_id;
+        $data['product_type_id'] = ProductType::whereCompanyId($company)->whereCode('MEDICINE')->sole()->id;
+        $data['commercial_editor'] = 1;
+        $data['name'] = 'Marca comercial';
+        $data['generic_name'] = 'Nombre genérico propio';
+        $data['variant']['components'] = [['ingredient' => 'Activo distinto']];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $this->assertSame('Nombre genérico propio', $product->name);
+        $this->assertSame('Marca comercial', $product->variants()->sole()->commercial_name);
+        $this->assertSame('Activo distinto', $product->variants()->sole()->components()->sole()->ingredient);
+        $this->get(route('products.edit', $product))->assertOk()->assertSee('Nombre genérico del medicamento')->assertSee('Nombre genérico propio');
+        $data['generic_name'] = 'Nombre genérico editado';
+        $data['name'] = 'Marca modificada';
+        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->assertSame('Nombre genérico editado', $product->refresh()->name);
+        $this->assertSame('Marca modificada', $product->variants()->sole()->commercial_name);
+        $data['generic_name'] = '';
+        $this->putJson(route('products.update', $product), $data)->assertJsonValidationErrors('generic_name');
+    }
+
     public function test_generic_draft_uses_ingredients_until_a_commercial_name_is_entered(): void
     {
         $data = $this->setupForm();

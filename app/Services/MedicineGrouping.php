@@ -53,7 +53,7 @@ class MedicineGrouping
         $rows = DB::table('medicine_formulations as f')->join('medicine_groups as g', 'g.id', '=', 'f.medicine_group_id')
             ->where('g.company_id', $companyId)->orderBy('g.name')->select('f.id', 'f.identity', 'f.liname_code', 'g.name')->get();
         $sources = ProductVariant::where('company_id', $companyId)->whereIn('medicine_formulation_id', $rows->pluck('id'))
-            ->with(['components.concentration', 'form'])->orderBy('id')->get()->groupBy('medicine_formulation_id');
+            ->with(['components.concentration', 'form', 'product'])->orderBy('id')->get()->groupBy('medicine_formulation_id');
         $options = [];
         foreach ($rows as $row) {
             $source = ($sources[$row->id] ?? collect())->first(fn ($item) => $this->validSource($item, $row));
@@ -61,7 +61,7 @@ class MedicineGrouping
             $components = $source->components->map(fn ($component) => ['ingredient' => $component->ingredient,
                 'concentration_id' => $component->concentration_id, 'atq' => $component->atq])->all();
             $strengths = $source->components->map(fn ($component) => $component->concentration?->name)->filter()->implode(' + ');
-            $options[] = ['id' => $row->id, 'label' => implode(' · ', array_filter([$row->name, $source->form?->name, $strengths, $row->liname_code])),
+            $options[] = ['id' => $row->id, 'label' => implode(' · ', array_filter([$source->product?->name, $source->form?->name, $strengths, $row->liname_code])),
                 'form' => $source->pharmaceutical_form_id, 'components' => $components, 'liname_code' => $row->liname_code];
         }
         return $options;

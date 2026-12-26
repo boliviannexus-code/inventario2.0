@@ -98,9 +98,13 @@
                 @endforeach
             </select>
         </div>
+        <label class="col-md-6" data-medicine data-wizard-stage="1" hidden>
+            <span class="form-label">Nombre genérico del medicamento</span>
+            <input class="form-control" name="generic_name" value="{{ old('generic_name', $catalogProduct?->productType?->code === 'MEDICINE' ? $catalogProduct->name : '') }}" maxlength="255" placeholder="Escribe el nombre genérico">
+        </label>
         <label class="col-md-6" data-product-step="1" data-wizard-stage="3" data-product-name>
             <span class="form-label" data-name-label>Nombre del producto</span>
-            <input class="form-control" name="name" value="{{ old('name', $product?->productType?->code === 'MEDICINE' ? ($variant?->commercial_name ?? ($new ? $variant?->components->first()?->ingredient : $product->name)) : ($product?->name ?? ($commercialSource ? $variant?->components->first()?->ingredient : null))) }}" required maxlength="255">
+            <input class="form-control" name="name" value="{{ old('name', $product?->productType?->code === 'MEDICINE' ? ($variant?->commercial_name ?? (!$new ? $product->name : null)) : ($product?->name ?? ($commercialSource ? $variant?->commercial_name : null))) }}" required maxlength="255">
         </label>
         <label class="col-md-3" data-product-step="2" data-wizard-stage="3" data-primary-commercial-field><span class="form-label">Código de barras</span>
             <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$new ? null : $base?->codes->first()?->code) }}" placeholder="Escanear o escribir">
