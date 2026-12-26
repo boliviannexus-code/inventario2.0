@@ -5,7 +5,7 @@
 @php
     $initial = $draft?->details->map(function($line){
         return ['product_id'=>$line->product_id,'presentation_id'=>$line->presentation_id,'package_quantity'=>$line->package_quantity ?: '', 'unit_price'=>$line->base_cost === null || $line->cost_by_total ? '' : $line->unit_price,
-            'line_total'=>$line->cost_by_total ? $line->subtotal : null,'batch_number'=>$line->batch_number,'expires_on'=>$line->month_only ? substr($line->expires_on,0,7) : $line->expires_on,'warehouse_location_id'=>$line->warehouse_location_id];
+            'line_total'=>$line->cost_by_total ? $line->subtotal : null,'batch_number'=>$line->batch_number,'expires_on'=>$line->month_only ? substr($line->expires_on,0,7) : $line->expires_on,'warehouse_location_id'=>$line->warehouse_location_id,'location_level'=>$line->location_level];
     })->all() ?? (request('product_id') ? [request()->only('product_id','presentation_id')] : []);
 @endphp
 @if($pendingDrafts->isNotEmpty())

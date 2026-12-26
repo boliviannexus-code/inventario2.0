@@ -12,7 +12,7 @@ class PurchaseDetail extends Model implements Auditable
     use AuditsCompanyChanges;
 
     protected $fillable = [
-        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'month_only', 'base_cost',
+        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'location_level', 'month_only', 'base_cost',
         'purchase_id', 'batch_number', 'expires_on',
         'product_id',
         'presentation_id',

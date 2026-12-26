@@ -147,14 +147,14 @@ class PurchaseController extends Controller
                     'lastRounded' => $last && bccomp(bcmul($last->unit_price, $last->package_quantity, 2), $last->subtotal, 2) !== 0,
                     'salePrice' => $sale > 0 ? $sale : null, 'baseSalePrice' => $baseSale > 0 ? $baseSale : null,
                     'cost' => $last?->unit_price ?? $pack?->purchase_price ?? ($factor === 1 ? $product->legacyDetail?->purchase_price : null),
-                    'batch' => $v?->batch || $type?->requires_batch, 'expiry' => $v?->expiration || $type?->requires_expiration, 'location' => $v?->settings->firstWhere('branch_id', $warehouse->branch_id)?->warehouse_location_id];
+                    'batch' => $v?->batch || $type?->requires_batch, 'expiry' => $v?->expiration || $type?->requires_expiration, 'location' => $v?->settings->firstWhere('branch_id', $warehouse->branch_id)?->warehouse_location_id, 'locationLevel' => $v?->settings->firstWhere('branch_id', $warehouse->branch_id)?->location_level];
             }
         }
         $manufacturers = Manufacturer::where('company_id', $company)->where('active', true)
             ->with('country:id,name')->orderBy('name')->get(['id', 'name', 'country_id']);
         $suppliers = Supplier::where('company_id', $company)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'company_name']);
 
-        return ['canInitialize' => $this->purchases->canInitialize($warehouse), 'pending' => $pending, 'manufacturers' => $manufacturers, 'suppliers' => $suppliers, 'options' => $options, 'lots' => $lots, 'locations' => $warehouse->locations->values()->map->only(['id', 'name'])];
+        return ['canInitialize' => $this->purchases->canInitialize($warehouse), 'pending' => $pending, 'manufacturers' => $manufacturers, 'suppliers' => $suppliers, 'options' => $options, 'lots' => $lots, 'locations' => $warehouse->locations->values()->map->only(['id', 'name', 'levels'])];
     }
 
     public function create(?Purchase $purchase = null): View

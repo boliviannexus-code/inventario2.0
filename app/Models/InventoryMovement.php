@@ -22,7 +22,7 @@ class InventoryMovement extends Model implements Auditable
 
     protected $fillable = [
         'source_supplier_id', 'source_manufacturer_id',
-        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'inventory_value', 'average_cost',
+        'product_batch_id', 'product_variant_id', 'warehouse_location_id', 'location_level', 'inventory_value', 'average_cost',
         'product_id',
         'presentation_id',
         'presentation_name',

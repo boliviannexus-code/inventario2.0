@@ -44,6 +44,7 @@ class StorePurchaseRequest extends FormRequest
             'action' => ['sometimes', 'in:draft,confirm'],
             'document' => ['nullable', 'string', 'max:255'],
             'items.*.warehouse_location_id' => ['nullable', 'integer', 'min:1'],
+            'items.*.location_level' => ['nullable', 'integer', 'min:1'],
             'origin' => ['nullable', 'string', 'regex:/^(supplier|manufacturer):[1-9][0-9]*$/D'],
             'supplier_id' => [Rule::requiredIf($this->input('action') !== 'draft' && $this->input('entry_type') === 'purchase' && ! $this->filled('manufacturer_id')), 'nullable', 'integer', 'prohibits:manufacturer_id', $supplierRule],
             'manufacturer_id' => ['nullable', 'integer', $labRule],

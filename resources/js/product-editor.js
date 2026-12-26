@@ -1,4 +1,6 @@
 import {productWizard} from './product-wizard';
+import {initBoxPrice} from './box-price';
+import {initLocationLevels, syncLocationLevels} from './location-levels';
 import {formulationChoices} from './medicine-formulations';
 import {initPackTemplates} from './pack-templates';
 import Swal from 'sweetalert2';
@@ -7,18 +9,7 @@ export function productEditor(scope, initSelects) {
     const root = scope.querySelector('#product-editor');
     if (!root) return;
     const form = root.closest('form');
-    root.querySelectorAll('[data-location-select]').forEach(select => {
-        const level = select.closest('.row').querySelector('[data-location-level]');
-        const updateLevel = () => {
-            const count = select.selectedOptions[0]?.dataset.levels;
-            level.required = !!count;
-            level.disabled = !count;
-            if (count) level.max = count;
-            else { level.value = ''; level.removeAttribute('max'); }
-        };
-        select.addEventListener('change', updateLevel);
-        updateLevel();
-    });
+    initLocationLevels(root);
     const lockedLiname = root.dataset.linameLocked === '1';
     const lockedCommercial = root.dataset.commercialLocked === '1';
     const find = selector => root.querySelector(selector);
@@ -27,27 +18,135 @@ export function productEditor(scope, initSelects) {
     if (extras) {
         const rows = extras.querySelector('[data-rows]');
         const template = extras.querySelector('template');
+        const empty = extras.querySelector('[data-extras-empty]');
         function reindex() {
-            Array.from(rows.children).forEach((row, index) => {
-                row.querySelectorAll('input').forEach(input => {
-                    input.name = input.name.replace(/^extras\[[^\]]+\]/, 'extras[' + index + ']');
-                });
+            [...rows.children].forEach((row, index) => row.querySelectorAll('[name]').forEach(input => {
+                input.name = input.name.replace(/^extras\[[^\]]+\]/, 'extras[' + index + ']');
+            }));
+            empty.hidden = !!rows.children.length;
+            extras.querySelector('[data-primary-row]').hidden = true;
+        }
+        function updateRow(row) {
+            const name = row.querySelector('[data-extra-name]').value.trim();
+            const barcode = row.querySelector('[data-extra-barcode]').value.trim();
+            const price = row.querySelector('[data-extra-price]').value;
+            row.querySelector('[data-extra-title]').textContent = name || 'Nueva variante';
+            row.querySelector('[data-extra-description]').textContent = [barcode && 'Código: ' + barcode, price && 'Bs ' + Number(price).toFixed(2)].filter(Boolean).join(' · ');
+            const purchase = row.querySelector('[data-extra-purchase]');
+            const base = row.querySelector('[data-extra-base]');
+            const factor = row.querySelector('[data-extra-factor]');
+            const isBox = units[purchase.value] === 'cj';
+            const toggle = row.querySelector('[data-extra-fraction-toggle]');
+            const fractional = row.querySelector('[data-extra-fractional]');
+            toggle.hidden = !isBox || !type().allows_fraction || !type().tracks_inventory;
+            fractional.disabled = toggle.hidden;
+            if (toggle.hidden) fractional.checked = false;
+            const fraction = fractional.checked && !toggle.hidden;
+            row.querySelectorAll('[data-extra-fraction-fields]').forEach(el => {
+                el.hidden = !fraction;
+                el.querySelector('input').disabled = !fraction;
             });
+            factor.hidden = fraction || !purchase.value || !base.value || purchase.value === base.value;
+            factor.querySelector('input').disabled = factor.hidden || !type().tracks_inventory || type().code === 'SERVICE';
+        }
+        function open(row, isNew = false) {
+            const dialog = row.querySelector('[data-extra-dialog]');
+            initBoxPrice(row, {unitPrice: '[data-extra-price]', boxUnits: '[name$="[box]"]', boxPrice: '[name$="[box_price]"]'});
+            const controls = [...dialog.querySelectorAll('input, select')];
+            const saved = controls.map(el => ({el, value: el.value, checked: el.checked, manual: el.dataset.manual}));
+            dialog.querySelector('[data-extra-error]').hidden = true;
+            dialog.returnValue = '';
+            dialog.onclose = () => {
+                if (dialog.returnValue !== 'saved') {
+                    if (isNew) row.remove();
+                    else saved.forEach(({el, value, checked, manual}) => { el.value = value; el.checked = checked; if (el.matches('[data-location-select]')) el.dispatchEvent(new Event('change')); if (manual === undefined) delete el.dataset.manual; else el.dataset.manual = manual; });
+                }
+                if (row.isConnected) updateRow(row);
+                reindex();
+                root.dispatchEvent(new Event('change', {bubbles: true}));
+            };
+            updateRow(row);
+            dialog.showModal();
+            row.querySelector('[data-extra-name]').focus();
         }
         extras.querySelector('[data-add-extra]').addEventListener('click', () => {
             rows.append(template.content.cloneNode(true));
+            initLocationLevels(rows.lastElementChild);
             reindex();
-            rows.lastElementChild.querySelector('input').focus();
+            syncExtraInventory();
+            open(rows.lastElementChild, true);
+        });
+        rows.addEventListener('change', event => {
+            const row = event.target.closest('[data-extra]');
+            if (row) updateRow(row);
         });
         rows.addEventListener('click', event => {
-            if (!event.target.closest('[data-remove-extra]')) return;
-            event.target.closest('[data-extra]').remove();
-            reindex();
+            const row = event.target.closest('[data-extra]');
+            if (!row) return;
+            const dialog = row.querySelector('[data-extra-dialog]');
+            if (event.target.closest('[data-edit-extra]')) open(row);
+            if (event.target.closest('[data-remove-extra]')) { row.remove(); reindex(); root.dispatchEvent(new Event('change', {bubbles: true})); }
+            if (event.target.closest('[data-cancel-extra]')) dialog.close();
+            if (event.target.closest('[data-save-extra]')) {
+                const error = row.querySelector('[data-extra-error]');
+                const inventory = type().tracks_inventory && type().code !== 'SERVICE';
+                const name = row.querySelector('[data-extra-name]');
+                const purchase = row.querySelector('[data-extra-purchase]');
+                const base = row.querySelector('[data-extra-base]');
+                const factor = row.querySelector('[data-extra-factor] input');
+                const invalid = !name.value.trim() ? 'Indica el nombre comercial.'
+                    : inventory && (!purchase.value || !base.value) ? 'Selecciona la unidad de compra y la unidad base.'
+                    : row.querySelector('[data-extra-fractional]').checked && Number(row.querySelector('[name$="[box]"]').value) < 2 ? 'Indica las unidades por caja.'
+                    : inventory && !factor.disabled && Number(factor.value) < 2 ? 'Indica cuántas unidades base contiene la compra.'
+                    : [...dialog.querySelectorAll('[data-location-level]')].some(select => select.required && !select.value) ? 'Selecciona un nivel para la ubicación.'
+                    : [...dialog.querySelectorAll('input[type="number"]')].some(input => !input.disabled && !input.checkValidity()) ? 'Revisa los valores numéricos.' : '';
+                if (invalid) { error.textContent = invalid; error.hidden = false; return; }
+                dialog.close('saved');
+            }
         });
+        function syncExtraInventory() {
+            const inventory = type().tracks_inventory && type().code !== 'SERVICE';
+            rows.querySelectorAll('[data-extra-inventory]').forEach(el => {
+                el.hidden = !inventory;
+                el.querySelectorAll('input, select').forEach(input => input.disabled = !inventory);
+            });
+            rows.querySelectorAll('[data-extra]').forEach(updateRow);
+        }
+        extras.syncInventory = syncExtraInventory;
+        reindex();
     }
     const types = JSON.parse(root.dataset.types);
     const units = JSON.parse(root.dataset.units);
     const type = () => types[form.elements.product_type_id.value] || {};
+    const primaryFields = [...root.querySelectorAll('[data-primary-commercial-field]')];
+    const primarySlots = primaryFields.map(el => { const slot = document.createComment('primary field'); el.before(slot); return slot; });
+    const primaryDialog = extras?.querySelector('[data-primary-dialog]');
+    function syncPrimaryFields() {
+        if (!primaryDialog) return;
+        primaryFields.forEach((el, index) => {
+            const container = type().code === 'MEDICINE' ? primarySlots[index].parentNode : primaryDialog.querySelector('[data-primary-fields]');
+            if (el.parentNode !== container) {
+                if (type().code === 'MEDICINE') primarySlots[index].after(el);
+                else container.append(el);
+            }
+        });
+    }
+    if (primaryDialog) {
+        let original = [];
+        extras.querySelector('[data-primary-open]').onclick = () => {
+            original = primaryFields.flatMap(el => [...el.querySelectorAll('input, select')]).map(el => ({el, value: el.value, checked: el.checked}));
+            primaryDialog.returnValue = '';
+            primaryDialog.showModal();
+        };
+        extras.querySelector('[data-primary-cancel]').onclick = () => primaryDialog.close();
+        extras.querySelector('[data-primary-save]').onclick = () => { form.elements.primary_configured.value = '1'; primaryDialog.close('saved'); };
+        primaryDialog.addEventListener('close', () => {
+            if (primaryDialog.returnValue !== 'saved') original.forEach(({el, value, checked}) => { if (el.tomselect) el.tomselect.setValue(value, true); else el.value = value; el.checked = checked; });
+            extras.querySelector('[data-primary-row]').hidden = true;
+            root.dispatchEvent(new Event('change', {bubbles: true}));
+        });
+    }
+
     const set = (element, value) => {
         if (element.tomselect) {
             if (element.matches('[data-ingredient]') && value && !element.tomselect.options[value]) {
@@ -336,12 +435,15 @@ export function productEditor(scope, initSelects) {
         const current = type();
         const inventory = current.tracks_inventory && current.code !== 'SERVICE';
         const medicine = current.code === 'MEDICINE';
+        syncPrimaryFields();
         show('[data-product-registration]', !medicine && current.requires_registration);
         show('[data-nonmedicine-pack-templates]', !medicine && inventory);
         const allowed = inventory && current.allows_fraction;
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
         show('[data-manual-variant-name], [data-extras]', !medicine);
+        if (!medicine) extras?.syncInventory();
+        syncLocationLevels(root);
         const purchase = units[field('purchase_id').value];
         const canFraction = allowed && purchase === 'cj';
         if (!canFraction) field('fractional').checked = false;
@@ -395,9 +497,16 @@ export function productEditor(scope, initSelects) {
         }
         const missing = [];
         if (!current.code) missing.push('tipo');
-        if (!(Number(field('price').value) > 0)) missing.push('precio');
-        if (inventory && !field('base_id').value) missing.push('unidad base');
-        if (fraction && !field('box').value) missing.push('unidades por caja');
+        const firstCommercial = !medicine && extras && form.elements.primary_configured?.value !== '1'
+            ? extras.querySelector('[data-extra]') : null;
+        const checkingNewCommercial = !medicine && extras && form.elements.primary_configured?.value !== '1';
+        const salePrice = firstCommercial ? firstCommercial.querySelector('[data-extra-price]').value : field('price').value;
+        const baseUnit = firstCommercial ? firstCommercial.querySelector('[data-extra-base]').value : field('base_id').value;
+        const fractional = firstCommercial ? firstCommercial.querySelector('[data-extra-fractional]').checked : fraction;
+        const boxUnits = firstCommercial ? firstCommercial.querySelector('[name$="[box]"]').value : field('box').value;
+        if ((!checkingNewCommercial || firstCommercial) && !(Number(salePrice) > 0)) missing.push('precio');
+        if (inventory && (!checkingNewCommercial || firstCommercial) && !baseUnit) missing.push('unidad base');
+        if (fractional && !boxUnits) missing.push('unidades por caja');
         if (medicine) {
             const active = components().filter(row => row.querySelector('[data-ingredient]').value.trim());
             if (!active.length) missing.push('principio activo');
@@ -405,7 +514,7 @@ export function productEditor(scope, initSelects) {
             if (!field('pharmaceutical_form_id').value) missing.push('forma farmacéutica');
             if (!field('dispensing').value.trim()) missing.push('condición de dispensación');
         }
-        warning.hidden = !missing.length;
+        warning.hidden = root.dataset.standardProductEditor === '1' || !missing.length;
         warning.textContent = 'Borrador sin venta · ' + missing.join(', ') + '.';
     }
     root.addEventListener('input', e => {

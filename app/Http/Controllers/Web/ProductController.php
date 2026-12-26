@@ -154,6 +154,10 @@ class ProductController extends Controller
     {
         $this->authorize('update', $product);
 
+        if ($request->ajax() && $request->boolean('commercial_modal') && $product->productType?->code !== 'MEDICINE') {
+            return view('products.partials.standard-commercial-form', $this->formOptions($product));
+        }
+
         return view($request->ajax() ? 'products.partials.edit-form' : 'products.edit', $this->formOptions($product));
     }
 
@@ -204,7 +208,7 @@ class ProductController extends Controller
             $url = route('purchases.create', ['product_id' => $product->id,
                 'presentation_id' => $product->registeredVariant->packs()->where('is_default_purchase', true)->value('presentation_id')]);
 
-            return $request->ajax() ? response()->json(['success' => true, 'redirect_url' => $url]) : redirect($url);
+            return $request->ajax() ? response()->json(['success' => true, 'redirect_url' => $url, 'return_url' => route('products.edit', $product)]) : redirect($url);
         }
 
         if ($request->ajax()) {
@@ -357,9 +361,13 @@ class ProductController extends Controller
             ? $product->variants()->with(['form', 'components.concentration', 'manufacturer', 'packs.unit'])->orderByDesc('is_default')->orderBy('id')->get()
             : collect();
 
+        $standardVariants = $product && $product->productType?->code !== 'MEDICINE'
+            ? $product->variants()->with(['packs.unit', 'packs.codes'])->orderByDesc('is_default')->orderBy('id')->get()
+            : collect();
+
         $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get();
 
-        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants', 'summaryVariants', 'commercialSource', 'commercials') + [
+        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants', 'summaryVariants', 'commercialSource', 'commercials', 'standardVariants') + [
             'references' => app(LinameCatalog::class)->references(),
             'formulations' => app(MedicineGrouping::class)->options($company),
             'categories' => $this->categories->productOptions($company),

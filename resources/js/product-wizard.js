@@ -4,12 +4,14 @@ export function productWizard({root, form, type, field, find}) {
     const navigation = find('[data-product-navigation]');
     const back = find('[data-product-back]');
     const next = find('[data-product-next]');
+    const nextLabel = next.innerHTML;
     const review = find('[data-product-review]');
     const error = find('[data-product-error]');
     const actions = form.querySelector('[data-product-form-actions]');
     const targets = [...header.querySelectorAll('[data-product-target]')];
+    const standardEditor = root.dataset.standardProductEditor === '1';
     const tracksStock = () => type().tracks_inventory && type().code !== 'SERVICE';
-    const steps = () => tracksStock() ? [1, 2, 3, 4] : [1, 2, 4];
+    const steps = () => [1, 2, 4];
     const name = form.elements.namedItem('name');
     const selected = input => [...input.selectedOptions].filter(o => o.value).map(o => o.text).join(', ');
     let step = 1;
@@ -23,63 +25,102 @@ export function productWizard({root, form, type, field, find}) {
             parent.append(element);
             return element;
         };
-        for (const target of targets.slice(0, -1)) {
-            if (target.hidden) continue;
-            const section = add(review, 'section', 'medicine-summary__form');
-            const top = add(section, 'div', 'd-flex align-items-center justify-content-between gap-2');
-            add(top, 'h3', 'h4 mb-0', target.querySelector('strong').textContent);
-            const edit = add(top, 'button', 'btn btn-sm btn-outline-primary', 'Editar');
-            edit.type = 'button';
-            edit.onclick = () => go(Number(target.dataset.productTarget));
-            const details = add(section, 'div', 'medicine-summary__details');
-            const item = (label, value) => {
-                if (!value) return;
-                const line = add(details, 'span', 'text-break');
-                add(line, 'strong', '', label + ': ');
-                line.append(value);
-            };
-            switch (target.dataset.productTarget) {
-                case '1':
-                    item('Tipo', type().name);
-                    item('Nombre', name.value);
-                    item('Categoría', selected(form.elements.category_id));
-                    item('Subcategorías', selected(find('#subcategory_id')));
-                    break;
-                case '2': {
-                    const price = value => value ? 'Bs ' + Number(value).toFixed(2) : 'Sin precio';
-                    item('Variante', field('name').value || 'Principal');
-                    item('Código de barras', field('barcode').value);
-                    if (type().requires_registration) {
-                        item('Registro sanitario', field('registration')?.value);
-                        item('Vigencia', field('valid_until')?.value);
-                    }
-                    item('Precio', price(field('price').value));
-                    for (const row of root.querySelectorAll('[data-extra]')) {
-                        const [variant, barcode, amount] = row.querySelectorAll('input');
-                        item(variant.value, [barcode.value, price(amount.value || field('price').value)].filter(Boolean).join(' · '));
-                    }
-                    break;
-                }
-                case '3':
-                    item('Compra', selected(field('purchase_id')) || selected(field('base_id')));
-                    item('Unidad base', selected(field('base_id')) || 'Sin configurar');
-                    for (const [key, label] of [['purchase_factor', 'Unidades por compra'], ['box', 'Unidades por caja'], ['blister', 'Unidades por blíster']]) {
-                        if (!field(key).disabled && field(key).value) {
-                            const amount = field(key + '_price')?.value;
-                            item(label, field(key).value + (amount ? ' · Bs ' + amount : ''));
+        const heading = add(review, 'div', 'medicine-summary__heading');
+        add(heading, 'span', 'medicine-summary__eyebrow', 'Resumen del producto');
+        add(heading, 'h2', 'h3 mb-1', name.value.trim() || 'Producto sin nombre');
+        add(heading, 'p', 'text-secondary mb-0', 'Datos generales y variantes comerciales.');
+
+        const general = add(review, 'article', 'medicine-summary__form');
+        const generalTop = add(general, 'div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+        add(generalTop, 'h3', 'h4 mb-0', 'Datos generales');
+        const editGeneral = add(generalTop, 'button', 'btn btn-sm btn-outline-primary', 'Editar');
+        editGeneral.type = 'button';
+        editGeneral.onclick = () => go(1);
+        const generalDetails = add(general, 'div', 'medicine-summary__details');
+        const item = (container, label, value) => {
+            if (!value) return;
+            const line = add(container, 'span', 'text-break');
+            add(line, 'strong', '', label + ': ');
+            line.append(value);
+        };
+        item(generalDetails, 'Tipo', type().name);
+        item(generalDetails, 'Categoría', selected(form.elements.category_id));
+        item(generalDetails, 'Subcategorías', selected(find('#subcategory_id')));
+
+        const section = add(review, 'article', 'medicine-summary__form');
+        add(section, 'h3', 'h4 mb-1', 'Variantes comerciales');
+        const list = add(section, 'div', 'medicine-summary__variants');
+        const priceText = value => Number(value) > 0 ? 'Bs ' + Number(value).toFixed(2) : 'Sin precio';
+        function variantCard({title, barcode, price, purchase, base, edit, persistedReady, incomeUrl, incomeIndex}) {
+            const card = add(list, 'div', 'medicine-summary__variant');
+            const top = add(card, 'div', 'd-flex flex-wrap align-items-center justify-content-between gap-1');
+            add(top, 'strong', '', title || 'Variante sin nombre');
+            const controls = add(top, 'div', 'd-flex align-items-center gap-2 ms-auto');
+            // Match ProductVariant::readyForSale for non-medicine products.
+            const ready = persistedReady ?? (Number(price) > 0 && (!tracksStock() || !!base));
+            add(controls, 'span', 'badge ' + (ready ? 'bg-success-lt' : 'bg-warning-lt'), ready ? 'Configurada' : 'Borrador');
+            const button = add(controls, 'button', 'btn btn-sm ' + (ready ? 'btn-outline-primary' : 'btn-primary'), ready ? 'Editar' : 'Configurar');
+            button.type = 'button';
+            button.setAttribute('aria-label', (ready ? 'Editar ' : 'Configurar ') + (title || 'variante'));
+            button.onclick = edit;
+            if (ready && root.dataset.canEnterInventory === '1' && tracksStock()) {
+                if (incomeUrl) {
+                    const income = add(controls, 'a', 'btn btn-sm btn-outline-success', 'Ingresar inventario');
+                    income.href = incomeUrl;
+                    income.target = '_blank';
+                    income.rel = 'noopener';
+                } else if (incomeIndex !== undefined) {
+                    const income = add(controls, 'button', 'btn btn-sm btn-outline-success', 'Ingresar inventario');
+                    income.type = 'button';
+                    income.title = 'Guarda el producto y abre el ingreso de esta variante';
+                    income.onclick = () => {
+                        const tab = window.open('', '_blank');
+                        if (!tab) {
+                            error.textContent = 'Permite las ventanas emergentes para abrir el ingreso de inventario.';
+                            error.hidden = false;
+                            return;
                         }
-                    }
-                    item('Lotes', field('batch').checked ? 'Sí' : 'No');
-                    item('Vencimientos', field('expiration').checked ? 'Sí' : 'No');
-                    for (const location of root.querySelectorAll('[data-location-select]')) {
-                        const row = location.closest('.row');
-                        const minimum = row.querySelector('input[name$="[minimum]"]').value;
-                        const level = row.querySelector('[data-location-level]').value;
-                        item(location.closest('label').querySelector('span').textContent,
-                            [selected(location), level && 'Nivel ' + level, minimum && 'Mínimo ' + minimum].filter(Boolean).join(' · '));
-                    }
+                        send(null, income, incomeIndex, tab);
+                    };
+                }
             }
+            const details = add(card, 'div', 'medicine-summary__details');
+            if (barcode) item(details, 'Código de barras', barcode);
+            if (tracksStock()) {
+                item(details, 'Compra', purchase || 'Sin configurar');
+                item(details, 'Unidad base', base || 'Sin configurar');
+            }
+            item(details, 'Precio', priceText(price));
         }
+        const rows = [...root.querySelectorAll('[data-extra]')];
+        const savedRows = [...root.querySelectorAll('[data-standard-variant]')];
+        if (standardEditor) {
+            for (const row of savedRows) variantCard({
+                title: row.dataset.name, barcode: row.dataset.barcode, price: row.dataset.price,
+                purchase: row.dataset.purchase, base: row.dataset.base, persistedReady: row.dataset.ready === '1', incomeUrl: row.dataset.incomeUrl,
+                edit: () => { go(2); row.querySelector('[data-standard-edit]').click(); },
+            });
+            if (!savedRows.length) add(list, 'p', 'text-secondary mb-0', 'Este producto aún no tiene variantes.');
+        } else if (rows.length) {
+            for (const [index, row] of rows.entries()) {
+                const purchase = row.querySelector('[data-extra-purchase]');
+                const base = row.querySelector('[data-extra-base]');
+                variantCard({
+                    title: row.querySelector('[data-extra-name]').value.trim(),
+                    barcode: row.querySelector('[data-extra-barcode]').value.trim(),
+                    price: row.querySelector('[data-extra-price]').value,
+                    purchase: selected(purchase), base: selected(base), incomeIndex: index,
+                    edit: () => { go(2); row.querySelector('[data-edit-extra]').click(); },
+                });
+            }
+        } else {
+            variantCard({
+                title: field('name').value || 'Principal', barcode: field('barcode').value,
+                price: field('price').value, purchase: selected(field('purchase_id')), base: selected(field('base_id')),
+                edit: () => { go(2); find('[data-primary-open]')?.click(); },
+            });
+        }
+
     }
 
     function render() {
@@ -89,11 +130,14 @@ export function productWizard({root, form, type, field, find}) {
         header.hidden = navigation.hidden = medicine;
         review.hidden = medicine || step !== 4;
         if (actions) {
-            actions.hidden = medicine || step !== 4;
+            actions.hidden = true;
             actions.classList.toggle('d-none', actions.hidden);
         }
         root.querySelectorAll('[data-product-step]').forEach(el => {
-            el.toggleAttribute('data-step-hidden', !medicine && Number(el.dataset.productStep) !== step);
+            const inPrimaryDialog = el.closest('[data-primary-dialog]');
+            const productStep = Number(el.dataset.productStep) === 3 ? 2 : Number(el.dataset.productStep);
+            const hiddenLegacy = standardEditor && !el.matches('[data-standard-variant-list]') && [2, 3].includes(Number(el.dataset.productStep));
+            el.toggleAttribute('data-step-hidden', !medicine && (hiddenLegacy || (!inPrimaryDialog && productStep !== step)));
         });
         if (medicine) {
             error.hidden = true;
@@ -119,7 +163,8 @@ export function productWizard({root, form, type, field, find}) {
             target.querySelector('.medicine-wizard__step-number').textContent = (order.indexOf(number) + 1) + ' / ' + total;
         }
         back.disabled = step === 1;
-        next.hidden = step === 4;
+        next.hidden = false;
+        next.innerHTML = step === 4 ? 'Terminar' : nextLabel;
         if (step === 4) summary();
     }
 
@@ -130,10 +175,20 @@ export function productWizard({root, form, type, field, find}) {
         header.querySelector('[aria-current="step"]').focus();
     }
 
-    async function send(destination, button) {
-        if (form.inert) return;
+    async function send(destination, button, incomeIndex = null, incomeTab = null) {
+        if (form.inert) { incomeTab?.close(); return; }
+        if (find('[data-extras]') && destination === 4 && !root.querySelector('[data-extra]')) {
+            error.textContent = 'Agrega al menos una variante comercial antes de continuar.';
+            error.hidden = false;
+            error.scrollIntoView({block: 'nearest'});
+            return;
+        }
         const saving = !destination;
-        const body = saving ? new FormData(form, button) : new FormData(form);
+        const body = saving && button?.type === 'submit' ? new FormData(form, button) : new FormData(form);
+        if (standardEditor) {
+            for (const key of [...body.keys()]) if (key.startsWith('variant[')) body.delete(key);
+        }
+        if (incomeIndex !== null) { body.set('income', '1'); body.set('income_extra_index', String(incomeIndex)); }
         if (!saving && destination === 3) {
             for (const input of root.querySelectorAll('[data-product-step="3"] [name]')) body.delete(input.name);
         }
@@ -159,13 +214,18 @@ export function productWizard({root, form, type, field, find}) {
                 throw new Error(messages.join(' ') || payload.message || 'Revisa los datos del producto.');
             }
             if (saving) {
-                window.location.assign(payload.redirect_url);
+                if (incomeTab) {
+                    incomeTab.opener = null;
+                    incomeTab.location.assign(payload.redirect_url);
+                    window.location.assign(payload.return_url);
+                } else window.location.assign(payload.redirect_url);
                 completed = true;
             } else {
                 form.inert = false;
                 go(destination);
             }
         } catch (exception) {
+            incomeTab?.close();
             error.textContent = exception.message;
             error.hidden = false;
             error.scrollIntoView({block: 'nearest'});
@@ -176,7 +236,7 @@ export function productWizard({root, form, type, field, find}) {
     }
 
     back.onclick = () => go(steps()[steps().indexOf(step) - 1]);
-    next.onclick = () => send(steps()[steps().indexOf(step) + 1], next);
+    next.onclick = () => send(step === 4 ? null : steps()[steps().indexOf(step) + 1], next);
     for (const target of targets) target.onclick = () => {
         const destination = Number(target.dataset.productTarget);
         if (destination < step) go(destination);

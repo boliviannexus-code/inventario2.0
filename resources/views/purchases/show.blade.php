@@ -69,7 +69,7 @@
                         <td>{{ $detail->presentation_name }} x {{ $detail->units_per_package }}
                         @if($detail->batch_number)<div>Lote {{ $detail->batch_number }}</div>@endif
                         @if($detail->expires_on)<div>Vence {{ $detail->month_only ? substr($detail->expires_on,0,7) : $detail->expires_on }}</div>@endif
-                        <div>{{ $detail->location?->name ?? 'General' }} · @if($purchase->status === 'draft' && $detail->base_cost === null) Costo pendiente @else Bs {{ rtrim(rtrim($detail->base_cost ?? '0.00','0'),'.') }} / u. @endif</div></td>
+                        <div>{{ $detail->location?->name ?? 'General' }}@if($detail->location_level) · Nivel {{ $detail->location_level }}@endif · @if($purchase->status === 'draft' && $detail->base_cost === null) Costo pendiente @else Bs {{ rtrim(rtrim($detail->base_cost ?? '0.00','0'),'.') }} / u. @endif</div></td>
                         <td class="text-end">{{ $detail->package_quantity ?: 'Pendiente' }}</td>
                         <td class="text-end">{{ $detail->quantity }} {{ $detail->product?->legacyDetail?->measurementUnit?->abbreviation }}</td>
                         <td class="text-end">@if($detail->cost_by_total && bccomp(bcmul($detail->unit_price, $detail->package_quantity, 2), $detail->subtotal, 2) !== 0 && $detail->package_quantity)≈ @endif{{ $purchase->status === 'draft' && $detail->base_cost === null ? 'Pendiente' : money_format_decimal($detail->unit_price) }}</td>

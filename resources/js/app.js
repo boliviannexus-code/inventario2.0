@@ -3,6 +3,8 @@ import {initPrices} from './prices';
 import {initVariantPicker, packLabel, quickVariants} from './pos-variants';
 import {initPurchaseForm} from './inventory-entry';
 import { productEditor } from './product-editor';
+import {initBoxPrice} from './box-price';
+import {initLocationLevels} from './location-levels';
 import * as bootstrap from 'bootstrap';
 import Swal from 'sweetalert2';
 import DataTable from 'datatables.net-bs5';
@@ -77,6 +79,37 @@ function openAjaxModal(trigger) {
             disableBusinessFormAutocomplete(ajaxModalBody);
             const refreshEditor = productEditor(ajaxModalBody, initTomSelects);
             initTomSelects(ajaxModalBody);
+            const standardForm = ajaxModalBody.querySelector('[data-standard-commercial-form]');
+            if (standardForm) initLocationLevels(standardForm);
+            if (standardForm) initBoxPrice(standardForm, {unitPrice: '[name="variant[price]"]', boxUnits: '[name="variant[box]"]', boxPrice: '[name="variant[box_price]"]'});
+            const purchase = ajaxModalBody.querySelector('[data-standard-purchase]');
+            const base = ajaxModalBody.querySelector('[data-standard-base]');
+            const factor = ajaxModalBody.querySelector('[data-standard-factor]');
+            if (purchase && base && factor) {
+                const updateFactor = () => {
+                    const toggle = ajaxModalBody.querySelector('[data-standard-fraction-toggle]');
+                    const checkbox = ajaxModalBody.querySelector('[data-standard-fractional]');
+                    if (toggle) {
+                        toggle.hidden = purchase.selectedOptions[0]?.dataset.abbreviation !== 'cj';
+                        checkbox.disabled = toggle.hidden;
+                        if (toggle.hidden) checkbox.checked = false;
+                    }
+                    const fractional = checkbox?.checked && !checkbox.disabled;
+                    ajaxModalBody.querySelectorAll('[data-standard-fraction-fields]').forEach(el => {
+                        el.hidden = !fractional;
+                        el.querySelector('input').disabled = !fractional;
+                        if (el.querySelector('input').name === 'variant[box]') el.querySelector('input').required = !!fractional;
+                    });
+                    factor.hidden = fractional || !purchase.value || !base.value || purchase.value === base.value;
+                    factor.querySelector('input').disabled = factor.hidden;
+                    factor.querySelector('input').required = !factor.hidden;
+                };
+                purchase.addEventListener('change', updateFactor);
+                base.addEventListener('change', updateFactor);
+                ajaxModalBody.querySelector('[data-standard-fractional]')?.addEventListener('change', updateFactor);
+                updateFactor();
+            }
+
             initPermissionMatrices(ajaxModalBody);
             refreshEditor?.();
             syncPointSaleWarehouse(ajaxModalBody);

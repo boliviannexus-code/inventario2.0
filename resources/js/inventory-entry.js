@@ -79,12 +79,26 @@ export function initPurchaseForm() {
         form.querySelector('#entry-total').value = (cents / 100).toFixed(2);
     }
 
-    function setLocations({fields:f, pack}, selected) {
-        const select = f.warehouse_location_id;
+    function setLevels(line, selected = '') {
+        const location = locations.find(item => String(item.id) === line.fields.warehouse_location_id.value);
+        const select = line.fields.location_level;
+        select.replaceChildren(new Option(location ? 'Seleccionar nivel' : 'Seleccionar ubicación', ''));
+        select.disabled = !location;
+        select.required = !!location;
+        if (location) {
+            for (let level = 1; level <= Number(location.levels); level++) select.add(new Option('Nivel ' + level, level));
+            select.value = String(selected ?? '');
+        }
+    }
+
+    function setLocations(line, selected, level) {
+        const select = line.fields.warehouse_location_id;
         select.replaceChildren(new Option('General',''));
         locations.forEach(l => select.add(new Option(l.name,l.id)));
-        select.value = String(selected ?? pack.location ?? '');
+        select.value = String(selected ?? line.pack.location ?? '');
         if (!select.value) select.value = '';
+        const preferredLevel = level !== undefined ? level : (select.value === String(line.pack.location ?? '') ? line.pack.locationLevel : '');
+        setLevels(line, preferredLevel);
     }
 
     function add(pack, data = {}) {
@@ -151,12 +165,14 @@ export function initPurchaseForm() {
             if (lot || previous) setExpiry(lot?.expiry || previous?.fields.expires_on.value || '');
             totals();
         };
-        setLocations(line,Object.hasOwn(data,'warehouse_location_id') ? data.warehouse_location_id || '' : undefined);
+        setLocations(line,Object.hasOwn(data,'warehouse_location_id') ? data.warehouse_location_id || '' : undefined,
+            Object.hasOwn(data,'location_level') ? data.location_level || '' : undefined);
+        fields.warehouse_location_id.addEventListener('change', () => setLevels(line));
         const copy = row.querySelector('[data-copy]');
         const remove = row.querySelector('[data-remove]');
         copy.hidden = !pack.batch && !pack.expiry;
         copy.onclick = () => {
-            const next = add(line.pack,{unit_price:fields.unit_price.disabled ? '' : fields.unit_price.value,warehouse_location_id:fields.warehouse_location_id.value});
+            const next = add(line.pack,{unit_price:fields.unit_price.disabled ? '' : fields.unit_price.value,warehouse_location_id:fields.warehouse_location_id.value,location_level:fields.location_level.value});
             next.package_quantity.select();
         };
         remove.onclick = () => { lines.delete(row); row.remove(); totals(); };
@@ -269,6 +285,7 @@ export function initPurchaseForm() {
         for (const {pack, fields:f} of lines.values()) {
             const label = `Línea ${++number} · ${pack.label} — `;
             if (!f.presentation_id.value) issue(f.presentation_id, label + 'selecciona una presentación.', true);
+            if (f.warehouse_location_id.value && !f.location_level.value) issue(f.location_level, label + 'selecciona un nivel para la ubicación.');
             const quantity = f.package_quantity;
             const price = f.unit_price.disabled ? f.line_total : f.unit_price;
             if (quantity.validity.badInput || (quantity.value && (!quantity.validity.valid || quantity.valueAsNumber * pack.factor > 2147483647))) {

@@ -250,6 +250,8 @@ class ProductRegistrationTest extends TestCase
         $summaryXpath = new \DOMXPath($summaryDocument);
         $this->assertSame(1, $summaryXpath->query('//*[@data-summary-form]')->length);
         $this->assertSame(2, $summaryXpath->query('//*[@data-summary-form]//*[@data-summary-commercial]')->length);
+        $purchase = $first->packs()->where('is_default_purchase', true)->sole();
+        $this->assertSame(1, $summaryXpath->query('//a[normalize-space()="Ingresar inventario" and @target="_blank" and @href="'.route('purchases.create', ['product_id' => $first->product_id, 'presentation_id' => $purchase->presentation_id]).'"]')->length);
         $this->get(route('products.edit', [$first->product_id, 'step' => 3]))->assertOk()
             ->assertSee($url)->assertSee('Variantes comerciales de esta formulación')->assertSee('Bagó')
             ->assertSee('data-commercial-dialog', false)->assertSee('data-commercial-current>Editar', false)
@@ -588,10 +590,123 @@ class ProductRegistrationTest extends TestCase
             ->assertJsonPath('name', 'Referencia global')->assertJsonMissingPath('price');
     }
 
+    public function test_standard_commercial_modal_creates_variant_and_limits_purchase_units(): void
+    {
+        $data = $this->setupForm();
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $headers = ['X-Requested-With' => 'XMLHttpRequest'];
+        $this->get(route('products.variants', $product))->assertOk()->assertSee('commercial_modal=1');
+        $this->get(route('products.edit', [$product, 'new_variant' => 1, 'commercial_modal' => 1]), $headers)
+            ->assertOk()->assertSee('Nombre comercial')->assertSee('Unidad de compra')->assertSee('Controlar lotes');
+        $unit = MeasurementUnit::whereCompanyId($product->company_id)->whereAbbreviation('und')->sole();
+        $other = MeasurementUnit::whereCompanyId($product->company_id)->whereNotIn('abbreviation', ['und', 'cj'])->firstOrFail();
+        $payload = ['standard_commercial' => 1, 'manage' => 1, 'name' => $product->name,
+            'category_id' => $product->category_id, 'product_type_id' => $product->product_type_id,
+            'variant' => ['new' => 1, 'name' => 'Comercial', 'barcode' => 'NUEVO-123', 'purchase_id' => $other->id,
+                'base_id' => $unit->id, 'price' => 12, 'batch' => 1, 'expiration' => 1]];
+        $this->putJson(route('products.update', $product), $payload, $headers)->assertUnprocessable()->assertJsonValidationErrors('variant.purchase_id');
+        $payload['variant']['purchase_id'] = $unit->id;
+        $this->putJson(route('products.update', $product), $payload, $headers)->assertOk()->assertJsonPath('success', true);
+        $variant = $product->variants()->whereName('Comercial')->sole();
+        $this->assertTrue((bool) $variant->batch);
+        $this->assertTrue((bool) $variant->expiration);
+        $this->assertSame('NUEVO-123', $variant->packs()->whereKind('base')->sole()->codes()->sole()->code);
+    }
+
+    public function test_new_product_can_save_independent_commercial_variant_settings(): void
+    {
+        $data = $this->setupForm();
+        $this->get(route('products.create'))->assertOk()->assertSee('data-extra-dialog', false)
+            ->assertSee('Nueva variante comercial')->assertSee('Unidad base de inventario');
+        $unit = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('und')->sole();
+        $box = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('cj')->sole();
+        $data['extras'] = [['name' => 'Fresa', 'barcode' => 'STRAWBERRY', 'price' => 8,
+            'purchase_id' => $box->id, 'base_id' => $unit->id, 'purchase_factor' => 12,
+            'batch' => 1, 'expiration' => 1]];
+        $this->postJson(route('products.store'), $data, ['X-Requested-With' => 'XMLHttpRequest'])->assertCreated();
+        $variant = Product::sole()->variants()->whereName('Fresa')->sole();
+        $this->assertFalse((bool) $variant->fractional);
+        $this->assertTrue((bool) $variant->batch);
+        $this->assertTrue((bool) $variant->expiration);
+        $this->assertEquals(12, $variant->packs()->whereKind('purchase')->sole()->units_per_package);
+        $this->assertEquals(8, $variant->packs()->whereKind('base')->sole()->sale_price);
+    }
+
+    public function test_first_commercial_variant_replaces_unconfigured_default(): void
+    {
+        $data = $this->setupForm();
+        $unit = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('und')->sole();
+        $data['primary_configured'] = 0;
+        $data['extras'] = [['name' => 'Única', 'barcode' => 'UNICA-01', 'price' => 9,
+            'purchase_id' => $unit->id, 'base_id' => $unit->id]];
+        $this->postJson(route('products.store'), $data, ['X-Requested-With' => 'XMLHttpRequest'])->assertCreated();
+        $variant = Product::sole()->variants()->sole();
+        $this->assertSame('Única', $variant->name);
+        $this->assertTrue((bool) $variant->is_default);
+        $this->assertSame('UNICA-01', $variant->packs()->whereKind('base')->sole()->codes()->sole()->code);
+    }
+
+    public function test_inventory_from_new_product_uses_selected_commercial_variant(): void
+    {
+        $data = $this->setupForm();
+        $unit = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('und')->sole();
+        $data['primary_configured'] = 0;
+        $data['extras'] = [
+            ['name' => 'Primera', 'price' => 2, 'purchase_id' => $unit->id, 'base_id' => $unit->id],
+            ['name' => 'Segunda', 'price' => 3, 'purchase_id' => $unit->id, 'base_id' => $unit->id],
+        ];
+        $data['income'] = 1;
+        $data['income_extra_index'] = 1;
+        $response = $this->postJson(route('products.store'), $data, ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $product = Product::sole();
+        $chosen = $product->variants()->whereName('Segunda')->sole();
+        $presentation = $chosen->packs()->where('is_default_purchase', true)->sole();
+        $response->assertJsonPath('redirect_url', route('purchases.create', ['product_id' => $product->id, 'presentation_id' => $presentation->presentation_id]))
+            ->assertJsonPath('return_url', route('products.edit', $product));
+    }
+
+    public function test_new_commercial_variant_supports_fractional_box_sales(): void
+    {
+        $data = $this->setupForm();
+        $unit = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('und')->sole();
+        $box = MeasurementUnit::whereCompanyId(auth()->user()->company_id)->whereAbbreviation('cj')->sole();
+        $data['extras'] = [['name' => 'Caja comercial', 'purchase_id' => $box->id, 'base_id' => $unit->id,
+            'fractional' => 1, 'box' => 12, 'price' => 2, 'box_price' => 20]];
+        $this->postJson(route('products.store'), $data, ['X-Requested-With' => 'XMLHttpRequest'])->assertCreated();
+        $variant = Product::sole()->variants()->whereName('Caja comercial')->sole();
+        $this->assertTrue((bool) $variant->fractional);
+        $this->assertEquals(12, $variant->packs()->whereKind('box')->sole()->units_per_package);
+        $this->assertEquals(20, $variant->packs()->whereKind('box')->sole()->sale_price);
+    }
+
+    public function test_standard_product_editor_lists_variants_and_general_update_preserves_them(): void
+    {
+        $data = $this->setupForm();
+        $data['extras'] = [['name' => 'Fresa', 'barcode' => 'EDIT-FRESA', 'price' => 5]];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::sole();
+        $variant = $product->variants()->whereName('Fresa')->sole();
+        $this->get(route('products.edit', $product))->assertOk()
+            ->assertSee('data-standard-product-editor="1"', false)->assertSee('data-standard-variant-list', false)
+            ->assertSee('Fresa')->assertSee('Nueva variante comercial')->assertSee('commercial_modal=1');
+        $medicine = ProductType::whereCompanyId($product->company_id)->whereCode('MEDICINE')->sole();
+        $html = $this->get(route('products.edit', $product))->assertOk()->getContent();
+        $document = new \DOMDocument;
+        @$document->loadHTML($html);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(0, $xpath->query('//select[@id="product_type_id"]/option[@value="'.$medicine->id.'"]')->length);
+        $this->putJson(route('products.update', $product), [
+            'name' => 'Producto editado', 'category_id' => $data['category_id'], 'product_type_id' => $data['product_type_id'],
+        ], ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $this->assertSame('Fresa', $variant->refresh()->name);
+        $this->assertSame('EDIT-FRESA', $variant->packs()->whereKind('base')->sole()->codes()->sole()->code);
+    }
+
     public function test_manage_variants_and_preserve_disabled_status(): void
     {
         $data = $this->setupForm();
-        $this->get(route('products.create'))->assertOk()->assertSee('Variantes adicionales');
+        $this->get(route('products.create'))->assertOk()->assertSee('Variantes comerciales');
         $data['extras'] = [['name' => 'Limón', 'price' => '3', 'barcode' => 'ABC'], ['name' => 'Menta']];
         $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
         $product = Product::sole();
@@ -657,11 +772,11 @@ class ProductRegistrationTest extends TestCase
             ->assertSee('data-medicine data-wizard-stage="1" hidden><span class="form-label">Condición de dispensación', false);
         $actions = $this->getJson(route('datatables.products'))->assertOk()->json('data.0.actions');
         $this->assertStringContainsString(route('products.edit', [$product, 'step' => 1]), $actions);
-        $this->assertStringContainsString('Abrir medicamento', $actions);
+        $this->assertStringContainsString('>Ver</a>', $actions);
         auth()->user()->revokePermissionTo('products.update');
         $readOnlyActions = $this->getJson(route('datatables.products'))->assertOk()->json('data.0.actions');
-        $this->assertStringContainsString(route('products.show', $product), $readOnlyActions);
-        $this->assertStringNotContainsString('Abrir medicamento', $readOnlyActions);
+        $this->assertStringNotContainsString(route('products.show', $product), $readOnlyActions);
+        $this->assertStringNotContainsString('>Ver</a>', $readOnlyActions);
         $this->get(route('products.show', $product))->assertOk()->assertSee($product->name);
         auth()->user()->givePermissionTo(Permission::findOrCreate('products.update'));
         $newUrl = route('products.edit', [$product, 'manage' => 1, 'new_variant' => 1, 'step' => 2]);
@@ -699,7 +814,7 @@ class ProductRegistrationTest extends TestCase
         $this->assertStringNotContainsString('SKU', (new \DOMXPath($document))->evaluate('string(//*[@data-wizard-stage="4"][@aria-labelledby="medicine-summary-title"])'));
         $links = (new \DOMXPath($document))->query('//*[@data-summary-commercial]//a[normalize-space()="Configurar"]');
         $this->assertSame(1, $links->length);
-        $this->assertSame($otherUrl, $links->item(0)->getAttribute('href'));
+        $this->assertSame(route('products.edit', ['product' => $product->id, 'variant' => $otherVariant->id, 'step' => 3, 'manage' => 1]), $links->item(0)->getAttribute('href'));
         $editLinks = (new \DOMXPath($document))->query('//*[@data-summary-commercial]//a[normalize-space()="Editar"]');
         $this->assertSame(1, $editLinks->length);
         $this->assertSame(route('products.edit', [$product, 'variant' => $variant->id, 'step' => 2, 'manage' => 1]), $editLinks->item(0)->getAttribute('href'));

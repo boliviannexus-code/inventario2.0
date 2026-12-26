@@ -24,9 +24,14 @@
                             <div class="d-flex align-items-center gap-2 ms-auto">
                                 <span class="badge {{ $commercial->ready ? 'bg-success-lt' : 'bg-warning-lt' }}">{{ $commercial->ready ? 'Configurada' : 'Borrador' }}</span>
                                 @php($action = $commercial->ready ? 'Editar' : 'Configurar')
-                                <a class="btn btn-sm {{ $commercial->ready ? 'btn-outline-primary' : 'btn-primary' }}" data-switch-variant data-form-edit
-                                   href="{{ route('products.edit', array_filter(['product' => $product->id, 'variant' => $commercial->id, 'step' => 2, 'manage' => request()->boolean('manage') ? 1 : null])) }}"
+                                <a class="btn btn-sm {{ $commercial->ready ? 'btn-outline-primary' : 'btn-primary' }}" data-switch-variant {{ $commercial->ready ? 'data-form-edit' : 'data-commercial-edit' }}
+                                   href="{{ route('products.edit', array_filter(['product' => $product->id, 'variant' => $commercial->id, 'step' => $commercial->ready ? 2 : 3, 'manage' => request()->boolean('manage') ? 1 : null])) }}"
                                    aria-label="{{ $action }} {{ $commercial->commercial_name ?? $product?->name }}">{{ $action }}</a>
+                                @can('purchases.create')
+                                    @if($commercial->ready && $product->active && $purchase?->is_active && $purchase->presentation_id)
+                                        <a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="{{ route('purchases.create', ['product_id' => $product->id, 'presentation_id' => $purchase->presentation_id]) }}">Ingresar inventario</a>
+                                    @endif
+                                @endcan
                             </div>
                         </div>
                         <div class="medicine-summary__details">

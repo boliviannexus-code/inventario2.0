@@ -240,7 +240,7 @@ class PosController extends Controller
             'number' => $row->number,
             'origin' => $row->originLabel(),
             'expiry' => $expiry?->format($row->month_only ? 'm/Y' : 'd/m/Y'),
-            'location' => $row->location?->name ?? 'General',
+            'location' => ($row->location?->name ?? 'General').($row->location_level ? ' · Nivel '.$row->location_level : ''),
             'available' => intdiv((int) $row->quantity, $factor),
             'unpack' => $row->units_per_package > $factor ? $row->label : null,
         ];

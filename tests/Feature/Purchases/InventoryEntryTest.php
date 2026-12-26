@@ -87,7 +87,7 @@ class InventoryEntryTest extends TestCase
         $rack = $this->warehouse->locations()->create(['name' => 'Estante 1', 'levels' => 1]);
         $item = ['expires_on' => today()->addMonthNoOverflow()->format('Y-m')] + $this->lot('000-X');
         $this->submit(['items' => [$item]])->assertSessionHasNoErrors();
-        $this->submit(['entry_key' => Str::uuid()->toString(), 'items' => [['unit_price' => 100] + $item, ['warehouse_location_id' => $rack->id] + $item]])->assertSessionHasNoErrors();
+        $this->submit(['entry_key' => Str::uuid()->toString(), 'items' => [['unit_price' => 100] + $item, ['warehouse_location_id' => $rack->id, 'location_level' => 1] + $item]])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('inventory_stock', 2);
         $this->assertEquals(800, InventoryStock::whereNull('warehouse_location_id')->sole()->quantity);
         $this->assertEquals(1200, InventoryStock::sum('quantity'));
@@ -96,6 +96,23 @@ class InventoryEntryTest extends TestCase
         $this->assertEqualsWithDelta(260 / 300, InventoryMovement::latest('id')->first()->average_cost, 0.000001);
         $this->get(route('purchases.expiries', ['location' => $rack->id]))->assertOk()->assertSee('000-X');
         $this->getJson(route('purchases.catalog', ['warehouse' => $this->warehouse->id]))->assertOk()->assertJsonPath('lots.0.number', '000-X');
+    }
+
+    public function test_location_levels_are_validated_and_stock_is_tracked_separately(): void
+    {
+        $rack = $this->warehouse->locations()->create(['name' => 'Estante', 'levels' => 2]);
+        $item = ['warehouse_location_id' => $rack->id] + $this->data['items'][0];
+        $this->submit(['items' => [$item]])->assertSessionHasErrors('items.0.location_level');
+        $this->submit(['items' => [['location_level' => 3] + $item]])->assertSessionHasErrors('items.0.location_level');
+        $this->submit(['items' => [['location_level' => 1] + $item, ['location_level' => 2] + $item]])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('purchase_details', ['warehouse_location_id' => $rack->id, 'location_level' => 1]);
+        $this->assertDatabaseHas('inventory_movements', ['warehouse_location_id' => $rack->id, 'location_level' => 2]);
+        $this->assertEquals(400, InventoryStock::where('warehouse_location_id', $rack->id)->where('location_level', 1)->sole()->quantity);
+        $this->assertEquals(400, InventoryStock::where('warehouse_location_id', $rack->id)->where('location_level', 2)->sole()->quantity);
+        $this->getJson(route('purchases.catalog', ['warehouse' => $this->warehouse->id]))->assertOk()->assertJsonPath('locations.0.levels', 2);
+        $this->get(route('purchases.show', Purchase::sole()))->assertOk()->assertSee('Nivel 1')->assertSee('Nivel 2');
+        $this->post(route('purchases.void', Purchase::sole()), ['void_reason' => 'Corrección'])->assertSessionHasNoErrors();
+        $this->assertEquals(0, InventoryStock::sum('quantity'));
     }
 
     public function test_conflict_and_expired_lot_roll_back_every_write(): void

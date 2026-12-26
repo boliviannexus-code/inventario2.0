@@ -19,7 +19,7 @@
 @if($duplicate)
     <div class="alert alert-info">Revisa la copia antes de guardarla. Se generará un nuevo SKU. No se copian existencias, códigos de barras ni listas de precios especiales.</div>
 @endif
-<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}" data-liname-locked="{{ (int) $lockedLiname }}" data-commercial-locked="{{ (int) ($new && request()->filled('commercial_for')) }}" data-formulations="{{ json_encode($formulations) }}" data-wizard-initial="{{ max(1, min(4, (int) request('step', 1))) }}"
+<div id="product-editor" data-url="{{ route('products.lookup') }}" data-variant="{{ $new ? null : $variant?->id }}" data-product="{{ $product?->id }}" data-can-enter-inventory="{{ (int) auth()->user()->can('purchases.create') }}" data-standard-product-editor="{{ (int) ($product && $product->productType?->code !== 'MEDICINE' && !request()->boolean('manage') && !$new) }}" data-liname-locked="{{ (int) $lockedLiname }}" data-commercial-locked="{{ (int) ($new && request()->filled('commercial_for')) }}" data-formulations="{{ json_encode($formulations) }}" data-wizard-initial="{{ max(1, min(4, (int) request('step', 1))) }}"
      data-categories="{{ json_encode(array_values($categories)) }}"
      data-types="{{ $types->keyBy('id')->toJson() }}" data-units="{{ $units->pluck('abbreviation','id')->toJson() }}">
     <input type="hidden" name="variant[id]" value="{{ old('variant.id', $new ? null : $variant?->id) }}">
@@ -93,6 +93,7 @@
             <label class="form-label" for="product_type_id">Tipo de producto</label>
             <select class="form-select" name="product_type_id" id="product_type_id" data-tom-select required>
                 @foreach ($types as $type)
+                    @continue($product && $product->productType?->code !== 'MEDICINE' && $type->code === 'MEDICINE')
                     <option value="{{ $type->id }}" @selected($selectedType == $type->id)>{{ $type->name }}</option>
                 @endforeach
             </select>
@@ -101,7 +102,7 @@
             <span class="form-label" data-name-label>Nombre del producto</span>
             <input class="form-control" name="name" value="{{ old('name', $product?->productType?->code === 'MEDICINE' ? ($variant?->commercial_name ?? ($new ? $variant?->components->first()?->ingredient : $product->name)) : ($product?->name ?? ($commercialSource ? $variant?->components->first()?->ingredient : null))) }}" required maxlength="255">
         </label>
-        <label class="col-md-3" data-product-step="2" data-wizard-stage="3"><span class="form-label">Código de barras</span>
+        <label class="col-md-3" data-product-step="2" data-wizard-stage="3" data-primary-commercial-field><span class="form-label">Código de barras</span>
             <input class="form-control" id="barcode" name="variant[barcode]" value="{{ $value('barcode',$new ? null : $base?->codes->first()?->code) }}" placeholder="Escanear o escribir">
             <span class="form-hint" id="barcode-status" role="status"></span>
         </label>
@@ -256,7 +257,7 @@
         </div>
         @foreach(['purchase_id'=>'Unidad de compra','base_id'=>'Unidad base de inventario'] as $key=>$label)
             @php($selected=$key==='base_id' ? $base : $packs->firstWhere('is_default_purchase',true))
-            <div class="col-md-3" data-product-step="3" data-inventory data-wizard-stage="3">
+            <div class="col-md-3" data-product-step="3" data-inventory data-wizard-stage="3" data-primary-commercial-field>
                 <label class="form-label">{{ $label }}</label>
                 <select name="variant[{{ $key }}]" class="form-select" data-tom-select>
                     <option value="">Seleccionar</option>
@@ -266,7 +267,7 @@
                 </select>
             </div>
         @endforeach
-        <label class="col-md-3" data-product-step="2" data-wizard-stage="3"><span class="form-label" id="price-label">Precio de venta</span>
+        <label class="col-md-3" data-product-step="2" data-wizard-stage="3" data-primary-commercial-field><span class="form-label" id="price-label">Precio de venta</span>
             <input type="number" min="0" step=".01" class="form-control" name="variant[price]" value="{{ $value('price',$base?->sale_price) }}">
         </label>
         @if($types->contains(fn ($type) => $type->code !== 'MEDICINE' && $type->requires_registration))
@@ -279,10 +280,10 @@
                 <input type="date" class="form-control" name="variant[valid_until]" value="{{ $value('valid_until') }}">
             </label>
         @endif
-        <label class="col-md-4" data-product-step="2" data-manual-variant-name><span class="form-label">{{ !$product ? 'Variante principal' : ($new ? 'Nueva variante' : 'Nombre de variante') }}</span>
+        <label class="col-md-4" data-product-step="2" data-manual-variant-name data-primary-commercial-field><span class="form-label">{{ !$product ? 'Variante principal' : ($new ? 'Nueva variante' : 'Nombre de variante') }}</span>
             <input class="form-control" name="variant[name]" maxlength="100" value="{{ $value('name') }}" placeholder="{{ $product ? 'Ej. sabor limón' : 'Principal' }}">
         </label>
-    <div class="col-12" id="product-pack-details" data-product-step="3" data-wizard-stage="3">
+    <div class="col-12" id="product-pack-details" data-product-step="3" data-wizard-stage="3" data-primary-commercial-field>
     <div class="d-flex flex-wrap align-items-center gap-3 mt-3 mb-2">
         <h3 class="h4 mb-0">Presentaciones e inventario</h3>
         <label class="mb-0" id="fraction-toggle"><input type="checkbox" class="form-check-input" name="variant[fractional]" value="1" @checked($value('fractional'))> Permitir venta fraccionada</label>
@@ -307,7 +308,7 @@
         @endforeach
         @foreach ($branches as $i=>$branch)
             @php($setting=$variant?->settings->firstWhere('branch_id',$branch->id))
-            <div class="row g-2 align-items-end mb-2">
+            <div class="row g-2 align-items-end mb-2" data-location-row>
                 <input type="hidden" name="variant[branches][{{ $i }}][branch_id]" value="{{ $branch->id }}">
                 <div class="col-md-5"><label class="form-label">Ubicación predeterminada · {{ $branch->name }}</label>
                     <select class="form-select" name="variant[branches][{{ $i }}][warehouse_location_id]" data-location-select data-tom-select>
@@ -320,7 +321,7 @@
                     </select>
                 </div>
                 <label class="col-md-2"><span class="form-label">Nivel</span>
-                    <input class="form-control" type="number" min="1" name="variant[branches][{{ $i }}][location_level]" value="{{ old("variant.branches.$i.location_level",$setting?->location_level) }}" data-location-level>
+                    <select class="form-select" name="variant[branches][{{ $i }}][location_level]" data-selected="{{ old("variant.branches.$i.location_level",$setting?->location_level) }}" data-location-level><option value="">Seleccionar ubicación</option></select>
                 </label>
                 <label class="col-md-3"><span class="form-label">Stock mínimo</span>
                     <input class="form-control" type="number" min="0" name="variant[branches][{{ $i }}][minimum]" value="{{ old("variant.branches.$i.minimum",$setting?->minimum) }}">
@@ -331,6 +332,10 @@
     </div>
     @unless($product)
         @include('products.partials.extras')
+    @else
+        @if($product->productType?->code !== 'MEDICINE' && !request()->boolean('manage') && !$new)
+            @include('products.partials.standard-variant-list')
+        @endif
     @endunless
     </div>
     </div>

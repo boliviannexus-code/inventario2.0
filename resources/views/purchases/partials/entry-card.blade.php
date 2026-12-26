@@ -51,11 +51,15 @@
                 <span class="form-label">Ubicación en almacén</span>
                 <select data-field="warehouse_location_id"></select>
             </label>
-            <label class="col-md-4" data-batch>
+            <label class="col-md-2">
+                <span class="form-label">Nivel</span>
+                <select data-field="location_level" disabled><option value="">Seleccionar ubicación</option></select>
+            </label>
+            <label class="col-md-3" data-batch>
                 <span class="form-label">Número de lote</span>
                 <input data-field="batch_number" maxlength="255">
             </label>
-            <div class="col-md-4" data-expiry>
+            <div class="col-md-3" data-expiry>
                 <div class="d-flex justify-content-between gap-2">
                     <span class="form-label">Vencimiento</span>
                     <label class="small"><input type="checkbox" data-month-only> Solo mes y año</label>

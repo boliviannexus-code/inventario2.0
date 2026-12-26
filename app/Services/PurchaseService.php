@@ -93,8 +93,12 @@ class PurchaseService
             $purchase->fill(['entry_type' => $type, 'manufacturer_id' => $data['manufacturer_id'] ?? null, 'supplier_id' => $data['supplier_id'] ?? null, 'document' => $data['document'] ?? null, 'purchase_date' => $data['purchase_date'], 'notes' => $data['notes'] ?? null, 'subtotal' => $total, 'total' => $total, 'tax' => 0, 'status' => 'draft'])->save();
             foreach ($items as $index => $item) {
                 $location = $item['warehouse_location_id'];
-                if ($location && ! WarehouseLocation::where('warehouse_id', $warehouse->id)->whereKey($location)->exists()) {
+                $place = $location ? WarehouseLocation::where('warehouse_id', $warehouse->id)->whereKey($location)->first() : null;
+                if ($location && ! $place) {
                     throw ValidationException::withMessages(["items.$index.warehouse_location_id" => 'Ubicación de otro almacén.']);
+                }
+                if ((! $draft && $place && $item['location_level'] === null) || ($item['location_level'] !== null && (! $place || $item['location_level'] > $place->levels))) {
+                    throw ValidationException::withMessages(["items.$index.location_level" => 'Selecciona un nivel válido para la ubicación.']);
                 }
                 if (! $draft) {
                     $item['product_batch_id'] = $this->resolveBatch($item, $index, $data['purchase_date']);
@@ -103,7 +107,7 @@ class PurchaseService
                 if ($draft) {
                     continue;
                 }
-                InventoryMovement::create([...array_intersect_key($item, array_flip(['product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'presentation_id', 'presentation_name', 'quantity', 'package_quantity', 'units_per_package'])),
+                InventoryMovement::create([...array_intersect_key($item, array_flip(['product_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'location_level', 'presentation_id', 'presentation_name', 'quantity', 'package_quantity', 'units_per_package'])),
                     'source_supplier_id' => $purchase->supplier_id, 'source_manufacturer_id' => $purchase->manufacturer_id,
                     'inventory_value' => $item['subtotal'], 'warehouse_id' => $warehouse->id, 'user_id' => $userId,
                     'type' => match ($type) {
@@ -153,7 +157,7 @@ class PurchaseService
                 throw $error;
             }
             foreach ($moves as $m) {
-                $identity = $m->only(['source_supplier_id', 'source_manufacturer_id', 'warehouse_id', 'product_id', 'presentation_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'units_per_package']);
+                $identity = $m->only(['source_supplier_id', 'source_manufacturer_id', 'warehouse_id', 'product_id', 'presentation_id', 'product_variant_id', 'product_batch_id', 'warehouse_location_id', 'location_level', 'units_per_package']);
                 if (InventoryMovement::where($m->only(['warehouse_id', 'product_id', 'product_variant_id']))->where('id', '>', $m->id)->whereRaw("NOT (coalesce(reference_type,'') IN ('purchase','purchase_void') AND coalesce(reference_id,0)=?)", [$purchase->id])->exists() ||
                 ! InventoryStock::where($identity)->where('quantity', '>=', $m->quantity)->exists()) {
                     throw $error;
@@ -250,6 +254,7 @@ class PurchaseService
             $normalized[] = [
                 'product_variant_id' => $pack?->product_variant_id,
                 'warehouse_location_id' => $item['warehouse_location_id'] ?? null,
+                'location_level' => $item['location_level'] ?? null,
                 'cost_by_total' => $byTotal,
                 'base_cost' => $baseCost,
                 'batch_number' => $item['batch_number'] ?? null,

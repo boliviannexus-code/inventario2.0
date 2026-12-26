@@ -120,10 +120,19 @@ class ProductService
                         unset($data['manufacturer_id']);
                     }
                 }
-                $extras = $data['extras'] ?? [];
-                unset($data['extras']);
+                $extras = array_values($data['extras'] ?? []);
+                $promoteFirst = ! $product && array_key_exists('primary_configured', $data) && ! $data['primary_configured'] && count($extras);
+                unset($data['extras'], $data['primary_configured']);
+                if ($promoteFirst) {
+                    $first = array_shift($extras);
+                    $variant = ['new' => false] + $first + ['batch' => false, 'expiration' => false, 'branches' => []];
+                }
                 $income = $data['income'] ?? false;
-                unset($data['variant'],$data['image'],$data['remove_image'],$data['income']);
+                $incomeIndex = $data['income_extra_index'] ?? null;
+                if ($incomeIndex !== null && (! $income || $product || ! $promoteFirst || $incomeIndex >= count($extras) + 1)) {
+                    throw ValidationException::withMessages(['income_extra_index' => 'Selecciona una variante válida para ingresar inventario.']);
+                }
+                unset($data['variant'],$data['image'],$data['remove_image'],$data['income'], $data['income_extra_index']);
                 $create = ! $product;
                 if ($create) {
                     $product = $this->products->create(CompanyContext::applyToData($this->normalize($data, true)));
@@ -144,17 +153,24 @@ class ProductService
                     $saved = $this->variants->save($product, $variant ?? [], newForm: ! empty($variant['new']) && ! ($commercialEditor && $commercialFormulation));
                     $product->setRelation('registeredVariant', $saved);
                 }
-                foreach ($extras as $extra) {
+                foreach ($extras as $index => $extra) {
                     $copy = array_diff_key($variant ?? [], array_flip(['id', 'sku', 'barcode', 'codes', 'registration', 'valid_until']));
-                    if (isset($extra['price'])) {
+                    if (array_key_exists('base_id', $extra)) {
+                        // The commercial editor supplies a complete, independent inventory configuration.
+                        $copy = array_diff_key($copy, array_flip(['fractional', 'box', 'blister', 'box_price', 'blister_price', 'purchase_factor', 'prices', 'branches', 'batch', 'expiration']));
+                        $extra += ['batch' => false, 'expiration' => false, 'branches' => []];
+                    } elseif (isset($extra['price'])) {
                         unset($copy['box_price'], $copy['blister_price'], $copy['prices']);
-                        $copy['price'] = $extra['price'];
                     }
-                    $this->variants->save($product, ['new' => true, 'name' => $extra['name'], 'barcode' => $extra['barcode'] ?? null] + $copy);
+                    $extraSaved = $this->variants->save($product, ['new' => true] + $extra + $copy);
+                    if ($incomeIndex !== null && $index + 1 === (int) $incomeIndex) {
+                        $saved = $extraSaved;
+                        $product->setRelation('registeredVariant', $saved);
+                    }
                 }
                 if ($income) {
                     abort_unless(auth()->user()->can('purchases.create'), 403);
-                    if (! $product->active || empty($saved) || ! $saved->packs()->where('is_default_purchase', true)->where('is_active', true)->exists()) {
+                    if (! $product->active || empty($saved) || ($incomeIndex !== null && ! $saved->ready) || ! $saved->packs()->where('is_default_purchase', true)->where('is_active', true)->exists()) {
                         throw ValidationException::withMessages(['variant' => 'Activa el producto y selecciona la unidad de inventario para registrar el ingreso.']);
                     }
                 }
