@@ -1,0 +1,42 @@
+<section class="medicine-summary mt-4" data-medicine data-wizard-stage="4" hidden aria-labelledby="medicine-summary-title">
+    <div class="medicine-summary__heading">
+        <span class="medicine-summary__eyebrow">Resumen del medicamento</span>
+        <h2 id="medicine-summary-title" class="h3 mb-1">{{ $product?->name ?? 'Medicamento sin guardar' }}</h2>
+        <p class="text-secondary mb-0">Formas, concentraciones y variantes comerciales registradas.</p>
+    </div>
+    @forelse($summaryVariants->groupBy(fn ($item) => $item->medicine_formulation_id ? 'form:'.$item->medicine_formulation_id : 'draft:'.$item->id) as $formVariants)
+        @php($formVariant = $formVariants->first())
+        <article class="medicine-summary__form" data-summary-form>
+            <div class="medicine-summary__form-heading">
+                <span class="medicine-summary__icon"><i class="ti ti-flask" aria-hidden="true"></i></span>
+                <div>
+                    <span class="medicine-summary__eyebrow">Forma y concentración</span>
+                    <h3 class="h4 mb-1">{{ $formVariant->form?->name ?? 'Forma pendiente' }} · {{ $formVariant->components->map(fn ($component) => trim($component->ingredient.' '.($component->concentration?->name ?? '')))->filter()->implode(' + ') ?: 'Concentración pendiente' }}</h3>
+                    <span class="text-secondary small">Dispensación: {{ $formVariant->dispensing ?? 'Sin configurar' }}</span>
+                </div>
+            </div>
+            <div class="medicine-summary__variants">
+                @foreach($formVariants as $commercial)
+                    @php($base = $commercial->packs->firstWhere('kind', 'base'))
+                    @php($purchase = $commercial->packs->firstWhere('is_default_purchase', true))
+                    <div class="medicine-summary__variant" data-summary-commercial>
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <div><strong>{{ $commercial->commercial_name ?? $product?->name }}</strong><div class="text-secondary small">{{ $commercial->manufacturer?->name ?? ($commercial->commercial_name === null ? $product?->manufacturer?->name : null) ?? 'Laboratorio sin asignar' }} · SKU {{ $commercial->sku }}</div></div>
+                            <span class="badge {{ $commercial->ready ? 'bg-success-lt' : 'bg-warning-lt' }} align-self-start">{{ $commercial->ready ? 'Configurada' : 'Borrador' }}</span>
+                        </div>
+                        <div class="medicine-summary__details">
+                            <span><strong>Compra:</strong> {{ $purchase?->unit?->name ?? 'Sin configurar' }}</span>
+                            <span><strong>Unidad base:</strong> {{ $base?->unit?->name ?? 'Sin configurar' }}</span>
+                            <span><strong>Precio:</strong> {{ $base?->sale_price !== null ? 'Bs '.number_format($base->sale_price, 2, ',', '.') : 'Sin precio' }}</span>
+                        </div>
+                        @if($commercial->packs->isNotEmpty())
+                            <div class="small text-secondary mt-2">Presentaciones: {{ $commercial->packs->map(fn ($pack) => ($pack->unit?->name ?? $pack->name).' × '.$pack->units_per_package)->implode(' · ') }}</div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </article>
+    @empty
+        <p class="text-secondary mt-3 mb-0">Guarda el medicamento para ver sus formas y variantes comerciales.</p>
+    @endforelse
+</section>

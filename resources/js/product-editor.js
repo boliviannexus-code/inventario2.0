@@ -1,11 +1,25 @@
 import {formulationChoices} from './medicine-formulations';
 import {initPackTemplates} from './pack-templates';
+import Swal from 'sweetalert2';
 
 export function productEditor(scope, initSelects) {
     const root = scope.querySelector('#product-editor');
     if (!root) return;
     const form = root.closest('form');
+    root.querySelectorAll('[data-location-select]').forEach(select => {
+        const level = select.closest('.row').querySelector('[data-location-level]');
+        const updateLevel = () => {
+            const count = select.selectedOptions[0]?.dataset.levels;
+            level.required = !!count;
+            level.disabled = !count;
+            if (count) level.max = count;
+            else { level.value = ''; level.removeAttribute('max'); }
+        };
+        select.addEventListener('change', updateLevel);
+        updateLevel();
+    });
     const lockedLiname = root.dataset.linameLocked === '1';
+    const lockedCommercial = root.dataset.commercialLocked === '1';
     const find = selector => root.querySelector(selector);
     const field = key => form.elements.namedItem('variant[' + key + ']');
     const extras = find('[data-extras]');
@@ -134,7 +148,6 @@ export function productEditor(scope, initSelects) {
     const warning = find('#draft-warning');
     const productName = form.elements.namedItem('name');
     const nameLabel = find('[data-name-label]');
-    const genericHint = find('[data-generic-hint]');
     const formulationSelect = find('[data-formulation]');
     const formulations = JSON.parse(root.dataset.formulations || '[]');
     let stage = Math.max(1, Math.min(4, Number(root.dataset.wizardInitial) || 1));
@@ -189,33 +202,25 @@ export function productEditor(scope, initSelects) {
         const id = String(formulationId.value || choices.find(item => item.value === key)?.id || '');
         if (commercialList.dataset.commercialList === id) return;
         commercialList.dataset.commercialList = id;
-        commercialList.replaceChildren();
-        if (!id) return;
+        if (!id || !root.dataset.product) {
+            commercialList.innerHTML = '<h3 class="h4 mb-2">Variantes comerciales de esta formulación</h3><p class="text-secondary mb-0">Selecciona o guarda una forma y concentración para consultar sus variantes comerciales.</p>';
+            return;
+        }
         try {
-            const result = await lookup({commercial_for: id, current: root.dataset.variant, creating: root.dataset.product ? 0 : 1});
+            const result = await lookup({commercial_for: id, product: root.dataset.product, current: root.dataset.variant, creating: form.elements['variant[new]'].value});
             if (commercialList.dataset.commercialList === id) commercialList.innerHTML = result.html;
         } catch {
             if (commercialList.dataset.commercialList === id) commercialList.textContent = 'No se pudieron consultar las variantes comerciales.';
         }
     }
-    commercialList?.addEventListener('click', event => {
-        if (event.target.closest('[data-commercial-packs]')) { stage = 4; renderWizard(); }
-    });
-    const addCommercial = form.querySelector('[data-add-commercial]');
     function renderWizard() {
         const enabled = type().code === 'MEDICINE';
+        form.querySelectorAll('[data-product-form-actions]').forEach(el => { el.hidden = enabled; el.classList.toggle('d-none', enabled); });
         root.dataset.wizardCurrent = String(stage);
+        if (enabled) find('[data-selected-formulation]').textContent = formulationSummary();
         if (enabled && stage === 3) {
-            find('[data-selected-formulation]').textContent = formulationSummary();
             showCommercials();
         }
-        if (enabled && stage === 4) {
-            const manufacturer = form.elements.manufacturer_id;
-            const lab = manufacturer.value ? text(manufacturer, manufacturer.value) : 'Laboratorio sin asignar';
-            find('[data-commercial-summary]').textContent = [productName.value.trim() || productName.placeholder, lab].join(' · ');
-            find('[data-commercial-composition]').textContent = formulationSummary();
-        }
-        if (addCommercial) addCommercial.hidden = !enabled || stage !== 4;
         root.querySelectorAll('[data-medicine-wizard]').forEach(el => { el.hidden = !enabled; el.classList.toggle('d-none', !enabled); });
         root.querySelectorAll('[data-wizard-stage]').forEach(el => el.classList.toggle('d-none',
             (el.matches('[data-medicine]') && !enabled) || (enabled && Number(el.dataset.wizardStage) !== stage)));
@@ -230,15 +235,26 @@ export function productEditor(scope, initSelects) {
         find('[data-wizard-progress]').setAttribute('aria-valuenow', String(stage));
         find('[data-wizard-progress-fill]').style.width = `${stage * 25}%`;
         find('[data-wizard-prev]').disabled = stage === 1;
-        find('[data-wizard-next]').disabled = stage === 4;
-        const saveNext = form.querySelector('[data-wizard-continue]');
-        if (saveNext) { saveNext.hidden = !enabled || stage === 4; saveNext.classList.toggle('d-none', saveNext.hidden); saveNext.value = String(stage + 1); }
+        const saveVariant = find('[data-wizard-save]');
+        saveVariant.hidden = stage !== 3;
+        saveVariant.classList.toggle('d-none', saveVariant.hidden);
+        const next = find('[data-wizard-next]');
+        next.hidden = stage === 4;
+        next.classList.toggle('d-none', next.hidden);
+        next.disabled = stage === 4;
+        next.value = String(stage + 1);
+        const finish = find('[data-wizard-finish]');
+        finish.hidden = stage !== 4;
+        finish.classList.toggle('d-none', finish.hidden);
     }
     root.querySelectorAll('[data-wizard-button]').forEach(button => button.addEventListener('click', () => {
+        if (Number(button.dataset.wizardButton) === 4) {
+            if (stage !== 4) { const next = find('[data-wizard-next]'); next.value = '4'; form.requestSubmit(next); }
+            return;
+        }
         stage = Number(button.dataset.wizardButton); renderWizard();
     }));
     find('[data-wizard-prev]').addEventListener('click', () => { stage = Math.max(1, stage - 1); renderWizard(); });
-    find('[data-wizard-next]').addEventListener('click', () => { stage = Math.min(4, stage + 1); renderWizard(); });
     form.addEventListener('invalid', event => {
         const section = event.target.closest('[data-wizard-stage]');
         if (section && type().code === 'MEDICINE') { stage = Number(section.dataset.wizardStage); renderWizard(); }
@@ -262,13 +278,16 @@ export function productEditor(scope, initSelects) {
         const current = type();
         const inventory = current.tracks_inventory && current.code !== 'SERVICE';
         const medicine = current.code === 'MEDICINE';
+        show('[data-nonmedicine-pack-templates]', !medicine);
         const allowed = inventory && current.allows_fraction;
         show('[data-inventory]', inventory);
         show('[data-medicine]', medicine);
         show('[data-product-brand], [data-manual-variant-name], [data-extras]', !medicine);
-        show('#fraction-toggle', allowed);
+        const purchase = units[field('purchase_id').value];
+        const canFraction = allowed && purchase === 'cj';
+        if (!canFraction) field('fractional').checked = false;
+        show('#fraction-toggle', canFraction);
         productName.required = !medicine;
-        genericHint.hidden = !medicine;
         nameLabel.textContent = medicine ? 'Nombre comercial' : 'Nombre del producto';
         if (medicine) {
             updateChoices();
@@ -276,7 +295,7 @@ export function productEditor(scope, initSelects) {
         } else {
             productName.placeholder = '';
         }
-        const compositionLocked = lockedLiname;
+        const compositionLocked = lockedLiname || lockedCommercial;
         if (compositionLocked) {
             components().forEach(row => {
                 row.querySelector('[data-ingredient]').tomselect?.lock();
@@ -290,16 +309,16 @@ export function productEditor(scope, initSelects) {
         find('#add-component').disabled = compositionLocked;
         root.querySelectorAll('[data-quick="ingredient"]').forEach(button => { button.disabled = compositionLocked; });
         components().forEach(row => { row.querySelector('[data-remove]').disabled = compositionLocked; });
-        if (lockedLiname) formulationSelect.tomselect?.lock();
+        if (compositionLocked) formulationSelect.tomselect?.lock();
+        else formulationSelect.tomselect?.unlock();
         renderWizard();
         for (const key of ['batch','expiration']) {
             const required = current['requires_' + key];
             if (changed === form.elements.product_type_id || required) field(key).checked = !!required;
             field(key).disabled = !inventory || !!required;
         }
-        const fraction = allowed && field('fractional').checked;
+        const fraction = canFraction && field('fractional').checked;
         const blister = fraction && !!field('blister').value;
-        const purchase = units[field('purchase_id').value];
         const separate = inventory && purchase && purchase !== units[field('base_id').value]
             && !(fraction && purchase === 'cj') && !(blister && purchase === 'bl');
         showPackSuggestions(medicine && inventory, allowed);
@@ -341,10 +360,6 @@ export function productEditor(scope, initSelects) {
         }
         if (!applyingFormulation && !lockedLiname && e.target.closest('[data-manual-form]')) {
             components().forEach(row => { row.querySelector('[data-atq]').value = ''; });
-        }
-        if (e.target === field('fractional') && e.target.checked) {
-            const boxId = Object.keys(units).find(id => units[id] === 'cj');
-            if (boxId) set(field('purchase_id'), boxId);
         }
         refresh(e.target);
     });
@@ -407,10 +422,84 @@ export function productEditor(scope, initSelects) {
     };
     let initialData;
     const snapshot = () => new URLSearchParams(new FormData(form)).toString();
-    root.addEventListener('click', event => {
-        if (!event.target.closest('[data-switch-variant]')) return;
-        if (initialData !== snapshot() && !confirm('Hay cambios sin guardar. ¿Quieres descartarlos y cambiar de variante?')) {
-            event.preventDefault();
+    async function replaceEditor(url) {
+        const headers = {Accept: 'text/html'};
+        if (form.hasAttribute('data-ajax-form')) headers['X-Requested-With'] = 'XMLHttpRequest';
+        const response = await fetch(url, {headers});
+        if (!response.ok) throw new Error('No se pudo cargar el formulario.');
+        const document = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const replacement = document.querySelector('#product-editor')?.closest('form');
+        if (!replacement) throw new Error('No se pudo cargar el formulario.');
+        form.querySelectorAll('select[data-tom-select]').forEach(select => select.tomselect?.destroy());
+        form.replaceWith(replacement);
+        const initialize = productEditor(replacement, initSelects);
+        initSelects(replacement);
+        initialize?.();
+        if (!replacement.hasAttribute('data-ajax-form')) window.history.replaceState(window.history.state, '', url);
+    }
+    form.addEventListener('submit', async event => {
+        const button = event.submitter;
+        if (!button?.matches('[data-wizard-save]')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (form.inert) return;
+        const body = new FormData(form, button);
+        form.inert = true;
+        form.setAttribute('aria-busy', 'true');
+        let savedUrl = '';
+        try {
+            const response = await fetch(form.action, {method: form.method.toUpperCase(), body,
+                headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}});
+            const payload = await response.json();
+            if (!response.ok || !payload.success) {
+                const messages = Object.values(payload.errors || {}).flat();
+                throw new Error(messages.join('\n') || payload.message || 'Revisa los datos ingresados.');
+            }
+            savedUrl = payload.next_url;
+            if (!savedUrl) throw new Error('No se recibió la ubicación de la variante guardada.');
+            await replaceEditor(savedUrl);
+            Swal.fire({icon: 'success', title: 'Variante guardada', text: payload.message, timer: 2200, showConfirmButton: false});
+        } catch (error) {
+            if (savedUrl) {
+                const result = await Swal.fire({icon: 'warning', title: 'Variante guardada', text: 'No se pudo actualizar el formulario. Abre la variante guardada para continuar.', confirmButtonText: 'Abrir variante guardada'});
+                if (result.isConfirmed) window.location.assign(savedUrl);
+            } else {
+                Swal.fire({icon: 'error', title: 'No se pudo guardar la variante', text: error.message || 'Inténtalo de nuevo.'});
+            }
+        } finally {
+            form.inert = false;
+            form.removeAttribute('aria-busy');
+        }
+    });
+    root.addEventListener('click', async event => {
+        const link = event.target.closest('[data-switch-variant]');
+        if (!link) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const ajaxEdit = link.matches('[data-commercial-edit], [data-form-edit]');
+        const hasChanges = initialData !== snapshot();
+        if (!hasChanges && !ajaxEdit) return;
+        event.preventDefault();
+        if (hasChanges) {
+            const result = await Swal.fire({
+                icon: 'warning',
+                title: 'Hay cambios sin guardar',
+                text: '¿Quieres descartarlos y cambiar de variante?',
+                showCancelButton: true,
+                confirmButtonText: 'Descartar cambios',
+                cancelButtonText: 'Seguir editando',
+                reverseButtons: true,
+            });
+            if (!result.isConfirmed) return;
+        }
+        if (!ajaxEdit) { window.location.assign(link.href); return; }
+        form.inert = true;
+        form.setAttribute('aria-busy', 'true');
+        try {
+            await replaceEditor(link.href);
+        } catch (error) {
+            form.inert = false;
+            form.removeAttribute('aria-busy');
+            Swal.fire({icon: 'error', title: 'No se pudo cargar la variante', text: error.message || 'Inténtalo de nuevo.'});
         }
     });
     const dialog = form.querySelector('#quick-create');

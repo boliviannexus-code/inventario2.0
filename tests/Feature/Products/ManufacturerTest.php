@@ -29,6 +29,10 @@ class ManufacturerTest extends TestCase
         }
         $this->seed(ManufacturerSeeder::class);
         $labs = Manufacturer::whereCompanyId($user->company_id);
+        $generic = (clone $labs)->whereName('Genérico')->sole();
+        $this->assertNull($generic->country_id);
+        $this->get(route('manufacturers.edit', $generic))->assertUnprocessable();
+        $this->deleteJson(route('manufacturers.destroy', $generic))->assertUnprocessable();
         $bayer = (clone $labs)->whereName('BAYER AG')->sole();
         $this->assertSame('DE', $bayer->country->code);
         $local = (clone $labs)->where('name', 'like', '%ASOMETRA MOJOCOYA%')->sole();
@@ -41,7 +45,7 @@ class ManufacturerTest extends TestCase
         $this->assertSame(39, (clone $labs)->distinct()->count('country_id'));
         $this->get(route('manufacturers.index'))->assertOk()->assertSee('Sitio web');
         $this->get(route('manufacturers.create'))->assertOk()->assertSee('Bolivia');
-        $this->getJson(route('datatables.manufacturers'))->assertJsonMissingPath('error')->assertJsonPath('recordsTotal', 507)->assertJsonStructure(['data' => [['country_name']]]);
+        $this->getJson(route('datatables.manufacturers'))->assertJsonMissingPath('error')->assertJsonPath('recordsTotal', 508)->assertJsonStructure(['data' => [['country_name']]]);
         $this->assertDatabaseCount('countries', 249);
         $this->postJson(route('manufacturers.store'), ['name' => 'Prueba', 'country_id' => -1, 'website' => 'invalid'])->assertJsonValidationErrors(['country_id', 'website']);
         $input = ['name' => 'Laboratorio local', 'country_id' => Country::whereCode('BO')->sole()->id, 'website' => 'https://example.org'];

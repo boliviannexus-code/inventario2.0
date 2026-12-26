@@ -10,6 +10,11 @@ class Manufacturer extends MedicineCatalogEntry
 
     protected $casts = ['active' => 'boolean'];
 
+    public function isGeneric(): bool
+    {
+        return $this->country_id === null && $this->name === 'Genérico';
+    }
+
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);

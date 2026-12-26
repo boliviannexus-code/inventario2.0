@@ -70,9 +70,17 @@ class ProductController extends Controller
         return to_route('products.index')->with('success', "Se cargaron {$result['products']} medicamentos y {$result['variants']} variantes en {$company->name}.");
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         $this->authorize('create', Product::class);
+
+        if ($request->filled('commercial_for')) {
+            $source = app(MedicineGrouping::class)->source($request->integer('commercial_for'), CompanyContext::id());
+            abort_unless($source?->product, 404);
+            $this->authorize('update', $source->product);
+
+            return to_route('products.edit', ['product' => $source->product, 'new_variant' => 1, 'commercial_for' => $request->integer('commercial_for'), 'step' => 3]);
+        }
 
         return view($request->ajax() ? 'products.partials.create-form' : 'products.create', $this->formOptions());
     }
@@ -101,7 +109,7 @@ class ProductController extends Controller
     {
         $this->authorize('view', $product);
         $product->load(['productType', 'category.parent', 'additionalCategories', 'manufacturer', 'brand']);
-        $variants = $product->variants()->with(['packs.codes', 'packs.prices', 'packs.unit', 'form', 'components.concentration', 'formulation'])
+        $variants = $product->variants()->with(['packs.codes', 'packs.prices', 'packs.unit', 'form', 'components.concentration', 'formulation', 'manufacturer'])
             ->orderByDesc('is_default')->orderBy('name')->get();
         $sellable = $product->active ? $product->variants()->sellable()->pluck('id') : collect();
         $stock = $request->user()->can('inventory.view')
@@ -155,15 +163,26 @@ class ProductController extends Controller
         if ($request->boolean('add_commercial') && $request->user()->can('create', Product::class) && $request->user()->can('view', $product)) {
             $formulation = $product->registeredVariant?->fresh()?->medicine_formulation_id;
             if ($formulation) {
-                return to_route('products.create', ['commercial_for' => $formulation, 'step' => 3])->with('success', $message);
+                if ($request->ajax()) return response()->json(['success' => true, 'message' => $message, 'next_url' => route('products.edit', ['product' => $product, 'new_variant' => 1, 'commercial_for' => $formulation, 'step' => 3])]);
+                return to_route('products.edit', ['product' => $product, 'new_variant' => 1, 'commercial_for' => $formulation, 'step' => 3])->with('success', $message);
             }
 
+            if ($request->ajax()) return response()->json(['success' => true, 'message' => 'Borrador guardado. Completa la forma y concentración antes de agregar otra variante comercial.', 'next_url' => route('products.edit', ['product' => $product, 'variant' => $product->registeredVariant?->id, 'step' => 2])]);
             return to_route('products.edit', ['product' => $product, 'variant' => $product->registeredVariant?->id, 'step' => 2])
                 ->with('success', 'Borrador guardado. Completa la forma y concentración antes de agregar otra variante comercial.');
         }
         if ($request->filled('continue_step') && $product->relationLoaded('registeredVariant')) {
             $step = max(1, min(4, $request->integer('continue_step')));
-            return redirect()->route('products.edit', array_filter(['product' => $product->id, 'variant' => $product->registeredVariant->id, 'step' => $step, 'manage' => $request->boolean('manage') ? 1 : null]))->with('success', $message);
+            $parameters = array_filter(['product' => $product->id, 'variant' => $product->registeredVariant->id, 'step' => $step, 'manage' => $request->boolean('manage') ? 1 : null]);
+            if ($request->ajax()) return response()->json(['success' => true, 'message' => $message, 'next_url' => route('products.edit', $parameters)]);
+            return redirect()->route('products.edit', $parameters)->with('success', $message);
+        }
+
+        if ($request->ajax() && $request->boolean('save_variant') && $product->relationLoaded('registeredVariant')) {
+            return response()->json(['success' => true, 'message' => $message, 'next_url' => route('products.edit', array_filter([
+                'product' => $product->id, 'variant' => $product->registeredVariant->id, 'step' => 3,
+                'manage' => $request->boolean('manage') ? 1 : null,
+            ]))]);
         }
 
         if ($request->boolean('income')) {
@@ -217,11 +236,14 @@ class ProductController extends Controller
         if ($request->filled('commercial_for')) {
             $this->authorize('viewAny', Product::class);
             $formulation = $request->integer('commercial_for');
-            $commercials = $this->commercialVariants($company, $formulation);
+            $product = Product::where('company_id', $company)->findOrFail($request->integer('product'));
+            $this->authorize('view', $product);
+            $commercials = $this->commercialVariants($company, $formulation, $product->id);
 
             return response()->json(['html' => view('products.partials.commercial-variants', [
                 'commercials' => $commercials, 'formulation' => $formulation,
                 'currentId' => $request->integer('current'), 'creating' => $request->boolean('creating'),
+                'commercialProduct' => $product,
             ])->render()]);
         }
         if ($request->boolean('liname')) {
@@ -257,11 +279,11 @@ class ProductController extends Controller
         return response()->json([]);
     }
 
-    private function commercialVariants(?int $company, int $formulation)
+    private function commercialVariants(?int $company, int $formulation, int $productId)
     {
-        return ProductVariant::where('company_id', $company)->where('medicine_formulation_id', $formulation)
+        return ProductVariant::where('company_id', $company)->where('product_id', $productId)->where('medicine_formulation_id', $formulation)
             ->whereHas('product', fn ($query) => $query->where('company_id', $company))
-            ->with(['product.manufacturer', 'packs.unit', 'packs.codes', 'packs.prices'])
+            ->with(['product.manufacturer', 'manufacturer', 'packs.unit', 'packs.codes', 'packs.prices'])
             ->orderBy('id')->get();
     }
 
@@ -282,13 +304,15 @@ class ProductController extends Controller
             $variant->registration = $variant->valid_until = null;
         }
         if ($new && ! $duplicate && $product->productType?->code === 'MEDICINE') {
-            $source = $product->variants()->with('components')->orderByDesc('is_default')->orderBy('id')->first();
+            $source = $product->variants()->with(['components', 'formulation'])->when(request()->filled('commercial_for'), fn ($q) => $q->where('medicine_formulation_id', request()->integer('commercial_for')))->orderByDesc('is_default')->orderBy('id')->first();
+            if (request()->filled('commercial_for')) abort_unless($source, 404);
             if ($source) {
-                $variant = $product->variants()->make();
-                $variant->setRelation('components', $source->components->map(fn ($component) => new \App\Models\VariantComponent(['ingredient' => $component->ingredient])));
+                $commercial = request()->filled('commercial_for');
+                $variant = $product->variants()->make($commercial ? $source->only(['medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing']) : []);
+                $variant->setRelation('components', $commercial ? $source->components : $source->components->map(fn ($component) => new \App\Models\VariantComponent(['ingredient' => $component->ingredient])));
                 $variant->setRelation('packs', collect());
                 $variant->setRelation('settings', collect());
-                $variant->setRelation('formulation', null);
+                $variant->setRelation('formulation', $commercial ? $source->formulation : null);
             }
         }
         if ($variant?->exists) {
@@ -296,29 +320,20 @@ class ProductController extends Controller
         }
 
         $commercialSource = null;
-        if (! $product && request()->filled('commercial_for')) {
-            $this->authorize('viewAny', Product::class);
-            $source = app(MedicineGrouping::class)->source(request()->integer('commercial_for'), $company);
-            abort_unless($source?->product, 404);
-            $commercialSource = $source->product;
-            $this->authorize('view', $commercialSource);
-            $variant = new ProductVariant($source->only(['medicine_formulation_id', 'pharmaceutical_form_id', 'dispensing']));
-            $variant->setRelation('components', $source->components);
-            $variant->setRelation('formulation', $source->formulation);
-            $variant->setRelation('packs', collect());
-            $variant->setRelation('settings', collect());
-        }
-        $commercials = ! $new && $variant?->medicine_formulation_id && auth()->user()->can('viewAny', Product::class)
-            ? $this->commercialVariants($company, $variant->medicine_formulation_id)
+        $commercials = $product && $variant?->medicine_formulation_id && auth()->user()->can('viewAny', Product::class)
+            ? $this->commercialVariants($company, $variant->medicine_formulation_id, $product->id)
             : collect();
 
         $existingMedicineVariants = $product && $product->productType?->code === 'MEDICINE'
-            ? $product->variants()->with(['form', 'components.concentration'])->orderByDesc('is_default')->orderBy('name')->get()
+            ? $product->variants()->with(['form', 'components.concentration'])->orderByDesc('is_default')->orderBy('name')->get()->unique(fn ($item) => $item->medicine_formulation_id ? 'form:'.$item->medicine_formulation_id : 'variant:'.$item->id)->values()
+            : collect();
+        $summaryVariants = $product && $product->productType?->code === 'MEDICINE'
+            ? $product->variants()->with(['form', 'components.concentration', 'manufacturer', 'packs.unit'])->orderByDesc('is_default')->orderBy('id')->get()
             : collect();
 
         $units = MeasurementUnit::where('company_id', $company)->where('is_active', true)->orderBy('name')->get();
 
-        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants', 'commercialSource', 'commercials') + [
+        return $options + compact('product', 'variant', 'new', 'duplicate', 'existingMedicineVariants', 'summaryVariants', 'commercialSource', 'commercials') + [
             'references' => app(LinameCatalog::class)->references(),
             'formulations' => app(MedicineGrouping::class)->options($company),
             'categories' => $this->categories->productOptions($company),

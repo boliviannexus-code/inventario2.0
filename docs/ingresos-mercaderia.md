@@ -16,7 +16,7 @@ En **Inventario → Ingreso → Nuevo ingreso**, el sistema propone el almacén 
 
 ## Presentaciones sugeridas por forma farmacéutica
 
-Al buscar una variante pendiente en **Agregar producto**, abre **Configurar unidad**. En **Presentaciones y venta**, elige una sugerencia o configura las unidades manualmente. Comprueba siempre el envase del fabricante. La forma farmacéutica de LINAME permite sugerir opciones y la concentración describe el medicamento. La cantidad de unidades de cada empaque se indica por separado.
+Al buscar una variante pendiente en **Agregar producto**, abre **Configurar unidad**. En el caso de medicamentos, configura las unidades de compra y base, el precio, las cantidades por empaque y los datos de inventario en **Variantes comerciales**. Comprueba siempre el envase del fabricante.
 
 - Para comprimidos y cápsulas, elige **Unidad** o aplica **Caja x 30** y luego **Blíster x 10**. Si una caja trae 3 blísteres de 10 unidades, registra 30 unidades por caja y 10 por blíster.
 - Para inyectables, confirma si recibiste **Ampolla** o **Vial**. Si compras una caja completa, puedes cambiar la unidad de compra a **Caja** e indicar el número de envases.
@@ -110,7 +110,11 @@ La suite de Laravel usa PostgreSQL de pruebas. InventoryEntryTest cubre borrador
 
 ## Registro de medicamentos por etapas
 
-En Productos → Nuevo producto, al seleccionar el tipo Medicamento se muestran cuatro etapas: medicamento, forma y concentración, producto comercial, e inventario y precio. Se puede guardar como borrador y continuar después. Para registrar otra marca o laboratorio, crea un producto comercial nuevo y, en la segunda etapa, elige una formulación existente; cada producto mantiene sus propios precios, códigos y existencias.
+En Productos → Nuevo producto, al seleccionar el tipo Medicamento se muestran cuatro etapas: medicamento, forma y concentración, variantes comerciales y resumen. Las unidades, precios, presentaciones e inventario se configuran en la tercera etapa; al avanzar se guardan los cambios y el resumen agrupa las variantes por forma y concentración. Se puede guardar como borrador y continuar después. Para registrar otra marca o laboratorio, selecciona la forma y concentración y crea una variante comercial en la tercera etapa. Las variantes pertenecen al mismo producto y tienen nombre comercial, laboratorio, códigos y presentaciones propios. El listado general muestra el producto principal.
+
+En «Fabricante o laboratorio» se puede seleccionar «Genérico». Las variantes cargadas por la importación inicial de LINAME reciben esa opción y el nombre del principio activo; se puede seleccionar un laboratorio concreto al registrar o editar una variante comercial.
+
+La integración de esta jerarquía con los catálogos de ingresos y ventas todavía debe adaptarse antes de utilizarla para operar inventario.
 
 Una formulación vinculada a LINAME conserva protegidos su principio activo, concentración, forma y código ATQ. Las variantes antiguas que no coinciden con la referencia quedan sin agrupar para revisión. En el catálogo, «Sin agrupar: revisar» también puede indicar que faltan datos para identificar la formulación. Las variantes con movimientos no admiten cambios de composición o forma, salvo completar datos cuando antes estaban totalmente vacíos.
 

@@ -19,6 +19,7 @@ class Company extends Model implements Auditable
     {
         static::created(fn (Company $company) => ProductType::initialize($company->id));
         static::created(fn (Company $company) => app(\App\Services\LinameCatalog::class)->initialize($company->id));
+        static::created(fn (Company $company) => app(\App\Services\PharmacyManufacturers::class)->ensureGeneric($company->id));
     }
 
     protected $fillable = [

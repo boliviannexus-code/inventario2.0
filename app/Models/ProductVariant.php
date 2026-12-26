@@ -25,6 +25,11 @@ class ProductVariant extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function manufacturer()
+    {
+        return $this->belongsTo(Manufacturer::class);
+    }
+
     public function packs()
     {
         return $this->hasMany(ProductPresentation::class);

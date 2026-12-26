@@ -89,6 +89,29 @@ class ProductService
                 $image = $data['image'] ?? null;
                 $remove = $data['remove_image'] ?? false;
                 $variant = $data['variant'] ?? null;
+                $commercialEditor = ! empty($data['commercial_editor']);
+                $commercialFormulation = $data['commercial_formulation'] ?? null;
+                unset($data['commercial_editor']);
+                unset($data['commercial_formulation']);
+                if ($commercialEditor) {
+                    $typeId = $data['product_type_id'] ?? $product?->product_type_id;
+                    $isMedicine = \App\Models\ProductType::whereKey($typeId)->where('company_id', $product?->company_id ?? CompanyContext::id())->where('code', 'MEDICINE')->exists();
+                    if ($isMedicine) {
+                        $variant ??= [];
+                        if ($commercialFormulation) {
+                            if (! $product || empty($variant['new']) || ! $product->variants()->where('medicine_formulation_id', $commercialFormulation)->exists()) {
+                                throw ValidationException::withMessages(['variant' => 'Selecciona una forma y concentración registrada para este medicamento.']);
+                            }
+                            $variant['medicine_formulation_id'] = $commercialFormulation;
+                        }
+                        $variant['commercial_editor'] = true;
+                        $variant['commercial_name'] = $data['name'] ?? null;
+                        $variant['manufacturer_id'] = $data['manufacturer_id'] ?? null;
+                        $generic = collect($variant['components'] ?? [])->pluck('ingredient')->filter()->implode(' + ');
+                        $data['name'] = $product?->name ?? ($generic ?: ($data['name'] ?? 'Medicamento'));
+                        unset($data['manufacturer_id']);
+                    }
+                }
                 $extras = $data['extras'] ?? [];
                 unset($data['extras']);
                 $income = $data['income'] ?? false;

@@ -68,6 +68,10 @@ class LinameProductImporterTest extends TestCase
         $this->assertSame(782, ProductVariant::whereCompanyId($company->id)->whereRotation('FEFO')->whereBatch(true)->whereExpiration(true)->count());
         $this->assertFalse(ProductVariant::sellable()->exists());
         $medicine = ProductVariant::whereLinameCode('N0208')->sole();
+        $this->assertSame('Genérico', $medicine->manufacturer->name);
+        $this->assertSame($company->id, $medicine->manufacturer->company_id);
+        $this->assertNull($medicine->manufacturer->country_id);
+        $this->assertSame($medicine->components->sole()->ingredient, $medicine->commercial_name);
         $this->assertSame('Analgésicos', $medicine->product->category->name);
         $this->assertSame('Comprimido', $medicine->form->name);
         $this->assertSame('500 mg', $medicine->components->sole()->concentration->name);

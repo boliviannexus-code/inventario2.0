@@ -16,7 +16,7 @@
             <select class="form-select" name="country_id" id="country_id" required data-tom-select>
                 <option value="">Seleccionar país</option>
                 @foreach ($countries as $country)
-                    <option value="{{ $country->id }}" @selected((int) old('country_id', $entry->country_id ?? $countries->firstWhere('code', 'BO')?->id) === $country->id)>{{ $country->name }}</option>
+                    <option value="{{ $country->id }}" @selected((int) old('country_id', isset($entry) ? $entry->country_id : $countries->firstWhere('code', 'BO')?->id) === $country->id)>{{ $country->name }}</option>
                 @endforeach
             </select>
             @error('country_id') <div class="text-danger">{{ $message }}</div> @enderror

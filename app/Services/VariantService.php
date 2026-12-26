@@ -31,6 +31,9 @@ class VariantService
         $count = 'nullable|integer|min:0|max:2147483647';
         $rules = [
             'medicine_formulation_id' => 'nullable|integer',
+            'commercial_editor' => 'sometimes|boolean',
+            'commercial_name' => 'nullable|string|max:255',
+            'manufacturer_id' => ['nullable', 'integer', Rule::exists('manufacturers', 'id')->where('company_id', $company)->where('active', true)->withoutTrashed()],
             'id' => 'nullable|integer', 'new' => 'boolean', 'name' => 'nullable|string|max:100', 'sku' => 'nullable|string|max:80',
             'country_id' => 'nullable|integer|exists:countries,id',
             'base_id' => ['nullable', 'integer', $catalog('measurement_units')],
@@ -83,6 +86,10 @@ class VariantService
             $variant = empty($data['new']) ? $default : null;
         }
         $variant ??= $product->variants()->make(['is_default' => ! $default, 'company_id' => $company]);
+        if ($medicine) {
+            if (array_key_exists('commercial_name', $data)) $variant->commercial_name = $data['commercial_name'];
+            if (array_key_exists('manufacturer_id', $data)) $variant->manufacturer_id = $data['manufacturer_id'];
+        }
         $lockedLiname = $variant->exists && (filled($variant->liname_code) || ($variant->medicine_formulation_id && \DB::table('medicine_formulations')->where('id', $variant->medicine_formulation_id)->whereNotNull('liname_code')->exists()));
         $originalForm = $variant->pharmaceutical_form_id;
         $originalComponents = $variant->exists ? $variant->components()->get() : collect();
@@ -120,6 +127,13 @@ class VariantService
             }
         }
         $components = $medicine ? collect($data['components'] ?? [])->filter(fn ($row) => filled($row['ingredient'] ?? null)) : collect();
+        if ($medicine && ! empty($data['commercial_editor']) && $variant->exists && $variant->medicine_formulation_id && $product->variants()
+            ->where('medicine_formulation_id', $variant->medicine_formulation_id)->whereKeyNot($variant->id)->exists()) {
+            $identity = fn ($items) => collect($items)->map(fn ($row) => [mb_strtolower(Str::squish($row['ingredient'] ?? '')),
+                (int) ($row['concentration_id'] ?? 0), (string) ($row['atq'] ?? '')])->sortBy(fn ($row) => $row[0])->values()->all();
+            $this->check((int) $originalForm === (int) $variant->pharmaceutical_form_id && $identity($originalComponents) === $identity($components),
+                'Esta forma y concentración tiene varias variantes comerciales. Crea otra forma para cambiar su composición.');
+        }
         if ($medicine && $variant->exists && $product->inventoryMovements()->where('product_variant_id', $variant->id)->exists()) {
             $identity = fn ($items) => collect($items)->map(fn ($row) => [mb_strtolower(Str::squish($row['ingredient'] ?? '')),
                 (int) ($row['concentration_id'] ?? 0), (string) ($row['atq'] ?? '')])->sortBy(fn ($row) => $row[0])->values()->all();
@@ -222,6 +236,7 @@ class VariantService
         if ($variant->fractional) {
             $box = $units->firstWhere('abbreviation', 'cj');
             $blister = $units->firstWhere('abbreviation', 'bl');
+            $this->check($box && $buy?->id === $box->id, 'La venta fraccionada requiere que la unidad de compra sea caja.');
             $this->check($base && $box && $base->type !== 'Empaque' && ! empty($data['box']), 'Selecciona una unidad individual y la cantidad por caja.');
             $specs['box'] = [$box, $data['box'], $data['box_price'] ?? null];
             if (! empty($data['blister'])) {

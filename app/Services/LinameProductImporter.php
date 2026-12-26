@@ -48,6 +48,7 @@ class LinameProductImporter
             }
 
             $type = ProductType::whereCompanyId($companyId)->whereCode('MEDICINE')->whereActive(true)->sole();
+            $generic = app(PharmacyManufacturers::class)->ensureGeneric($companyId);
             $root = Category::whereCompanyId($companyId)->whereNull('parent_id')->whereName('Medicamentos')->whereActive(true)->sole();
             $allowed = $root->productTypes()->pluck('product_types.id');
             if ($allowed->isNotEmpty() && ! $allowed->contains($type->id)) {
@@ -93,6 +94,7 @@ class LinameProductImporter
                     $variant = $product->variants()->create([
                         'company_id' => $companyId, 'liname_code' => $code, 'sku' => 'LIN-'.(preg_match('/^[A-Z][0-9]{4}$/D', $code) ? $code : strtoupper(Str::random(12))),
                         'name' => $form.' · '.$strength, 'is_default' => $default,
+                        'commercial_name' => $ingredient, 'manufacturer_id' => $generic->id,
                         'pharmaceutical_form_id' => $forms[$form], 'ready' => false, 'verified' => false,
                         'batch' => true, 'expiration' => true, 'rotation' => 'FEFO',
                     ]);

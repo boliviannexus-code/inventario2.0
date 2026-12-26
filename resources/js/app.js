@@ -163,14 +163,17 @@ async function refreshContainer(url) {
     initAdminDataTables();
 }
 
-async function submitAjaxForm(form) {
+async function submitAjaxForm(form, submitter = null) {
+    if (form.inert) return;
     clearFormErrors(form);
+    const body = submitter ? new FormData(form, submitter) : new FormData(form);
+    if (form.querySelector('#product-editor')) form.inert = true;
     setSubmitting(form, true);
 
     try {
         const response = await fetch(form.action, {
             method: form.method.toUpperCase(),
-            body: new FormData(form),
+            body,
             headers: {
                 Accept: 'application/json',
                 'X-CSRF-TOKEN': csrfToken,
@@ -192,6 +195,21 @@ async function submitAjaxForm(form) {
 
         if (!response.ok || payload.success === false) {
             Swal.fire({ icon: 'error', title: 'Error', text: payload.message ?? 'No se pudo completar la operación.' });
+            return;
+        }
+
+        if (payload.next_url) {
+            const html = await fetchHtml(payload.next_url);
+            const documentFragment = new DOMParser().parseFromString(html, 'text/html');
+            const replacement = documentFragment.querySelector('#product-editor')?.closest('form');
+            if (!replacement) throw new Error('No se pudo abrir la siguiente etapa.');
+            form.querySelectorAll('select[data-tom-select]').forEach(select => select.tomselect?.destroy());
+            form.replaceWith(replacement);
+            disableBusinessFormAutocomplete(replacement.parentElement);
+            const initialize = productEditor(replacement, initTomSelects);
+            initTomSelects(replacement);
+            initialize?.();
+            toast.fire({ icon: 'success', title: payload.message });
             return;
         }
 
@@ -218,6 +236,7 @@ async function submitAjaxForm(form) {
         });
         if (result.isConfirmed) window.location.assign(window.location.href);
     } finally {
+        form.inert = false;
         setSubmitting(form, false);
     }
 }
@@ -1764,7 +1783,7 @@ document.addEventListener('submit', (event) => {
 
     if (ajaxForm) {
         event.preventDefault();
-        submitAjaxForm(ajaxForm);
+        submitAjaxForm(ajaxForm, event.submitter);
 
         return;
     }

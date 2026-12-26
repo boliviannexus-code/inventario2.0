@@ -1,5 +1,6 @@
 <div class="d-flex gap-2">
     <a class="btn btn-sm btn-outline-primary" href="{{ route("$catalog.show",$entry) }}">Ver</a>
+    @if(!($entry instanceof \App\Models\Manufacturer && $entry->isGeneric()))
     @can("$catalog.update")
         <a class="btn btn-sm btn-outline-secondary" href="{{ route("$catalog.edit",$entry) }}">Editar</a>
     @endcan
@@ -12,4 +13,5 @@
         </form>
     @endcan
     @endunless
+    @endif
 </div>

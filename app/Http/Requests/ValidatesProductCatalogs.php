@@ -46,6 +46,8 @@ trait ValidatesProductCatalogs
             'subcategory_ids' => ['sometimes', 'nullable', 'array', 'list', 'prohibits:subcategory_id'],
             'subcategory_ids.*' => ['required', 'integer', 'distinct'],
             'variant' => ['sometimes', 'array'],
+            'commercial_editor' => ['sometimes', 'boolean'],
+            'commercial_formulation' => ['sometimes', 'integer', 'min:1'],
             'income' => ['sometimes', 'boolean'],
         ];
         foreach (['manufacturer_id' => 'manufacturers', 'brand_id' => 'brands', 'product_type_id' => 'product_types'] as $field => $table) {

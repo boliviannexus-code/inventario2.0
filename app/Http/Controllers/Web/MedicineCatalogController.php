@@ -50,7 +50,7 @@ class MedicineCatalogController extends Controller
         ['catalog' => $catalog,'query' => $query] = $this->catalog('view');
 
         if ($catalog === 'manufacturers') {
-            $query->join('countries', 'countries.id', '=', 'manufacturers.country_id')
+            $query->leftJoin('countries', 'countries.id', '=', 'manufacturers.country_id')
                 ->select('manufacturers.*', 'countries.name as country_name');
         }
         $table = DataTables::eloquent($query);
@@ -89,6 +89,7 @@ class MedicineCatalogController extends Controller
     {
         $data = $this->catalog($readonly ? 'view' : 'update', true);
         $entry = $data['query']->findOrFail($id);
+        abort_if(! $readonly && $entry instanceof Manufacturer && $entry->isGeneric(), 422, 'La opción Genérico es un registro predeterminado.');
 
         return view('medicine-catalog.form', $data + compact('entry', 'readonly'));
     }
@@ -107,6 +108,7 @@ class MedicineCatalogController extends Controller
     {
         ['catalog' => $catalog,'query' => $query] = $this->catalog($id === null ? 'create' : 'update');
         $entry = $id === null ? $query->newModelInstance() : $query->findOrFail($id);
+        abort_if($entry instanceof Manufacturer && $entry->exists && $entry->isGeneric(), 422, 'La opción Genérico es un registro predeterminado.');
         $company = CompanyContext::id();
         $rules = [
             'name' => ['required', 'string', 'max:255'],
@@ -181,6 +183,7 @@ class MedicineCatalogController extends Controller
     {
         ['catalog' => $catalog,'query' => $query] = $this->catalog('delete');
         $entry = $query->findOrFail($id);
+        abort_if($entry instanceof Manufacturer && ($entry->isGeneric() || ProductVariant::whereManufacturerId($id)->exists()), 422, 'Hay variantes asociadas o es un registro predeterminado.');
         abort_if(($entry instanceof PharmaceuticalForm && ProductVariant::wherePharmaceuticalFormId($id)->exists())
             || ($entry instanceof Concentration && VariantComponent::whereConcentrationId($id)->exists()), 422, 'Hay variantes asociadas.');
         abort_if($entry->products()->withTrashed()->exists(), 422, 'Hay productos asociados. Puede desactivar el registro.');
