@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DatabaseBackupController;
+use App\Http\Controllers\Web\TestDataResetController;
 use App\Http\Controllers\Web\InventoryMovementController;
 use App\Http\Controllers\Web\KardexController;
 use App\Http\Controllers\Web\MeasurementUnitController;
@@ -43,6 +44,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('audits', [AuditController::class, 'index'])->middleware('permission:audits.view')->name('audits.index');
     Route::get('audits/{audit}', [AuditController::class, 'show'])->middleware('permission:audits.view')->name('audits.show');
     Route::prefix('backups')->name('backups.')->middleware(DatabaseBackupAccess::class)->group(function (): void {
+        Route::get('reset-test-data', [TestDataResetController::class, 'index'])->middleware('permission:backups.restore')->name('reset-test-data');
+        Route::post('reset-test-data', [TestDataResetController::class, 'store'])->middleware(['permission:backups.restore', 'throttle:3,10'])->name('reset-test-data.store');
         Route::get('/', [DatabaseBackupController::class, 'index'])->middleware('permission:backups.view')->name('index');
         Route::post('/', [DatabaseBackupController::class, 'store'])->middleware('permission:backups.create')->name('store');
         Route::delete('/', [DatabaseBackupController::class, 'destroySelected'])->middleware('permission:backups.delete')->name('destroy-selected');
@@ -133,6 +136,7 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('product-presentations', ProductPresentationController::class);
     Route::middleware('permission:products.update')->group(function (): void {
         Route::get('prices', [PriceController::class, 'index'])->name('prices.index');
+        Route::get('prices/{product}', [PriceController::class, 'show'])->name('prices.show');
         Route::post('prices/{product}', [PriceController::class, 'calculate'])->name('prices.calculate');
     });
     Route::post('products/liname', [ProductController::class, 'importLiname'])->name('products.liname.import');

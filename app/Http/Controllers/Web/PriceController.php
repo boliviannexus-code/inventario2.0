@@ -7,15 +7,21 @@ use App\Models\Product;
 use App\Services\ProductPricing;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PriceController extends Controller
 {
-    public function index(Request $request, ProductPricing $pricing): View
+    public function index(Request $request): View|RedirectResponse
     {
         abort_unless(CompanyContext::canOperate(), 403);
         $request->validate(['product_id' => 'nullable|integer', 'variant_id' => 'nullable|integer', 'q' => 'nullable|string|max:255']);
+        if ($request->filled('product_id')) {
+            return redirect()->route('prices.show', array_filter([
+                'product' => $request->integer('product_id'), 'variant_id' => $request->input('variant_id'),
+            ]));
+        }
         $term = trim((string) $request->input('q'));
         $query = CompanyContext::scope(Product::query())
             ->with(['manufacturer', 'brand', 'legacyDetail.measurementUnit', 'variants.manufacturer', 'variants.packs.unit'])
@@ -31,12 +37,20 @@ class PriceController extends Controller
                 WHERE d.product_id=products.id AND p.status='completed' AND p.deleted_at IS NULL) DESC")
             ->orderBy('name')->orderBy('id');
         $products = $query->paginate(10)->withQueryString();
-        $rows = $pricing->rows($products->getCollection());
-        if ($request->filled('variant_id') && $request->filled('product_id')) {
+        return view('prices.index', compact('products', 'term'));
+    }
+
+    public function show(Request $request, Product $product, ProductPricing $pricing): View
+    {
+        $this->authorize('update', $product);
+        $request->validate(['variant_id' => 'nullable|integer|min:1']);
+        $product->load(['manufacturer', 'brand', 'legacyDetail.measurementUnit', 'variants.manufacturer', 'variants.packs.unit']);
+        $rows = $pricing->rows(collect([$product]));
+        if ($request->filled('variant_id')) {
             $rows = $rows->filter(fn ($row) => $row['variant']?->id === $request->integer('variant_id'));
         }
 
-        return view('prices.index', compact('products', 'rows', 'term'));
+        return view('prices.show', compact('product', 'rows'));
     }
 
     public function calculate(Request $request, Product $product, ProductPricing $pricing): JsonResponse

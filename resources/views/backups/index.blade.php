@@ -20,6 +20,7 @@
         </div>
         <div class="d-flex flex-column flex-sm-row gap-2">
             @can('backups.restore')
+                <a class="btn btn-outline-danger" href="{{ route('backups.reset-test-data') }}">Restablecer datos de prueba</a>
                 <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#uploadRestoreModal"><i class="ti ti-upload me-1"></i> Subir para restaurar</button>
             @endcan
             @can('backups.create')

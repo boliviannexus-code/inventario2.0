@@ -53,9 +53,11 @@ class ProductPricingTest extends TestCase
         $other = $product->variants->firstWhere('name', 'Fresa')->packs->firstWhere('kind', 'base');
         $manufacturer = Manufacturer::create(['company_id' => $company->id, 'name' => 'Laboratorio Prueba', 'active' => true]);
         $other->variant->update(['commercial_name' => 'Marca Especial', 'manufacturer_id' => $manufacturer->id]);
-        $this->get(route('prices.index', ['q' => 'Marca Especial']))->assertOk()->assertSee('Marca Especial')->assertSee('Laboratorio Prueba');
+        $this->get(route('prices.index', ['q' => 'Marca Especial']))->assertOk()->assertSee('Marca Especial')->assertSee('Ver precios');
         $this->get(route('prices.index', ['q' => 'Laboratorio Prueba']))->assertOk()->assertSee('Marca Especial');
         $this->get(route('prices.index', ['product_id' => $product->id, 'variant_id' => $other->product_variant_id]))
+            ->assertRedirect(route('prices.show', ['product' => $product->id, 'variant_id' => $other->product_variant_id]));
+        $this->get(route('prices.show', ['product' => $product->id, 'variant_id' => $other->product_variant_id]))
             ->assertOk()->assertSee('Marca Especial')->assertDontSee('Limón');
         $url = route('prices.calculate', $product);
         $settings = ['pack_id' => $packs['base']->id, 'percentage' => '20'];
@@ -73,7 +75,8 @@ class ProductPricingTest extends TestCase
         $old = $this->postJson($url, $preview)->assertOk()->json('version');
         $receive($packs['box'], 3, 90);
         $receive($other, 2, 5);
-        $this->get(route('prices.index', ['q' => 'Limón']))->assertOk()->assertSee('Calcular precio');
+        $this->get(route('prices.index', ['q' => 'Limón']))->assertOk()->assertSee('Ver precios')->assertDontSee('Calcular precio');
+        $this->get(route('prices.show', $product))->assertOk()->assertSee('Calcular precio')->assertSee('Laboratorio Prueba');
         $this->postJson($url, ['action' => 'apply', 'version' => $old] + $settings)->assertJsonValidationErrors('version');
         $this->postJson($url, ['percentage' => '100'] + $preview)->assertJsonValidationErrors('percentage');
         $this->postJson($url, ['pack_id' => $packs['box']->id] + $preview)->assertOk()->assertJsonPath('sale_price', '100.00');
@@ -86,7 +89,7 @@ class ProductPricingTest extends TestCase
         $this->assertEquals(3.50, $other->refresh()->sale_price);
         $this->assertDatabaseCount('product_price_changes', 1);
         $this->assertDatabaseHas('product_price_changes', ['rounding_step' => '0.10', 'rounding_mode' => 'up']);
-        $this->get(route('prices.index'))->assertOk()->assertSee('Últimos cambios')->assertDontSee('rounding_step')->assertDontSee('rounding_mode');
+        $this->get(route('prices.show', $product))->assertOk()->assertSee('Últimos cambios')->assertDontSee('rounding_step')->assertDontSee('rounding_mode');
     }
 
     public function test_rounding_uses_the_full_cost_before_converting_to_steps(): void
