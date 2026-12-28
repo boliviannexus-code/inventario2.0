@@ -17,6 +17,7 @@ class StoreCashRegisterExpenseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'cash_code' => ['required', 'string', 'digits:4'],
             'payment_method_id' => ['required', 'integer', 'min:1'],
             'responsible_name' => ['required', 'string', 'max:255'],
             'detail' => ['required', 'string', 'max:1000'],

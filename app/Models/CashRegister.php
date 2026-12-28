@@ -48,7 +48,7 @@ class CashRegister extends Model implements Auditable
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function expenses(): HasMany

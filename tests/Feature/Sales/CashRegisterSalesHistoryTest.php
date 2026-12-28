@@ -67,7 +67,8 @@ class CashRegisterSalesHistoryTest extends TestCase
             'status' => 'closed',
             'closed_at' => now(),
         ]);
-        $sale = $this->saleFor($cashRegister, $branch, $warehouse, $user, 'POS-DETAIL', 25);
+        $operator = User::factory()->create(['company_id' => $user->company_id, 'name' => 'Operador histórico']);
+        $sale = $this->saleFor($cashRegister, $branch, $warehouse, $operator, 'POS-DETAIL', 25);
         $sale->payments()->create([
             'payment_method_name' => 'Efectivo',
             'amount' => 20,
@@ -86,11 +87,14 @@ class CashRegisterSalesHistoryTest extends TestCase
             'spent_at' => now(),
         ]);
 
+        $operator->delete();
+
         $this
             ->actingAs($user)
             ->get(route('sales.cash-registers.show', $cashRegister))
             ->assertOk()
             ->assertSee('POS-DETAIL')
+            ->assertSee('Operador histórico')
             ->assertSee('Efectivo')
             ->assertSee('QR')
             ->assertSee('Compra de bolsas')

@@ -30,6 +30,7 @@ class StorePosSaleRequest extends FormRequest
         }
 
         return [
+            'cash_code' => ['required', 'string', 'digits:4'],
             'customer_id' => ['nullable', $customerRule],
             'customer_document_number' => ['nullable', 'string', 'max:255'],
             'customer_name' => ['nullable', 'string', 'max:255'],

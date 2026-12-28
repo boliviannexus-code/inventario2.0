@@ -26,10 +26,11 @@ use App\Services\VariantService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class ProductRegistrationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_medicine_shortcut_preselects_medicine_without_changing_regular_creation(): void
     {
@@ -543,10 +544,10 @@ class ProductRegistrationTest extends TestCase
         $this->assertEquals(25, $options[$blister]['price']);
         $units = ['presentation_id' => $base, 'package_quantity' => 3, 'unit_price' => 2.5] + $item;
         $strip = ['presentation_id' => $blister, 'unit_price' => 25] + $item;
-        $this->postJson(route('pos.sales.store'), ['items' => [$units, ['package_quantity' => 10] + $strip]])->assertJsonValidationErrors('items');
+        $this->postJsonAsCashier(route('pos.sales.store'), ['items' => [$units, ['package_quantity' => 10] + $strip]])->assertJsonValidationErrors('items');
         $this->assertDatabaseCount('sales', 0);
         $this->assertDatabaseCount('inventory_movements', 1);
-        $this->post(route('pos.sales.store'), ['items' => [$units, $strip]])->assertSessionHasNoErrors();
+        $this->postAsCashier(route('pos.sales.store'), ['items' => [$units, $strip]])->assertSessionHasNoErrors();
         $batch = ProductBatch::sole();
         $this->assertDatabaseHas('inventory_stock', ['product_batch_id' => $batch->id, 'presentation_id' => $base, 'quantity' => 7]);
         $this->assertDatabaseHas('inventory_stock', ['product_batch_id' => $batch->id, 'presentation_id' => $blister, 'quantity' => 80]);
@@ -585,7 +586,7 @@ class ProductRegistrationTest extends TestCase
         $this->post(route('inventory.defragment.store'), $item + ['warehouse_id' => $warehouse->id, 'destination' => 'blister'])->assertSessionHasNoErrors();
         $item['presentation_id'] = $packs['blister']->presentation_id;
         $this->assertDatabaseHas('inventory_movements', ['presentation_id' => $item['presentation_id'], 'package_quantity' => 10]);
-        $this->postJson(route('pos.sales.store'), ['items' => [$item]])->assertJsonValidationErrors('items.0.product_id');
+        $this->postJsonAsCashier(route('pos.sales.store'), ['items' => [$item]])->assertJsonValidationErrors('items.0.product_id');
         $form['variant'] += ['dispensing' => 'Con receta', 'components' => [
             ['ingredient' => 'A', 'concentration_id' => Concentration::whereCompanyId($company)->firstOrFail()->id]],
             'pharmaceutical_form_id' => PharmaceuticalForm::whereCompanyId($company)->firstOrFail()->id];
@@ -595,7 +596,7 @@ class ProductRegistrationTest extends TestCase
         $this->put(route('products.update', $product), $altered)->assertSessionHasErrors('variant');
         $this->assertSame('A', $product->variants()->sole()->components()->sole()->ingredient);
         $this->get(route('pos.index'))->assertOk()->assertSee($product->name);
-        $this->post(route('pos.sales.store'), ['items' => [$item]])->assertSessionHasNoErrors();
+        $this->postAsCashier(route('pos.sales.store'), ['items' => [$item]])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('sale_details', ['presentation_id' => $item['presentation_id'], 'quantity' => 10]);
     }
 
@@ -999,7 +1000,7 @@ class ProductRegistrationTest extends TestCase
         $this->assertEquals(8, $options[$blueBase->presentation_id]['price']);
         $this->assertSame('Estante · Nivel 1', $options[$redBase->presentation_id]['lots'][0]['location']);
         $this->assertSame('Estante · Nivel 2', $options[$blueBase->presentation_id]['lots'][0]['location']);
-        $this->post(route('pos.sales.store'), ['items' => [
+        $this->postAsCashier(route('pos.sales.store'), ['items' => [
             ['product_id' => $product->id, 'presentation_id' => $redBase->presentation_id, 'package_quantity' => 2, 'unit_price' => 5],
             ['product_id' => $product->id, 'presentation_id' => $blueBase->presentation_id, 'package_quantity' => 1, 'unit_price' => 8],
         ]])->assertSessionHasNoErrors();
@@ -1045,7 +1046,7 @@ class ProductRegistrationTest extends TestCase
         $lots = collect($options[$base]['lots'])->keyBy('origin');
         $this->assertEquals(100, $lots['Distribuidor · Central']['available']);
         $this->assertEquals(100, $lots['Laboratorio · Lab Norte']['available']);
-        $this->post(route('pos.sales.store'), ['items' => [[
+        $this->postAsCashier(route('pos.sales.store'), ['items' => [[
             'product_id' => $product->id, 'presentation_id' => $base, 'package_quantity' => 3,
             'unit_price' => 2.5, 'stock_id' => $lots['Laboratorio · Lab Norte']['id'],
         ]]])->assertSessionHasNoErrors();

@@ -24,10 +24,11 @@ use Database\Seeders\LinameProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class LinameProductImporterTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_empty_company_can_load_its_own_catalog_once_from_products(): void
     {
@@ -161,7 +162,7 @@ class LinameProductImporterTest extends TestCase
                     'batch_number' => 'LOTE', 'expires_on' => today()->addYear()->toDateString()]]])->assertSessionHasNoErrors();
         }
         $presentation = $variant->packs()->where('kind', 'base')->sole()->presentation_id;
-        $this->post(route('pos.sales.store'), ['items' => [['product_id' => $commercial->id,
+        $this->postAsCashier(route('pos.sales.store'), ['items' => [['product_id' => $commercial->id,
             'presentation_id' => $presentation, 'package_quantity' => 1, 'unit_price' => 2]]])->assertSessionHasNoErrors();
         $this->assertSame(1, (int) InventoryStock::where('product_id', $commercial->id)->sum('quantity'));
         $this->assertSame(3, (int) InventoryStock::where('product_id', $otherProduct->id)->sum('quantity'));

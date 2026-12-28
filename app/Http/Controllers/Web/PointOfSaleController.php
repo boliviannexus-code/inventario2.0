@@ -6,11 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePointOfSaleRequest;
 use App\Http\Requests\UpdatePointOfSaleRequest;
 use App\Models\PointOfSale;
-use App\Models\User;
 use App\Services\BranchService;
 use App\Services\PointOfSaleService;
 use App\Services\WarehouseService;
-use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,7 +65,7 @@ class PointOfSaleController extends Controller
     {
         $this->authorize('view', $pointOfSale);
 
-        $pointOfSale->load(['branch', 'warehouse', 'company', 'users']);
+        $pointOfSale->load(['branch', 'warehouse', 'company']);
 
         if ($request->ajax()) {
             return view('point-of-sales.partials.show', compact('pointOfSale'));
@@ -80,7 +78,7 @@ class PointOfSaleController extends Controller
     {
         $this->authorize('update', $pointOfSale);
 
-        $data = $this->formData() + ['pointOfSale' => $pointOfSale->load('users')];
+        $data = $this->formData() + ['pointOfSale' => $pointOfSale];
 
         if ($request->ajax()) {
             return view('point-of-sales.partials.edit-form', $data);
@@ -123,11 +121,6 @@ class PointOfSaleController extends Controller
     {
         return [
             'branches' => $this->branches->active(),
-            'users' => User::query()
-                ->where('is_active', true)
-                ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
-                ->orderBy('name')
-                ->get(['id', 'name', 'email']),
             'warehouses' => $this->warehouses->active()
                 ->groupBy('branch_id')
                 ->map(fn ($items) => $items->values()),

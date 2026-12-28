@@ -19,10 +19,11 @@ use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class PosSaleTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_user_can_register_pos_sale_with_open_cash_register(): void
     {
@@ -59,7 +60,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'items' => [
                     [
                         'product_id' => $product->id,
@@ -296,7 +297,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'customer_document_number' => '789456',
                 'items' => [
                     [
@@ -353,7 +354,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'customer_document_number' => '123456',
                 'customer_name' => 'Cliente Nuevo',
                 'items' => [
@@ -413,7 +414,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'customer_name' => 'Cliente de Mostrador',
                 'items' => [
                     [
@@ -445,7 +446,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'items' => [
                     [
                         'product_id' => $product->id,
@@ -476,7 +477,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'items' => [
                     [
                         'product_id' => $product->id,
@@ -526,7 +527,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'items' => [
                     [
                         'product_id' => $product->id,
@@ -599,7 +600,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'payment_mode' => 'cash',
                 'cash_payment_method_id' => $cash->id,
                 'cash_received' => 100,
@@ -659,7 +660,7 @@ class PosSaleTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'items' => [
                     [
                         'product_id' => $product->id,
@@ -735,7 +736,7 @@ class PosSaleTest extends TestCase
             ]);
         }
 
-        $this->actingAs($firstUser)->post(route('pos.sales.store'), [
+        $this->actingAs($firstUser)->postAsCashier(route('pos.sales.store'), [
             'items' => [[
                 'product_id' => $firstProduct->id,
                 'presentation_id' => $presentation->id,
@@ -744,7 +745,7 @@ class PosSaleTest extends TestCase
             ]],
         ])->assertRedirect(route('pos.index'));
 
-        $this->actingAs($secondUser)->post(route('pos.sales.store'), [
+        $this->actingAs($secondUser)->postAsCashier(route('pos.sales.store'), [
             'items' => [[
                 'product_id' => $secondProduct->id,
                 'presentation_id' => $presentation->id,

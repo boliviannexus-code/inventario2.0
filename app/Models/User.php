@@ -4,6 +4,8 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\AuditsCompanyChanges;
+use App\Support\CashCode;
+use Illuminate\Support\Facades\Hash;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,8 +20,8 @@ use Laravel\Sanctum\HasApiTokens;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['company_id', 'name', 'email', 'password', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['company_id', 'name', 'email', 'password', 'is_active', 'cash_code'])]
+#[Hidden(['password', 'remember_token', 'cash_code_hash', 'cash_code_fingerprint'])]
 class User extends Authenticatable implements Auditable
 {
     /** @use HasFactory<UserFactory> */
@@ -28,6 +30,9 @@ class User extends Authenticatable implements Auditable
     protected $auditExclude = [
         'password',
         'remember_token',
+        'cash_code',
+        'cash_code_hash',
+        'cash_code_fingerprint',
     ];
 
     /**
@@ -42,6 +47,13 @@ class User extends Authenticatable implements Auditable
             'is_active' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    public function setCashCodeAttribute(?string $code): void
+    {
+        if (blank($code)) return;
+        $this->attributes['cash_code_hash'] = Hash::make(CashCode::normalize($code));
+        $this->attributes['cash_code_fingerprint'] = CashCode::fingerprint($code);
     }
 
     public function pointOfSales(): BelongsToMany

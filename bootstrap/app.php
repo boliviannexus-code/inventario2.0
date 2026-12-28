@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['cash_code', 'cash_code_confirmation', 'current_password']);
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
 
         $exceptions->render(function (ValidationException $exception, Request $request) {

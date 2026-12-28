@@ -3,11 +3,19 @@
 namespace App\Http\Requests\User;
 
 use App\Support\CompanyContext;
+use App\Rules\UniqueCashPin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 class StoreUserRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('cash_code')) {
+            $this->merge(['cash_code' => strtoupper(trim($this->input('cash_code')))]);
+        }
+    }
+
     public function authorize(): bool
     {
         return ($this->user()?->can('users.create') ?? false) && CompanyContext::canOperate($this->user());
@@ -16,6 +24,7 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'cash_code' => ['nullable', 'string', 'digits:4', new UniqueCashPin(CompanyContext::id($this->user()) ?? ($this->input('company_id') ? (int) $this->input('company_id') : null))],
             'name' => ['required', 'string', 'max:255'],
             'company_id' => ['nullable', 'exists:companies,id'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],

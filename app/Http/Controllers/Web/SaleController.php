@@ -11,6 +11,11 @@ use App\Services\SaleService;
 use App\Support\CompanyContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use App\Models\User;
 use Illuminate\View\View;
 
 class SaleController extends Controller
@@ -50,6 +55,27 @@ class SaleController extends Controller
             'cashRegister' => $cashRegister,
             'cashSummary' => $cashSummary,
         ]);
+    }
+
+    public function closeRegister(Request $request, CashRegister $cashRegister): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor->hasRole('super_admin') && $actor->company_id !== null
+            && (int) $cashRegister->pointOfSale?->company_id === (int) $actor->company_id, 403);
+        $data = $request->validate(['closing_amount' => ['required', 'numeric', 'min:0']]);
+        DB::transaction(function () use ($cashRegister, $data, $actor): void {
+            User::withTrashed()->whereKey($cashRegister->user_id)->lockForUpdate()->firstOrFail();
+            $register = CashRegister::query()->whereKey($cashRegister->id)->lockForUpdate()->firstOrFail();
+            if ($register->status !== 'open') {
+                throw ValidationException::withMessages(['closing_amount' => 'Esta caja ya está cerrada.']);
+            }
+            $register->update(['closing_amount' => $data['closing_amount'], 'closed_at' => now(), 'status' => 'closed']);
+            Log::info('Cash register closed by super administrator', [
+                'actor_id' => $actor->id, 'owner_id' => $register->user_id, 'cash_register_id' => $register->id,
+                'company_id' => $actor->company_id, 'closing_amount' => $data['closing_amount'],
+            ]);
+        });
+        return redirect()->route('sales.cash-registers.show', $cashRegister)->with('success', 'Caja cerrada correctamente.');
     }
 
     public function void(VoidSaleRequest $request, Sale $sale): JsonResponse|RedirectResponse

@@ -1,6 +1,5 @@
 @php
     $flatWarehouses = $warehouses->flatten(1);
-    $selectedUsers = collect(old('users', isset($pointOfSale) ? $pointOfSale->users->pluck('id')->all() : []))->map(fn ($id) => (int) $id);
 @endphp
 
 <div class="row g-3">
@@ -73,24 +72,7 @@
         >
         <div class="invalid-feedback" data-error-for="receipt_digits"></div>
     </div>
-    <div class="col-12">
-        <label class="form-label" for="modal-point-of-sale-users">Usuarios asignados</label>
-        <select
-            class="form-select"
-            id="modal-point-of-sale-users"
-            name="users[]"
-            multiple
-            data-tom-select
-            data-placeholder="Seleccionar usuarios"
-        >
-            @foreach ($users as $user)
-                <option value="{{ $user->id }}" @selected($selectedUsers->contains($user->id))>
-                    {{ $user->name }} - {{ $user->email }}
-                </option>
-            @endforeach
-        </select>
-        <div class="invalid-feedback d-block" data-error-for="users"></div>
-    </div>
+
 </div>
 
 <input type="hidden" name="is_active" value="0">

@@ -10,6 +10,7 @@ use App\Models\Sale;
 use App\Models\SalePayment;
 use App\Models\User;
 use App\Support\CompanyContext;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,18 +19,23 @@ class CashRegisterService
 {
     public function openForUser(array $data, User $user): CashRegister
     {
+        if ($user->company_id === null) {
+            throw ValidationException::withMessages(['point_of_sale_id' => 'Tu usuario debe pertenecer a una empresa para abrir caja.']);
+        }
         return DB::transaction(function () use ($data, $user): CashRegister {
+            $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedUser->is_active || ! $lockedUser->can('pos.access')) {
+                throw ValidationException::withMessages(['point_of_sale_id' => 'Tu usuario debe estar activo y autorizado para abrir caja.']);
+            }
             $this->ensureUserHasNoOpenRegister($user);
 
             $pointOfSale = PointOfSale::query()
-                ->with(['warehouse', 'users'])
+                ->with('warehouse')
                 ->where('is_active', true)
                 ->when(CompanyContext::id($user), fn ($query, $companyId) => $query->where('company_id', $companyId))
                 ->lockForUpdate()
                 ->findOrFail((int) $data['point_of_sale_id']);
 
-            $this->ensureUserCanUsePointOfSale($pointOfSale, $user);
-            $this->ensurePointOfSaleHasNoOpenRegister($pointOfSale);
 
             return CashRegister::query()
                 ->create([
@@ -48,6 +54,15 @@ class CashRegisterService
     {
         return $this->openRegisterQueryFor($user)
             ->first();
+    }
+
+    public function verifyPin(User $user, string $code): void
+    {
+        $user->refresh();
+        if (! $user->is_active || ! $user->can('pos.access') || ! $user->cash_code_hash
+            || ! Hash::check($code, $user->cash_code_hash)) {
+            throw ValidationException::withMessages(['cash_code' => 'Ingresa el PIN de caja del usuario que inició sesión.']);
+        }
     }
 
     public function cashSummary(CashRegister $cashRegister): array
@@ -77,10 +92,11 @@ class CashRegisterService
         ];
     }
 
-    public function registerExpense(array $data, User $user): CashRegisterExpense
+    public function registerExpense(array $data, User $user, ?int $pointOfSaleId = null): CashRegisterExpense
     {
-        return DB::transaction(function () use ($data, $user): CashRegisterExpense {
+        return DB::transaction(function () use ($data, $user, $pointOfSaleId): CashRegisterExpense {
             $cashRegister = $this->openRegisterQueryFor($user, CashRegister::query())
+                ->when($pointOfSaleId, fn ($query) => $query->where('point_of_sale_id', $pointOfSaleId))
                 ->lockForUpdate()
                 ->first();
 
@@ -127,10 +143,12 @@ class CashRegisterService
         });
     }
 
-    public function closeForUser(array $data, User $user): CashRegister
+    public function closeForUser(array $data, User $user, ?int $pointOfSaleId = null): CashRegister
     {
-        return DB::transaction(function () use ($data, $user): CashRegister {
+        return DB::transaction(function () use ($data, $user, $pointOfSaleId): CashRegister {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             $cashRegister = $this->openRegisterQueryFor($user, CashRegister::query())
+                ->when($pointOfSaleId, fn ($query) => $query->where('point_of_sale_id', $pointOfSaleId))
                 ->lockForUpdate()
                 ->first();
 
@@ -150,18 +168,9 @@ class CashRegisterService
         });
     }
 
-    private function ensureUserCanUsePointOfSale(PointOfSale $pointOfSale, User $user): void
-    {
-        if (! $pointOfSale->users->contains($user)) {
-            throw ValidationException::withMessages([
-                'point_of_sale_id' => 'No tienes asignado este punto de venta.',
-            ]);
-        }
-    }
-
     private function ensureUserHasNoOpenRegister(User $user): void
     {
-        if ($this->openRegisterQueryFor($user)->exists()) {
+        if (CashRegister::query()->where('user_id', $user->id)->where('status', 'open')->exists()) {
             throw ValidationException::withMessages([
                 'point_of_sale_id' => 'Ya tienes una caja abierta.',
             ]);
@@ -178,20 +187,9 @@ class CashRegisterService
             ->where('status', 'open')
             ->whereHas('pointOfSale', function (Builder $pointOfSale) use ($user): Builder {
                 return $pointOfSale
-                    ->where('is_active', true)
-                    ->when(CompanyContext::id($user), fn (Builder $query, int $companyId): Builder => $query->where('company_id', $companyId))
-                    ->whereHas('users', fn (Builder $users): Builder => $users->whereKey($user->id));
+                    ->when(CompanyContext::id($user), fn (Builder $query, int $companyId): Builder => $query->where('company_id', $companyId));
             })
             ->latest('opened_at');
-    }
-
-    private function ensurePointOfSaleHasNoOpenRegister(PointOfSale $pointOfSale): void
-    {
-        if (CashRegister::query()->where('point_of_sale_id', $pointOfSale->id)->where('status', 'open')->exists()) {
-            throw ValidationException::withMessages([
-                'point_of_sale_id' => 'Este punto de venta ya tiene una caja abierta.',
-            ]);
-        }
     }
 
     private function cashSalesCents(int $cashRegisterId): int
@@ -224,18 +222,19 @@ class CashRegisterService
     private function salesForSummary(int $cashRegisterId)
     {
         return Sale::query()
-            ->with(['payments' => fn ($payments) => $payments->orderBy('payment_method_name')])
+            ->with(['user', 'payments' => fn ($payments) => $payments->orderBy('payment_method_name')])
             ->where('cash_register_id', $cashRegisterId)
             ->orderByDesc('sale_date')
-            ->get(['id', 'receipt_number', 'sale_date', 'total', 'status']);
+            ->get(['id', 'user_id', 'receipt_number', 'sale_date', 'total', 'status']);
     }
 
     private function expensesForSummary(int $cashRegisterId)
     {
         return CashRegisterExpense::query()
+            ->with('user')
             ->where('cash_register_id', $cashRegisterId)
             ->orderByDesc('spent_at')
-            ->get(['id', 'payment_method_name', 'responsible_name', 'detail', 'amount', 'spent_at']);
+            ->get(['id', 'user_id', 'payment_method_name', 'responsible_name', 'detail', 'amount', 'spent_at']);
     }
 
     private function cashExpenseCents(int $cashRegisterId): int

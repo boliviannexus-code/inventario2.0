@@ -13,14 +13,6 @@
     <dd class="col-sm-8">{{ $pointOfSale->branch?->name ?? '-' }}</dd>
     <dt class="col-sm-4">Almacen vinculado</dt>
     <dd class="col-sm-8">{{ $pointOfSale->warehouse?->name ?? '-' }}</dd>
-    <dt class="col-sm-4">Usuarios asignados</dt>
-    <dd class="col-sm-8">
-        @forelse ($pointOfSale->users as $user)
-            <span class="badge text-bg-light">{{ $user->name }}</span>
-        @empty
-            <span class="text-body-secondary">Sin usuarios</span>
-        @endforelse
-    </dd>
     <dt class="col-sm-4">Estado</dt>
     <dd class="col-sm-8"><span class="badge text-bg-{{ $pointOfSale->is_active ? 'success' : 'secondary' }}">{{ $pointOfSale->is_active ? 'Activo' : 'Inactivo' }}</span></dd>
     <dt class="col-sm-4">Creado</dt>

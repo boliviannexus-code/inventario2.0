@@ -8,6 +8,9 @@ use App\Http\Requests\OpenCashRegisterRequest;
 use App\Http\Requests\StoreCashRegisterExpenseRequest;
 use App\Http\Requests\StorePosSaleRequest;
 use App\Models\Category;
+use App\Models\CashRegister;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use App\Models\Customer;
 use App\Models\InventoryStock;
 use App\Models\PaymentMethod;
@@ -113,9 +116,11 @@ class PosController extends Controller
             unset($stockAvailability[$id]['sources']);
         }
 
+        $pointOfSales = $this->pointOfSalesFor($request);
+
         return view('pos.index', [
             'openRegister' => $openRegister,
-            'pointOfSales' => $this->pointOfSalesFor($request),
+            'pointOfSales' => $pointOfSales,
             'customers' => Customer::query()
                 ->select(['id', 'name', 'document_number'])
                 ->withCount('sales')
@@ -155,42 +160,41 @@ class PosController extends Controller
 
     public function open(OpenCashRegisterRequest $request): RedirectResponse
     {
-        $cashRegister = $this->cashRegisters->openForUser($request->validated(), $request->user());
-
-        return redirect()
-            ->route('pos.index')
-            ->with('success', 'Caja abierta correctamente en '.$cashRegister->pointOfSale?->name.'.');
+        $register = $this->cashRegisters->openForUser($request->validated(), $request->user());
+        return redirect()->route('pos.index')->with('success', 'Caja abierta en '.$register->pointOfSale?->name.'.');
     }
 
     public function sale(StorePosSaleRequest $request): RedirectResponse
     {
-        $openRegister = $this->cashRegisters->openRegisterFor($request->user());
-
-        abort_if(! $openRegister, 422, 'Debes abrir caja antes de vender.');
-
-        $sale = $this->sales->createFromPos($request->validated(), $openRegister, $request->user());
-
-        return redirect()
-            ->route('pos.index')
-            ->with('success', 'Venta registrada correctamente. Comprobante: '.$sale->receipt_number);
+        $user = $request->user();
+        $this->cashRegisters->verifyPin($user, $request->validated('cash_code'));
+        $register = $this->cashRegisters->openRegisterFor($user);
+        abort_if(! $register, 422, 'Debes abrir caja antes de vender.');
+        $sale = $this->sales->createFromPos($request->validated(), $register, $user);
+        return redirect()->route('pos.index')->with('success', 'Venta registrada correctamente. Comprobante: '.$sale->receipt_number);
     }
 
     public function expense(StoreCashRegisterExpenseRequest $request): RedirectResponse
     {
+        $this->cashRegisters->verifyPin($request->user(), $request->validated('cash_code'));
         $expense = $this->cashRegisters->registerExpense($request->validated(), $request->user());
+        return redirect()->route('pos.index')->with('success', 'Egreso registrado correctamente por '.money_format_decimal($expense->amount).'.');
+    }
 
-        return redirect()
-            ->route('pos.index')
-            ->with('success', 'Egreso registrado correctamente por '.money_format_decimal($expense->amount).'.');
+    public function validateCashCode(Request $request): JsonResponse
+    {
+        $data = $request->validate(['cash_code' => ['required', 'string', 'digits:4']]);
+        $this->cashRegisters->verifyPin($request->user(), $data['cash_code']);
+        if (! $this->cashRegisters->openRegisterFor($request->user())) {
+            throw ValidationException::withMessages(['cash_code' => 'Debes abrir tu caja antes de operar.']);
+        }
+        return response()->json(['user' => $request->user()->name]);
     }
 
     public function close(CloseCashRegisterRequest $request): RedirectResponse
     {
-        $cashRegister = $this->cashRegisters->closeForUser($request->validated(), $request->user());
-
-        return redirect()
-            ->route('pos.index')
-            ->with('success', 'Caja cerrada correctamente en '.$cashRegister->pointOfSale?->name.'.');
+        $this->cashRegisters->closeForUser($request->validated(), $request->user());
+        return redirect()->route('pos.index')->with('success', 'Tu caja se cerró correctamente.');
     }
 
     private function pointOfSalesFor(Request $request)
@@ -199,7 +203,6 @@ class PosController extends Controller
             ->with(['branch', 'warehouse'])
             ->where('is_active', true)
             ->when(CompanyContext::id($request->user()), fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->whereHas('users', fn ($users) => $users->whereKey($request->user()->id))
             ->orderBy('name');
 
         return $query->get();

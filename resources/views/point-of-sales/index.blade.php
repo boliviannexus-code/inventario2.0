@@ -21,7 +21,6 @@
                     <th>Empresa</th>
                     <th>Sucursal</th>
                     <th>Almacen vinculado</th>
-                    <th>Usuarios</th>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
                 </tr>
@@ -39,13 +38,6 @@
                         <td>{{ $pointOfSale->company?->name ?? 'Sin empresa' }}</td>
                         <td>{{ $pointOfSale->branch?->name ?? '-' }}</td>
                         <td>{{ $pointOfSale->warehouse?->name ?? '-' }}</td>
-                        <td>
-                            @forelse ($pointOfSale->users as $user)
-                                <span class="badge text-bg-light">{{ $user->name }}</span>
-                            @empty
-                                <span class="text-body-secondary">Sin usuarios</span>
-                            @endforelse
-                        </td>
                         <td><span class="badge text-bg-{{ $pointOfSale->is_active ? 'success' : 'secondary' }}">{{ $pointOfSale->is_active ? 'Activo' : 'Inactivo' }}</span></td>
                         <td class="text-end">
                             <a class="btn btn-outline-secondary btn-sm" href="{{ route('point-of-sales.show', $pointOfSale) }}" data-modal-url="{{ route('point-of-sales.show', $pointOfSale) }}" data-modal-title="Detalle de punto de venta">Ver</a>
@@ -62,7 +54,7 @@
                         </td>
                     </tr>
                 @empty
-                    <x-ui.empty-row colspan="9" message="No hay puntos de venta registrados." />
+                    <x-ui.empty-row colspan="8" message="No hay puntos de venta registrados." />
                 @endforelse
             </tbody>
         </table>

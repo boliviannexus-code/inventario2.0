@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\PointOfSale;
 use App\Models\Sale;
-use App\Models\User;
 use App\Models\Warehouse;
 use App\Repositories\PointOfSaleRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -26,7 +25,6 @@ class PointOfSaleService
     public function create(array $data): PointOfSale
     {
         $pointOfSale = DB::transaction(function () use ($data): PointOfSale {
-            $users = $data['users'] ?? [];
             $data = $this->normalize($data, true);
             $warehouse = Warehouse::query()->with('branch')->lockForUpdate()->findOrFail((int) $data['warehouse_id']);
             $sequence = $this->nextSequence($warehouse->id);
@@ -39,11 +37,8 @@ class PointOfSaleService
             $data['receipt_digits'] = max(1, (int) ($data['receipt_digits'] ?? 6));
 
             $pointOfSale = $this->pointOfSales->create($data);
-            $this->ensureUsersBelongToCompany($users, $pointOfSale->company_id);
-            $this->removeUserAssignmentsOutsideCompany($users, $pointOfSale->company_id);
-            $pointOfSale->users()->sync($users);
 
-            return $pointOfSale->refresh()->load(['branch', 'warehouse', 'users']);
+            return $pointOfSale->refresh()->load(['branch', 'warehouse']);
         });
 
         Log::info('Point of sale created', ['point_of_sale_id' => $pointOfSale->id]);
@@ -54,7 +49,6 @@ class PointOfSaleService
     public function update(PointOfSale $pointOfSale, array $data): PointOfSale
     {
         $pointOfSale = DB::transaction(function () use ($pointOfSale, $data): PointOfSale {
-            $users = $data['users'] ?? [];
             $data = $this->normalize($data);
             $warehouse = Warehouse::query()->with('branch')->lockForUpdate()->findOrFail((int) $data['warehouse_id']);
             $data['company_id'] = $warehouse->company_id;
@@ -74,11 +68,8 @@ class PointOfSaleService
             $this->ensureReceiptSequenceCanContinue($pointOfSale, $data['receipt_next_number']);
 
             $pointOfSale = $this->pointOfSales->update($pointOfSale, $data);
-            $this->ensureUsersBelongToCompany($users, $pointOfSale->company_id);
-            $this->removeUserAssignmentsOutsideCompany($users, $pointOfSale->company_id);
-            $pointOfSale->users()->sync($users);
 
-            return $pointOfSale->refresh()->load(['branch', 'warehouse', 'users']);
+            return $pointOfSale->refresh()->load(['branch', 'warehouse']);
         });
 
         Log::info('Point of sale updated', ['point_of_sale_id' => $pointOfSale->id]);
@@ -106,42 +97,6 @@ class PointOfSaleService
         }
 
         return $data;
-    }
-
-    private function ensureUsersBelongToCompany(array $userIds, ?int $companyId): void
-    {
-        if ($companyId === null || $userIds === []) {
-            return;
-        }
-
-        $invalidUsers = User::query()
-            ->whereIn('id', $userIds)
-            ->where(fn ($query) => $query
-                ->where('company_id', '<>', $companyId)
-                ->orWhereNull('company_id'))
-            ->exists();
-
-        if ($invalidUsers) {
-            throw ValidationException::withMessages([
-                'users' => 'Todos los usuarios asignados deben pertenecer a la misma empresa del punto de venta.',
-            ]);
-        }
-    }
-
-    private function removeUserAssignmentsOutsideCompany(array $userIds, ?int $companyId): void
-    {
-        if ($companyId === null || $userIds === []) {
-            return;
-        }
-
-        $invalidPointOfSaleIds = PointOfSale::query()
-            ->select('id')
-            ->where('company_id', '<>', $companyId);
-
-        DB::table('point_of_sale_user')
-            ->whereIn('user_id', $userIds)
-            ->whereIn('point_of_sale_id', $invalidPointOfSaleIds)
-            ->delete();
     }
 
     private function ensureReceiptSequenceCanContinue(PointOfSale $pointOfSale, int $nextNumber): void

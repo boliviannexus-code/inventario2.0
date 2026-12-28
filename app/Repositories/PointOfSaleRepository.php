@@ -11,7 +11,7 @@ class PointOfSaleRepository
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
         return PointOfSale::query()
-            ->with(['branch', 'warehouse', 'company', 'users'])
+            ->with(['branch', 'warehouse', 'company'])
             ->when(CompanyContext::id(), fn ($query, $companyId) => $query->where('company_id', $companyId))
             ->latest()
             ->paginate($perPage);
@@ -19,14 +19,14 @@ class PointOfSaleRepository
 
     public function create(array $data): PointOfSale
     {
-        return PointOfSale::query()->create($data)->load(['branch', 'warehouse', 'company', 'users']);
+        return PointOfSale::query()->create($data)->load(['branch', 'warehouse', 'company']);
     }
 
     public function update(PointOfSale $pointOfSale, array $data): PointOfSale
     {
         $pointOfSale->update($data);
 
-        return $pointOfSale->refresh()->load(['branch', 'warehouse', 'company', 'users']);
+        return $pointOfSale->refresh()->load(['branch', 'warehouse', 'company']);
     }
 
     public function delete(PointOfSale $pointOfSale): bool

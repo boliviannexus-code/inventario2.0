@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AuditController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BranchController;
 use App\Http\Controllers\Web\CategoryController;
+use App\Http\Controllers\Web\CashPinController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DatabaseBackupController;
@@ -38,6 +39,8 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('account/cash-pin', [CashPinController::class, 'edit'])->name('account.cash-pin.edit');
+    Route::put('account/cash-pin', [CashPinController::class, 'update'])->middleware('throttle:10,1')->name('account.cash-pin.update');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
@@ -74,10 +77,11 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('warehouses', WarehouseController::class);
     Route::resource('point-of-sales', PointOfSaleController::class);
     Route::get('pos', [PosController::class, 'index'])->middleware('permission:pos.access')->name('pos.index');
-    Route::post('pos/open', [PosController::class, 'open'])->middleware('permission:pos.access')->name('pos.open');
-    Route::post('pos/close', [PosController::class, 'close'])->middleware('permission:pos.access')->name('pos.close');
-    Route::post('pos/sales', [PosController::class, 'sale'])->middleware('permission:pos.access')->name('pos.sales.store');
-    Route::post('pos/expenses', [PosController::class, 'expense'])->middleware('permission:pos.access')->name('pos.expenses.store');
+    Route::post('pos/open', [PosController::class, 'open'])->middleware(['permission:pos.access', 'throttle:60,1'])->name('pos.open');
+    Route::post('pos/validate-cash-code', [PosController::class, 'validateCashCode'])->middleware(['permission:pos.access', 'throttle:30,1'])->name('pos.validate-cash-code');
+    Route::post('pos/close', [PosController::class, 'close'])->middleware(['permission:pos.access', 'throttle:60,1'])->name('pos.close');
+    Route::post('pos/sales', [PosController::class, 'sale'])->middleware(['permission:pos.access', 'throttle:60,1'])->name('pos.sales.store');
+    Route::post('pos/expenses', [PosController::class, 'expense'])->middleware(['permission:pos.access', 'throttle:60,1'])->name('pos.expenses.store');
     Route::get('inventory', [InventoryMovementController::class, 'index'])->middleware('permission:inventory.view')->name('inventory.index');
     Route::prefix('inventory/locations')->name('inventory.locations.')->middleware('permission:inventory.view')->group(function (): void {
         Route::get('/', [WarehouseLocationController::class, 'index'])->name('index');
@@ -107,6 +111,7 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('permission:purchases.void')->name('purchases.void');
     Route::get('sales', [SaleController::class, 'index'])->middleware('permission:sales.view')->name('sales.index');
+    Route::post('sales/cash-registers/{cashRegister}/close', [SaleController::class, 'closeRegister'])->name('sales.cash-registers.close');
     Route::get('sales/cash-registers/{cashRegister}', [SaleController::class, 'show'])->middleware('permission:sales.view')->name('sales.cash-registers.show');
     Route::post('sales/{sale}/void', [SaleController::class, 'void'])->middleware('permission:sales.void')->name('sales.void');
     Route::get('reports', [ReportController::class, 'index'])->middleware('permission:reports.view')->name('reports.index');

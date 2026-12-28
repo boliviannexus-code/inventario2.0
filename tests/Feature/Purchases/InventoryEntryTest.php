@@ -23,10 +23,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class InventoryEntryTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     private Warehouse $warehouse;
 
@@ -147,11 +148,11 @@ class InventoryEntryTest extends TestCase
         ProductBatch::whereNumber('D')->update(['expires_on' => today()->subDays(3)]);
         $this->get(route('pos.index'))->assertOk();
         $sale = ['items' => [['package_quantity' => 5] + $this->data['items'][0]]];
-        $this->post(route('pos.sales.store'), $sale)->assertSessionHasNoErrors();
+        $this->postAsCashier(route('pos.sales.store'), $sale)->assertSessionHasNoErrors();
         $this->assertSame([-400, -100], InventoryMovement::where('reference_type', 'sale')->orderBy('id')->pluck('quantity')->all());
         $this->assertEquals(0, InventoryStock::where('product_batch_id', ProductBatch::whereNumber('A')->value('id'))->sole()->quantity);
         $sale['items'][0]['package_quantity'] = 6;
-        $this->post(route('pos.sales.store'), $sale)->assertSessionHasErrors('items');
+        $this->postAsCashier(route('pos.sales.store'), $sale)->assertSessionHasErrors('items');
         $this->assertDatabaseCount('sales', 1);
         $this->assertEquals(1300, InventoryStock::sum('quantity'));
         $this->post(route('purchases.void', Purchase::sole()), ['void_reason' => 'Corrección'])->assertSessionHasErrors('purchase');
@@ -166,7 +167,7 @@ class InventoryEntryTest extends TestCase
         $this->submit(['items' => [$this->lot('A'), $this->lot('B', 60)]])->assertSessionHasNoErrors();
         $b = InventoryStock::where('product_batch_id', ProductBatch::whereNumber('B')->value('id'))->sole();
         $sale = ['items' => [['stock_id' => $b->id] + $this->data['items'][0]]];
-        $this->post(route('pos.sales.store'), $sale)->assertSessionHasNoErrors();
+        $this->postAsCashier(route('pos.sales.store'), $sale)->assertSessionHasNoErrors();
         $this->assertEquals(0, $b->refresh()->quantity);
         $model = Sale::sole();
         $this->assertEquals('B', $model->allocations()->sole()->batch->number);

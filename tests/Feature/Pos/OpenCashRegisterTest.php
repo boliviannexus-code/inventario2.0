@@ -12,10 +12,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class OpenCashRegisterTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_user_can_open_cash_register_for_assigned_point_of_sale(): void
     {
@@ -27,7 +28,7 @@ class OpenCashRegisterTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.open'), [
+            ->postAsCashier(route('pos.open'), [
                 'point_of_sale_id' => $pointOfSale->id,
                 'opening_amount' => 150.25,
             ])
@@ -42,18 +43,20 @@ class OpenCashRegisterTest extends TestCase
         ]);
     }
 
-    public function test_user_cannot_open_cash_register_for_unassigned_point_of_sale(): void
+    public function test_user_can_open_cash_register_for_unassigned_point_of_sale(): void
     {
         $user = $this->userWithPosAccess();
         [$pointOfSale] = $this->pointOfSaleFor($user);
 
         $this
             ->actingAs($user)
-            ->post(route('pos.open'), [
+            ->postAsCashier(route('pos.open'), [
                 'point_of_sale_id' => $pointOfSale->id,
                 'opening_amount' => 10,
             ])
-            ->assertSessionHasErrors('point_of_sale_id');
+            ->assertRedirect(route('pos.index'));
+
+        $this->assertDatabaseHas('cash_registers', ['point_of_sale_id' => $pointOfSale->id, 'user_id' => $user->id, 'status' => 'open']);
     }
 
     public function test_user_cannot_open_two_cash_registers(): void
@@ -73,14 +76,14 @@ class OpenCashRegisterTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.open'), [
+            ->postAsCashier(route('pos.open'), [
                 'point_of_sale_id' => $otherPointOfSale->id,
                 'opening_amount' => 10,
             ])
             ->assertSessionHasErrors('point_of_sale_id');
     }
 
-    public function test_point_of_sale_cannot_have_two_open_cash_registers(): void
+    public function test_multiple_users_can_open_registers_at_the_same_point_of_sale(): void
     {
         $firstUser = $this->userWithPosAccess();
         $secondUser = $this->userWithPosAccess((int) $firstUser->company_id);
@@ -95,14 +98,18 @@ class OpenCashRegisterTest extends TestCase
 
         $this
             ->actingAs($secondUser)
-            ->post(route('pos.open'), [
+            ->postAsCashier(route('pos.open'), [
                 'point_of_sale_id' => $pointOfSale->id,
                 'opening_amount' => 10,
             ])
-            ->assertSessionHasErrors('point_of_sale_id');
+            ->assertRedirect(route('pos.index'));
+
+        $this->assertDatabaseHas('cash_registers', [
+            'point_of_sale_id' => $pointOfSale->id, 'user_id' => $secondUser->id, 'status' => 'open',
+        ]);
     }
 
-    public function test_pos_screen_lists_only_assigned_points_for_regular_user(): void
+    public function test_pos_screen_lists_all_company_points_for_regular_user(): void
     {
         $user = $this->userWithPosAccess();
         [$assigned] = $this->pointOfSaleFor($user, ['name' => 'POS asignado']);
@@ -114,10 +121,10 @@ class OpenCashRegisterTest extends TestCase
             ->get(route('pos.index'))
             ->assertOk()
             ->assertSee('POS asignado')
-            ->assertDontSee('POS no asignado');
+            ->assertSee('POS no asignado');
     }
 
-    public function test_admin_also_only_sees_assigned_points_of_sale(): void
+    public function test_admin_sees_all_company_points_of_sale(): void
     {
         $user = $this->userWithPosAccess();
         $user->assignRole('admin');
@@ -130,10 +137,10 @@ class OpenCashRegisterTest extends TestCase
             ->get(route('pos.index'))
             ->assertOk()
             ->assertSee('POS admin asignado')
-            ->assertDontSee('POS admin no asignado');
+            ->assertSee('POS admin no asignado');
     }
 
-    public function test_admin_cannot_open_cash_register_for_unassigned_point_of_sale(): void
+    public function test_admin_can_open_cash_register_for_unassigned_point_of_sale(): void
     {
         $user = $this->userWithPosAccess();
         $user->assignRole('admin');
@@ -141,14 +148,16 @@ class OpenCashRegisterTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.open'), [
+            ->postAsCashier(route('pos.open'), [
                 'point_of_sale_id' => $pointOfSale->id,
                 'opening_amount' => 10,
             ])
-            ->assertSessionHasErrors('point_of_sale_id');
+            ->assertRedirect(route('pos.index'));
+
+        $this->assertDatabaseHas('cash_registers', ['point_of_sale_id' => $pointOfSale->id, 'user_id' => $user->id, 'status' => 'open']);
     }
 
-    public function test_open_register_is_hidden_when_user_is_removed_from_point_of_sale(): void
+    public function test_open_register_remains_available_when_assignment_is_removed(): void
     {
         $user = $this->userWithPosAccess();
         [$pointOfSale] = $this->pointOfSaleFor($user, ['name' => 'Caja que ya no debo ver']);
@@ -167,15 +176,14 @@ class OpenCashRegisterTest extends TestCase
             ->actingAs($user)
             ->get(route('pos.index'))
             ->assertOk()
-            ->assertDontSee('Caja que ya no debo ver')
-            ->assertSee('Abrir caja');
+            ->assertSee('Caja que ya no debo ver');
 
         $this
             ->actingAs($user)
-            ->post(route('pos.close'), [
+            ->postAsCashier(route('pos.close'), [
                 'closing_amount' => 0,
             ])
-            ->assertSessionHasErrors('closing_amount', null, 'cashClose');
+            ->assertRedirect(route('pos.index'));
     }
 
     public function test_open_register_is_hidden_when_user_changes_company(): void
@@ -204,6 +212,20 @@ class OpenCashRegisterTest extends TestCase
             ->assertDontSee('Caja empresa anterior')
             ->assertSee('Caja empresa nueva')
             ->assertSee('Abrir caja');
+    }
+
+    public function test_user_cannot_see_or_open_another_company_point_of_sale(): void
+    {
+        $user = $this->userWithPosAccess();
+        $otherUser = $this->userWithPosAccess();
+        [$pointOfSale] = $this->pointOfSaleFor($otherUser, ['name' => 'Caja externa']);
+
+        $this->actingAs($user)->get(route('pos.index'))->assertOk()->assertDontSee('Caja externa');
+        $this->actingAs($user)->postAsCashier(route('pos.open'), [
+            'point_of_sale_id' => $pointOfSale->id,
+            'opening_amount' => 10,
+        ])->assertNotFound();
+        $this->assertDatabaseMissing('cash_registers', ['point_of_sale_id' => $pointOfSale->id]);
     }
 
     private function pointOfSaleFor(User $user, array $attributes = []): array

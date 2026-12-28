@@ -5,6 +5,9 @@
 @section('page-subtitle', 'Inicio de caja para operar ventas')
 
 @section('content')
+    @if ($errors->has('cash_code') || $errors->cashClose->has('cash_code') || $errors->cashExpense->has('cash_code'))
+        <div class="alert alert-danger">{{ $errors->first('cash_code') ?: ($errors->cashClose->first('cash_code') ?: $errors->cashExpense->first('cash_code')) }}</div>
+    @endif
     @if ($openRegister)
         @php
             $posCustomers = $customers->map(function ($customer): array {
@@ -23,6 +26,7 @@
             class="pos-sale-form"
             method="POST"
             action="{{ route('pos.sales.store') }}"
+            data-cash-code-form data-cash-operation="sale" data-validate-code-url="{{ route('pos.validate-cash-code') }}"
             data-pos-sale-form
             data-pos-stock='@json($stockAvailability)'
             data-pos-customers='@json($posCustomers)'
@@ -43,14 +47,6 @@
                                 <div class="pos-session-item">
                                     <span>Almacen</span>
                                     <strong>{{ $openRegister->pointOfSale?->warehouse?->name }}</strong>
-                                </div>
-                                <div class="pos-session-item">
-                                    <span>Apertura</span>
-                                    <strong>{{ $openRegister->opened_at?->format('Y-m-d H:i') }}</strong>
-                                </div>
-                                <div class="pos-session-item">
-                                    <span>Base caja</span>
-                                    <strong>{{ money_format_decimal($openRegister->opening_amount) }}</strong>
                                 </div>
                                 <div class="btn-group pos-mode-switch" role="group" aria-label="Modo de venta">
                                     <button class="btn btn-primary btn-sm" type="button" data-pos-mode-toggle="normal">
@@ -255,7 +251,7 @@
                         <div class="card-header py-2">
                             <h3 class="card-title mb-0">Cobro</h3>
                             <div class="card-actions">
-                                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#cashCloseModal">
+                                <button class="btn btn-outline-secondary btn-sm" type="submit" form="cashCloseForm">
                                     <i class="ti ti-lock"></i>
                                     Cerrar caja
                                 </button>
@@ -445,7 +441,7 @@
 
         <div class="modal modal-blur fade" id="cashExpenseModal" tabindex="-1" aria-labelledby="cashExpenseModalTitle" aria-hidden="true" @if ($errors->cashExpense->any()) data-show-cash-expense-modal @endif>
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" action="{{ route('pos.expenses.store') }}" autocomplete="off" novalidate>
+                <form class="modal-content" method="POST" data-cash-code-form data-cash-operation="expense" data-validate-code-url="{{ route('pos.validate-cash-code') }}" action="{{ route('pos.expenses.store') }}" autocomplete="off" novalidate>
                     @csrf
 
                     <div class="modal-header">
@@ -454,22 +450,20 @@
                     </div>
 
                     <div class="modal-body">
-                        <div class="alert alert-info mb-3">
-                            Disponible en efectivo: <strong>{{ money_format_decimal($cashSummary['available'] ?? 0) }}</strong>
-                        </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="expense_responsible_name">Encargado</label>
+                            <label class="form-label" for="expense_responsible_name">Persona encargada del egreso</label>
                             <input
                                 class="form-control @error('responsible_name', 'cashExpense') is-invalid @enderror"
                                 id="expense_responsible_name"
                                 name="responsible_name"
                                 type="text"
-                                value="{{ old('responsible_name', auth()->user()?->name) }}"
+                                value="{{ old('responsible_name') }}"
                                 maxlength="255"
                                 required
                             >
                             @error('responsible_name', 'cashExpense')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-hint">El usuario que registra el egreso se identifica con su código.</div>
                         </div>
 
                         <div class="mb-3">
@@ -506,7 +500,6 @@
                                 name="amount"
                                 type="number"
                                 min="0.01"
-                                max="{{ number_format((float) ($cashSummary['available'] ?? 0), 2, '.', '') }}"
                                 step="0.01"
                                 value="{{ old('amount') }}"
                                 required
@@ -526,199 +519,9 @@
             </div>
         </div>
 
-        <div class="modal modal-blur fade" id="cashCloseModal" tabindex="-1" aria-labelledby="cashCloseModalTitle" aria-hidden="true" @if ($errors->cashClose->any()) data-show-cash-close-modal @endif>
-            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                <form class="modal-content" method="POST" action="{{ route('pos.close') }}" autocomplete="off" novalidate>
-                    @csrf
-
-                    <div class="modal-header">
-                        <h2 class="modal-title" id="cashCloseModalTitle">Cierre de caja</h2>
-                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="row g-3">
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="border rounded p-3 h-100">
-                                    <div class="text-body-secondary small">Base inicial</div>
-                                    <div class="h3 mb-0">{{ money_format_decimal($cashSummary['opening'] ?? 0) }}</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="border rounded p-3 h-100">
-                                    <div class="text-body-secondary small">Ventas</div>
-                                    <div class="h3 mb-0">{{ money_format_decimal($cashSummary['sales_total'] ?? 0) }}</div>
-                                    <div class="text-body-secondary small">{{ $cashSummary['sales_count'] ?? 0 }} comprobante(s)</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="border rounded p-3 h-100">
-                                    <div class="text-body-secondary small">Egresos</div>
-                                    <div class="h3 mb-0">{{ money_format_decimal($cashSummary['expenses'] ?? 0) }}</div>
-                                    <div class="text-body-secondary small">En efectivo {{ money_format_decimal($cashSummary['cash_expenses'] ?? 0) }}</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="border rounded p-3 h-100">
-                                    <div class="text-body-secondary small">Efectivo esperado</div>
-                                    <div class="h3 mb-0">{{ money_format_decimal($cashSummary['available'] ?? 0) }}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion mt-3" id="cashCloseDetails">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="cashClosePaymentsHeading">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cashClosePayments" aria-expanded="false" aria-controls="cashClosePayments">
-                                        Resumen por metodo de pago
-                                    </button>
-                                </h2>
-                                <div class="accordion-collapse collapse" id="cashClosePayments" aria-labelledby="cashClosePaymentsHeading" data-bs-parent="#cashCloseDetails">
-                                    <div class="accordion-body">
-                                        <div class="table-responsive">
-                                            <table class="table table-sm table-vcenter mb-0">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Metodo</th>
-                                                        <th class="text-end">Pagos</th>
-                                                        <th class="text-end">Total</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @forelse (($cashSummary['payments'] ?? []) as $payment)
-                                                        <tr>
-                                                            <td>{{ $payment['name'] }}</td>
-                                                            <td class="text-end">{{ $payment['payments_count'] }}</td>
-                                                            <td class="text-end fw-semibold">{{ money_format_decimal($payment['total']) }}</td>
-                                                        </tr>
-                                                    @empty
-                                                        <tr>
-                                                            <td class="text-center text-body-secondary" colspan="3">Sin pagos registrados.</td>
-                                                        </tr>
-                                                    @endforelse
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="cashCloseSalesHeading">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cashCloseSales" aria-expanded="false" aria-controls="cashCloseSales">
-                                        Detalle de ventas
-                                    </button>
-                                </h2>
-                                <div class="accordion-collapse collapse" id="cashCloseSales" aria-labelledby="cashCloseSalesHeading" data-bs-parent="#cashCloseDetails">
-                                    <div class="accordion-body">
-                                        <div class="table-responsive">
-                                            <table class="table table-sm table-vcenter mb-0">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Comprobante</th>
-                                                        <th>Hora</th>
-                                                        <th>Pagos</th>
-                                                        <th class="text-end">Total</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @forelse (($cashSummary['sales'] ?? []) as $sale)
-                                                        <tr>
-                                                            <td class="fw-semibold">{{ $sale->receipt_number }}</td>
-                                                            <td>{{ $sale->sale_date?->format('H:i') }}</td>
-                                                            <td>
-                                                                @foreach ($sale->payments as $payment)
-                                                                    <span class="badge bg-blue-lt me-1">{{ $payment->payment_method_name }} {{ money_format_decimal($payment->amount) }}</span>
-                                                                @endforeach
-                                                            </td>
-                                                            <td class="text-end fw-semibold">{{ money_format_decimal($sale->total) }}</td>
-                                                        </tr>
-                                                    @empty
-                                                        <tr>
-                                                            <td class="text-center text-body-secondary" colspan="4">Sin ventas registradas.</td>
-                                                        </tr>
-                                                    @endforelse
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="cashCloseExpensesHeading">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cashCloseExpenses" aria-expanded="false" aria-controls="cashCloseExpenses">
-                                        Detalle de egresos
-                                    </button>
-                                </h2>
-                                <div class="accordion-collapse collapse" id="cashCloseExpenses" aria-labelledby="cashCloseExpensesHeading" data-bs-parent="#cashCloseDetails">
-                                    <div class="accordion-body">
-                                        <div class="table-responsive">
-                                            <table class="table table-sm table-vcenter mb-0">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Hora</th>
-                                                        <th>Encargado</th>
-                                                        <th>Método de pago</th>
-                                                        <th>Detalle</th>
-                                                        <th class="text-end">Monto</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @forelse (($cashSummary['expense_details'] ?? []) as $expense)
-                                                        <tr>
-                                                            <td>{{ $expense->spent_at?->format('H:i') }}</td>
-                                                            <td>{{ $expense->responsible_name }}</td>
-                                                            <td>{{ $expense->payment_method_name }}</td>
-                                                            <td>{{ $expense->detail }}</td>
-                                                            <td class="text-end fw-semibold">{{ money_format_decimal($expense->amount) }}</td>
-                                                        </tr>
-                                                    @empty
-                                                        <tr>
-                                                            <td class="text-center text-body-secondary" colspan="5">Sin egresos registrados.</td>
-                                                        </tr>
-                                                    @endforelse
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row g-3 mt-3 align-items-end">
-                            <div class="col-md-6">
-                                <label class="form-label" for="closing_amount">Efectivo contado</label>
-                                <input
-                                    class="form-control form-control-lg text-end @error('closing_amount', 'cashClose') is-invalid @enderror"
-                                    id="closing_amount"
-                                    name="closing_amount"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value="{{ old('closing_amount', number_format((float) ($cashSummary['available'] ?? 0), 2, '.', '')) }}"
-                                    required
-                                >
-                                @error('closing_amount', 'cashClose')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="col-md-6">
-                                <div class="alert alert-warning mb-0">
-                                    Al confirmar, la caja quedara cerrada y deberas abrir una nueva para seguir vendiendo.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button class="btn btn-link link-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
-                        <button class="btn btn-primary" type="submit">
-                            <i class="ti ti-lock-check"></i>
-                            Confirmar cierre
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+        <form id="cashCloseForm" method="POST" action="{{ route('pos.close') }}" data-cash-close data-opening="{{ $cashSummary['opening'] }}" data-sales="{{ $cashSummary['sales_total'] }}" data-expenses="{{ $cashSummary['expenses'] }}" data-available="{{ $cashSummary['available'] }}">
+            @csrf
+        </form>
     @else
         <div class="card form-panel">
             <div class="card-header">
@@ -742,7 +545,7 @@
                             @error('point_of_sale_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
 
                             @if ($pointOfSales->isEmpty())
-                                <div class="text-body-secondary small mt-2">No tienes puntos de venta activos asignados.</div>
+                                <div class="text-body-secondary small mt-2">No hay puntos de venta activos en esta empresa.</div>
                             @endif
                         </div>
 

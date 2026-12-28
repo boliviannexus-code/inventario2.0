@@ -37,7 +37,6 @@ class PointOfSaleCrudTest extends TestCase
     {
         $user = $this->userWithPermissions(['point-of-sales.create']);
         $branch = Branch::factory()->create(['company_id' => $user->company_id, 'code' => 'SUC-CENTRAL']);
-        $cashier = User::factory()->create(['company_id' => $branch->company_id]);
         $warehouse = Warehouse::factory()->for($branch)->create(['code' => 'ALM-PRINCIPAL']);
 
         $this
@@ -49,7 +48,6 @@ class PointOfSaleCrudTest extends TestCase
                 'receipt_prefix' => 'MOSTRADOR',
                 'receipt_next_number' => 100,
                 'receipt_digits' => 5,
-                'users' => [$cashier->id],
                 'is_active' => '1',
             ])
             ->assertRedirect(route('point-of-sales.index'));
@@ -63,10 +61,6 @@ class PointOfSaleCrudTest extends TestCase
             'receipt_prefix' => 'MOSTRADOR',
             'receipt_next_number' => 100,
             'receipt_digits' => 5,
-        ]);
-        $this->assertDatabaseHas('point_of_sale_user', [
-            'point_of_sale_id' => PointOfSale::query()->where('warehouse_id', $warehouse->id)->value('id'),
-            'user_id' => $cashier->id,
         ]);
     }
 
@@ -115,7 +109,6 @@ class PointOfSaleCrudTest extends TestCase
     {
         $user = $this->userWithPermissions(['point-of-sales.update']);
         $branch = Branch::factory()->create(['company_id' => $user->company_id, 'code' => 'SUC-NORTE']);
-        $cashier = User::factory()->create(['company_id' => $branch->company_id]);
         $oldWarehouse = Warehouse::factory()->for($branch)->create(['code' => 'ALM-OLD']);
         $warehouse = Warehouse::factory()->for($branch)->create(['code' => 'ALM-NUEVO']);
         $pointOfSale = PointOfSale::factory()->for($branch)->create([
@@ -133,7 +126,6 @@ class PointOfSaleCrudTest extends TestCase
                 'receipt_prefix' => 'CAJA',
                 'receipt_next_number' => 12,
                 'receipt_digits' => 4,
-                'users' => [$cashier->id],
                 'is_active' => '1',
             ])
             ->assertRedirect(route('point-of-sales.index'));
@@ -146,48 +138,6 @@ class PointOfSaleCrudTest extends TestCase
             'receipt_prefix' => 'CAJA',
             'receipt_next_number' => 12,
             'receipt_digits' => 4,
-        ]);
-        $this->assertDatabaseHas('point_of_sale_user', [
-            'point_of_sale_id' => $pointOfSale->id,
-            'user_id' => $cashier->id,
-        ]);
-    }
-
-    public function test_assigning_user_to_point_of_sale_removes_legacy_assignments_from_other_companies(): void
-    {
-        $actor = $this->userWithPermissions(['point-of-sales.update']);
-        $otherCompany = Company::factory()->create();
-        $cashier = User::factory()->create(['company_id' => $actor->company_id]);
-
-        $branch = Branch::factory()->create(['company_id' => $actor->company_id]);
-        $warehouse = Warehouse::factory()->for($branch)->create(['company_id' => $actor->company_id]);
-        $pointOfSale = PointOfSale::factory()->forWarehouse($warehouse->id)->create();
-
-        $otherBranch = Branch::factory()->for($otherCompany)->create();
-        $otherWarehouse = Warehouse::factory()->for($otherBranch)->create(['company_id' => $otherCompany->id]);
-        $legacyPointOfSale = PointOfSale::factory()->forWarehouse($otherWarehouse->id)->create();
-        $legacyPointOfSale->users()->sync([$cashier->id]);
-
-        $this
-            ->actingAs($actor)
-            ->put(route('point-of-sales.update', $pointOfSale), [
-                'branch_id' => $branch->id,
-                'warehouse_id' => $warehouse->id,
-                'name' => 'POS sin cruces',
-                'receipt_next_number' => 1,
-                'receipt_digits' => 6,
-                'users' => [$cashier->id],
-                'is_active' => '1',
-            ])
-            ->assertRedirect(route('point-of-sales.index'));
-
-        $this->assertDatabaseHas('point_of_sale_user', [
-            'point_of_sale_id' => $pointOfSale->id,
-            'user_id' => $cashier->id,
-        ]);
-        $this->assertDatabaseMissing('point_of_sale_user', [
-            'point_of_sale_id' => $legacyPointOfSale->id,
-            'user_id' => $cashier->id,
         ]);
     }
 

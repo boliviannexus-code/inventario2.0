@@ -14,10 +14,11 @@ use App\Services\CashRegisterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class CashRegisterExpenseTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     private PaymentMethod $cash;
 
@@ -35,7 +36,7 @@ class CashRegisterExpenseTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.expenses.store'), [
+            ->postAsCashier(route('pos.expenses.store'), [
                 'payment_method_id' => $this->cash->id,
                 'responsible_name' => 'Maria Caja',
                 'detail' => 'Compra de bolsas',
@@ -67,7 +68,7 @@ class CashRegisterExpenseTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.expenses.store'), [
+            ->postAsCashier(route('pos.expenses.store'), [
                 'payment_method_id' => $this->cash->id,
                 'responsible_name' => 'Maria Caja',
                 'detail' => 'Compra de bolsas',
@@ -111,7 +112,7 @@ class CashRegisterExpenseTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.expenses.store'), [
+            ->postAsCashier(route('pos.expenses.store'), [
                 'payment_method_id' => $this->cash->id,
                 'responsible_name' => 'Maria Caja',
                 'detail' => 'Taxi de reparto',
@@ -131,7 +132,7 @@ class CashRegisterExpenseTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.expenses.store'), [
+            ->postAsCashier(route('pos.expenses.store'), [
                 'payment_method_id' => $this->cash->id,
                 'responsible_name' => 'Maria Caja',
                 'detail' => 'Compra de bolsas',
@@ -155,12 +156,12 @@ class CashRegisterExpenseTest extends TestCase
         $url = route('pos.expenses.store');
         $data = ['responsible_name' => 'Maria', 'detail' => 'Transporte'];
         foreach ([null, $inactive->id, $foreign->id] as $id) {
-            $this->post($url, $data + ['payment_method_id' => $id, 'amount' => 1])
+            $this->postAsCashier($url, $data + ['payment_method_id' => $id, 'amount' => 1])
                 ->assertSessionHasErrors(['payment_method_id'], null, 'cashExpense');
         }
-        $this->post($url, $data + ['payment_method_id' => $qr->id, 'amount' => 30])->assertSessionHasNoErrors();
-        $this->post($url, $data + ['payment_method_id' => $this->cash->id, 'amount' => 7])->assertSessionHasNoErrors();
-        $this->post($url, $data + ['payment_method_id' => $this->cash->id, 'amount' => 4])
+        $this->postAsCashier($url, $data + ['payment_method_id' => $qr->id, 'amount' => 30])->assertSessionHasNoErrors();
+        $this->postAsCashier($url, $data + ['payment_method_id' => $this->cash->id, 'amount' => 7])->assertSessionHasNoErrors();
+        $this->postAsCashier($url, $data + ['payment_method_id' => $this->cash->id, 'amount' => 4])
             ->assertSessionHasErrors(['amount'], null, 'cashExpense');
         $qr->update(['name' => 'QR nuevo']);
         $summary = app(CashRegisterService::class)->cashSummary($register);

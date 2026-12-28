@@ -19,10 +19,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class CatalogIsolationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_company_user_only_sees_own_products_in_datatable(): void
     {
@@ -234,7 +235,7 @@ class CatalogIsolationTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'payment_mode' => 'mixed',
                 'payments' => [[
                     'payment_method_id' => $paymentMethod->id,
@@ -282,7 +283,7 @@ class CatalogIsolationTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.sales.store'), [
+            ->postAsCashier(route('pos.sales.store'), [
                 'customer_id' => $customer->id,
                 'payment_mode' => 'cash',
                 'items' => [[

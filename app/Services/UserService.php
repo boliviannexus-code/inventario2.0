@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\CashRegister;
 use App\Repositories\UserRepository;
 use App\Support\CompanyContext;
+use App\Support\CashCode;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -36,14 +38,14 @@ class UserService
         $data['password'] = Hash::make($data['password']);
         $data['is_active'] = array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true;
 
-        return DB::transaction(function () use ($data, $roles): User {
+        return CashCode::saveWithUniquePin(fn () => DB::transaction(function () use ($data, $roles): User {
             $user = $this->users->create($data);
             $user->syncRoles($roles);
 
             Log::info('User created', ['user_id' => $user->id, 'roles' => $roles]);
 
             return $user->refresh()->load('roles');
-        });
+        }));
     }
 
     public function update(User $user, array $data): User
@@ -54,12 +56,17 @@ class UserService
 
         $data = $this->applyCompanyAssignmentRules($data);
         $data['is_active'] = array_key_exists('is_active', $data) ? (bool) $data['is_active'] : $user->is_active;
-
         if ($user->is_active && ! $data['is_active']) {
             $this->ensureCanDeactivate($user);
         }
 
-        return DB::transaction(function () use ($user, $data, $roles, $originalCompanyId): User {
+        return CashCode::saveWithUniquePin(fn () => DB::transaction(function () use ($user, $data, $roles, $originalCompanyId): User {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (array_key_exists('company_id', $data)
+                && (string) ($data['company_id'] ?? '') !== (string) ($user->company_id ?? '')
+                && CashRegister::query()->where('user_id', $user->id)->where('status', 'open')->exists()) {
+                throw ValidationException::withMessages(['company_id' => 'Cierra la caja abierta antes de cambiar la empresa del usuario.']);
+            }
             $user = $this->users->update($user, $data);
             $this->removePointOfSaleAssignmentsOutsideCompany($user, $originalCompanyId);
 
@@ -68,7 +75,7 @@ class UserService
             }
 
             return $user->refresh()->load('roles');
-        });
+        }));
     }
 
     public function toggleStatus(User $user): User

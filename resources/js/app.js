@@ -1794,6 +1794,62 @@ document.addEventListener('change', (event) => {
     }
 });
 
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-cash-code-form]');
+    if (!form) return;
+    event.preventDefault();
+    const result = await Swal.fire({
+        title: 'Código de caja',
+        input: 'password',
+        inputAttributes: { autocomplete: 'off', maxlength: '4', inputmode: 'numeric' },
+        inputLabel: 'Ingresa el PIN de caja del usuario que inició sesión',
+        showCancelButton: true,
+        confirmButtonText: 'Continuar',
+        cancelButtonText: 'Cancelar',
+        inputValidator: value => /^\d{4}$/.test(value) ? undefined : 'Ingresa tu PIN de cuatro dígitos.',
+    });
+    if (!result.isConfirmed) return;
+    const code = result.value.trim();
+    if (form.dataset.validateCodeUrl) {
+        let response, data;
+        try {
+            response = await fetch(form.dataset.validateCodeUrl, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                body: JSON.stringify({ cash_code: code, operation: form.dataset.cashOperation,
+                    point_of_sale_id: form.querySelector('[name="point_of_sale_id"]')?.value || null }),
+            });
+            data = await response.json();
+        } catch {
+            await Swal.fire('Error', 'No se pudo validar el código.', 'error');
+            return;
+        }
+        if (!response.ok) {
+            await Swal.fire('No se puede continuar', data.errors?.cash_code?.[0] || data.message || 'Selecciona un punto de venta válido.', 'error');
+            return;
+        }
+    }
+    const input = document.createElement('input'); input.type = 'hidden'; input.name = 'cash_code'; input.value = code; form.append(input);
+    form.submit();
+});
+
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-cash-close]');
+    if (!form) return;
+    event.preventDefault();
+    const money = value => Number(value).toFixed(2);
+    const closing = await Swal.fire({
+        title: 'Cierre de tu caja',
+        text: `Apertura: Bs ${money(form.dataset.opening)} · Ventas: Bs ${money(form.dataset.sales)} · Egresos: Bs ${money(form.dataset.expenses)} · Efectivo esperado: Bs ${money(form.dataset.available)}`,
+        input: 'number', inputLabel: 'Efectivo contado (Bs)', inputValue: money(form.dataset.available),
+        inputAttributes: { min: '0', step: '0.01' }, showCancelButton: true,
+        confirmButtonText: 'Confirmar cierre', cancelButtonText: 'Cancelar',
+        inputValidator: value => value !== '' && Number(value) >= 0 ? undefined : 'Ingresa un monto válido.',
+    });
+    if (!closing.isConfirmed) return;
+    const amount = document.createElement('input'); amount.type = 'hidden'; amount.name = 'closing_amount'; amount.value = closing.value; form.append(amount);
+    form.submit();
+});
+
 document.addEventListener('submit', (event) => {
     const ajaxForm = event.target.closest('[data-ajax-form]');
     const deleteForm = event.target.closest('[data-confirm-delete]');

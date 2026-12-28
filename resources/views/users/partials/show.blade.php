@@ -2,6 +2,9 @@
     <dt class="col-sm-3">Nombre</dt>
     <dd class="col-sm-9">{{ $user->name }}</dd>
 
+    <dt class="col-sm-3">Código de caja</dt>
+    <dd class="col-sm-9">{{ $user->cash_code_hash ? 'Configurado' : 'Sin asignar' }}</dd>
+
     <dt class="col-sm-3">Email</dt>
     <dd class="col-sm-9">{{ $user->email }}</dd>
 

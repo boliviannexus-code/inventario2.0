@@ -23,6 +23,7 @@
             <thead>
                 <tr>
                     <th>Nombre</th>
+                    <th>Código de caja</th>
                     <th>Email</th>
                     <th>Empresa</th>
                     <th>Roles</th>
@@ -35,6 +36,7 @@
                 @forelse ($users as $user)
                     <tr class="{{ $user->trashed() ? 'table-light text-body-secondary' : '' }}">
                         <td>{{ $user->name }}</td>
+                        <td>{{ $user->cash_code_hash ? 'Configurado' : 'Sin asignar' }}</td>
                         <td>{{ $user->email }}</td>
                         <td>{{ $user->company?->name ?? 'Sin empresa' }}</td>
                         <td>
@@ -94,7 +96,7 @@
                         </td>
                     </tr>
                 @empty
-                    <x-ui.empty-row colspan="7" message="No hay usuarios registrados." />
+                    <x-ui.empty-row colspan="8" message="No hay usuarios registrados." />
                 @endforelse
             </tbody>
         </table>

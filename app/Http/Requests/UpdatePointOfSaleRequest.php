@@ -20,14 +20,11 @@ class UpdatePointOfSaleRequest extends FormRequest
         $warehouseRule = Rule::exists('warehouses', 'id')
             ->where('branch_id', $this->integer('branch_id'))
             ->whereNull('deleted_at');
-        $userRule = Rule::exists('users', 'id')
-            ->where('is_active', true)
-            ->whereNull('deleted_at');
+
 
         if ($companyId = CompanyContext::id($this->user())) {
             $branchRule->where('company_id', $companyId);
             $warehouseRule->where('company_id', $companyId);
-            $userRule->where('company_id', $companyId);
         }
 
         return [
@@ -44,11 +41,6 @@ class UpdatePointOfSaleRequest extends FormRequest
             'receipt_prefix' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9._-]+$/'],
             'receipt_next_number' => ['nullable', 'integer', 'min:1'],
             'receipt_digits' => ['nullable', 'integer', 'min:1', 'max:12'],
-            'users' => ['nullable', 'array'],
-            'users.*' => [
-                'integer',
-                $userRule,
-            ],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }
@@ -62,8 +54,6 @@ class UpdatePointOfSaleRequest extends FormRequest
             'receipt_prefix' => 'prefijo de comprobante',
             'receipt_next_number' => 'siguiente numero de comprobante',
             'receipt_digits' => 'digitos de comprobante',
-            'users' => 'usuarios asignados',
-            'users.*' => 'usuario asignado',
             'is_active' => 'estado',
         ];
     }

@@ -18,6 +18,19 @@
         </a>
     </div>
 
+    @if (auth()->user()->hasRole('super_admin') && auth()->user()->company_id && (int) auth()->user()->company_id === (int) $cashRegister->pointOfSale?->company_id && $cashRegister->status === 'open')
+        <div class="card mb-3"><div class="card-body">
+            <form method="POST" action="{{ route('sales.cash-registers.close', $cashRegister) }}" class="row g-2 align-items-end">
+                @csrf
+                <div class="col-md-4"><label class="form-label" for="admin-closing-amount">Efectivo contado para cerrar esta caja</label>
+                    <input class="form-control" id="admin-closing-amount" type="number" min="0" step="0.01" name="closing_amount" value="{{ old('closing_amount', number_format($expectedCash, 2, '.', '')) }}" required>
+                    @error('closing_amount')<div class="text-danger">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3"><button class="btn btn-warning" type="submit">Cerrar caja del usuario</button></div>
+            </form>
+        </div></div>
+    @endif
+
     <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-3">
             <x-ui.stat-card label="Base inicial" :value="money_format_decimal($cashSummary['opening'] ?? 0)" icon="ti ti-cash" />
@@ -108,7 +121,7 @@
                         @forelse (($cashSummary['expense_details'] ?? []) as $expense)
                             <tr>
                                 <td>{{ $expense->spent_at?->format('Y-m-d H:i') }}</td>
-                                <td>{{ $expense->responsible_name }}</td>
+                                <td>{{ $expense->responsible_name }}<div class="small text-secondary">Registrado por {{ $expense->user?->name ?? '-' }}</div></td>
                                 <td>{{ $expense->payment_method_name }}</td>
                                 <td>{{ $expense->detail }}</td>
                                 <td class="text-end fw-semibold">{{ money_format_decimal($expense->amount) }}</td>
@@ -133,6 +146,7 @@
                 <tr>
                     <th>Fecha</th>
                     <th>Comprobante</th>
+                    <th>Usuario</th>
                     <th>Productos</th>
                     <th>Estado</th>
                     <th>Pagos</th>
@@ -145,6 +159,7 @@
                     <tr data-sale-row>
                         <td>{{ $sale->sale_date?->format('Y-m-d H:i') }}</td>
                         <td class="fw-semibold">{{ $sale->receipt_number }}</td>
+                        <td>{{ $sale->user?->name ?? '-' }}</td>
                         <td>{{ $sale->details->pluck('product.display_name')->filter()->implode(', ') }}
                             @foreach($sale->allocations as $move)
                                 @if($move->product_variant_id || $move->batch || $move->source_supplier_id || $move->source_manufacturer_id)
@@ -185,7 +200,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td class="text-center text-body-secondary py-4" colspan="7">Sin ventas registradas.</td>
+                        <td class="text-center text-body-secondary py-4" colspan="8">Sin ventas registradas.</td>
                     </tr>
                 @endforelse
             </tbody>

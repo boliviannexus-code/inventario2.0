@@ -32,6 +32,13 @@
         <div class="invalid-feedback" data-error-for="company_id">{{ ($errors ?? null)?->first('company_id') }}</div>
     </div>
 
+    <div class="col-md-6">
+        <label class="form-label" for="user-cash-code">Código personal de caja</label>
+        <input class="form-control" id="user-cash-code" name="cash_code" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password">
+        <div class="form-hint">Asignado por un administrador; debe ser único. Déjalo vacío para conservar el código actual. Debe tener exactamente cuatro dígitos.</div>
+        <div class="invalid-feedback" data-error-for="cash_code">{{ ($errors ?? null)?->first('cash_code') }}</div>
+    </div>
+
     @if ($isCreate)
         <div class="col-md-3">
             <label class="form-label" for="user-password">Contraseña</label>

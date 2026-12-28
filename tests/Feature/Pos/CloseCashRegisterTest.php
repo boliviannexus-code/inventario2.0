@@ -13,10 +13,11 @@ use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
+use Tests\Feature\Pos\Concerns\PostsAsCashier;
 
 class CloseCashRegisterTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, PostsAsCashier;
 
     public function test_user_can_close_open_cash_register(): void
     {
@@ -32,7 +33,7 @@ class CloseCashRegisterTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.close'), [
+            ->postAsCashier(route('pos.close'), [
                 'closing_amount' => 75.50,
             ])
             ->assertRedirect(route('pos.index'));
@@ -50,7 +51,7 @@ class CloseCashRegisterTest extends TestCase
 
         $this
             ->actingAs($user)
-            ->post(route('pos.close'), [
+            ->postAsCashier(route('pos.close'), [
                 'closing_amount' => 10,
             ])
             ->assertSessionHasErrors(['closing_amount'], null, 'cashClose');
@@ -100,14 +101,9 @@ class CloseCashRegisterTest extends TestCase
             'spent_at' => now(),
         ]);
 
-        $this
-            ->actingAs($user)
-            ->get(route('pos.index'))
-            ->assertOk()
-            ->assertSee('Cierre de caja')
-            ->assertSee('POS-000010')
-            ->assertSee('Movilidad')
-            ->assertSee('45.00');
+        $user->update(['cash_code' => '0034']);
+        $this->actingAs($user)->get(route('pos.index'))->assertOk()
+            ->assertSee('Cerrar caja')->assertSee('data-opening="20"', false)->assertSee('data-sales="40"', false);
     }
 
     private function assignedPointOfSale(User $user): array
