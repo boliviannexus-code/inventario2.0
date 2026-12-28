@@ -14,7 +14,7 @@
 <div class="card mb-3"><div class="card-body"><h3>Clasificar compra anterior</h3><p>Registra la condición y luego agrega los pagos conocidos con sus fechas reales.</p>
 <form method="POST" action="{{ route('accounts-payable.classify', $purchase) }}" class="row g-2 align-items-end">@csrf
 <label class="col-md-3">Condición<select class="form-select" name="payment_condition" required><option value="cash">Contado</option><option value="credit">Crédito</option></select></label>
-<label class="col-md-3">Vencimiento si es crédito<input class="form-control" type="date" name="payment_due_date"></label><div class="col-md-3"><button class="btn btn-primary">Guardar condición</button></div></form></div></div>
+<div class="col-md-3"><button class="btn btn-primary">Guardar condición</button></div></form></div></div>
 @elseif (bccomp($purchase->paymentBalance(), '0', 2) > 0)
 <div class="card mb-3"><div class="card-body"><h3>Registrar pago</h3><form method="POST" action="{{ route('accounts-payable.pay', $purchase) }}" class="row g-2 align-items-end">@csrf
 <label class="col-md-2">Monto Bs<input class="form-control" name="amount" type="number" min="0.01" max="{{ $purchase->paymentBalance() }}" step="0.01" required></label>

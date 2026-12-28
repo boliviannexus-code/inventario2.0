@@ -22,6 +22,9 @@
 @if($errors->any())<div class="alert alert-danger">{{ implode(' · ', $errors->all()) }}</div>@endif
 <form method="POST" action="{{ route('purchases.store') }}" id="entry" data-catalog="{{ route('purchases.catalog') }}" data-today="{{ today('America/La_Paz')->toDateString() }}" data-lines="{{ json_encode(old('items',$initial)) }}">
 @csrf
+@if(old('from_summary', request()->boolean('from_summary')))
+<input type="hidden" name="from_summary" value="1">
+@endif
 <input type="hidden" name="entry_key" value="{{ old('entry_key',$draft?->entry_key ?? Str::uuid()) }}">
 <div class="card mb-3"><div class="card-body row g-2">
 <label class="col-md-3">Tipo de ingreso
@@ -53,7 +56,6 @@
 </div></div>
 <div class="card mb-3" id="entry-payment"><div class="card-body row g-2">
     <label class="col-md-3">Condición de pago<select class="form-select" name="payment_condition"><option value="cash" @selected(old('payment_condition', $draft?->payment_condition ?? 'cash') === 'cash')>Contado</option><option value="credit" @selected(old('payment_condition', $draft?->payment_condition) === 'credit')>Crédito</option></select></label>
-    <label class="col-md-3" id="entry-due">Vencimiento del crédito<input class="form-control" type="date" name="payment_due_date" value="{{ old('payment_due_date', $draft?->payment_due_date?->toDateString()) }}"></label>
     <label class="col-md-3" id="entry-initial">Abono inicial Bs<input class="form-control" type="number" min="0" step="0.01" name="initial_payment" value="{{ old('initial_payment', $draft?->draft_initial_payment ?? 0) }}"></label>
     <label class="col-md-3">Método del pago inicial<input class="form-control" name="initial_payment_method" maxlength="255" value="{{ old('initial_payment_method', $draft?->draft_payment_method ?? 'Efectivo') }}"></label>
 </div><div class="card-footer text-secondary">Los pagos se registran independientemente de caja.</div></div>

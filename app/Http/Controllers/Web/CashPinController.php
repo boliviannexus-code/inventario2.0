@@ -20,11 +20,11 @@ class CashPinController extends Controller
     public function update(Request $request): RedirectResponse
     {
         abort_unless($request->user()->company_id !== null, 403);
-        $data = $request->validate([
+        $data = $request->validateWithBag($request->input('from_account') === '1' ? 'pin' : 'default', [
             'current_password' => ['required', 'current_password'],
             'cash_code' => ['required', 'string', 'digits:4', 'confirmed', new UniqueCashPin((int) $request->user()->company_id, (int) $request->user()->id)],
         ]);
         CashCode::saveWithUniquePin(fn () => $request->user()->update(['cash_code' => $data['cash_code']]));
-        return redirect()->route('account.cash-pin.edit')->with('success', 'Tu PIN de caja fue actualizado.');
+        return redirect()->route($request->input('from_account') === '1' ? 'account.edit' : 'account.cash-pin.edit')->with('success', 'Tu PIN de caja fue actualizado.');
     }
 }

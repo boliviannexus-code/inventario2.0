@@ -39,7 +39,7 @@
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
                     <span class="dropdown-item-text text-muted small">{{ auth()->user()->email ?? '' }}</span>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{{ route('account.cash-pin.edit') }}"><i class="ti ti-key me-2"></i>Mi PIN de caja</a>
+                    <a class="dropdown-item" href="{{ route('account.edit') }}"><i class="ti ti-user-cog me-2"></i>Gestionar mi cuenta</a>
                     <form class="m-0" method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="dropdown-item text-danger" type="submit">

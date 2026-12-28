@@ -262,7 +262,6 @@ export function initPurchaseForm() {
     };
     const condition = form.elements.payment_condition;
     const updatePayment = () => {
-        document.querySelector('#entry-due').hidden = condition.value !== 'credit';
         document.querySelector('#entry-initial').hidden = condition.value !== 'credit';
     };
     condition.addEventListener('change', updatePayment);
@@ -288,7 +287,6 @@ export function initPurchaseForm() {
         if (!date.value || !date.validity.valid) issue(date, 'Indica la fecha de ingreso.', true);
         if (type.value === 'purchase' && !origin.value) issue(originSelect, 'Selecciona un laboratorio o distribuidor.');
         if (type.value === 'purchase' && condition.value === 'credit') {
-            if (!form.elements.payment_due_date.value) issue(form.elements.payment_due_date, 'Indica el vencimiento del crédito.');
             const initial = form.elements.initial_payment;
             if (initial.value && (!initial.validity.valid || Number(initial.value) > Number(form.querySelector('#entry-total').value))) issue(initial, 'El abono inicial debe ser válido y no superar el total.');
         }

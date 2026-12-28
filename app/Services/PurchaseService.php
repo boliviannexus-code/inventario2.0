@@ -92,9 +92,6 @@ class PurchaseService
             $condition = $type === 'purchase' ? ($data['payment_condition'] ?? null) : null;
             $due = $condition === 'credit' ? ($data['payment_due_date'] ?? null) : null;
             $initial = $condition === 'cash' ? $total : ($data['initial_payment'] ?? '0');
-            if (! $draft && $condition === 'credit' && ! $due) {
-                throw ValidationException::withMessages(['payment_due_date' => 'Indica la fecha de vencimiento del crédito.']);
-            }
             if (! $draft && bccomp($initial, $total, 2) > 0) {
                 throw ValidationException::withMessages(['initial_payment' => 'El abono no puede superar el total de la compra.']);
             }

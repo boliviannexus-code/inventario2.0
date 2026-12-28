@@ -216,7 +216,9 @@ export function productWizard({root, form, type, field, find}) {
             if (saving) {
                 if (incomeTab) {
                     incomeTab.opener = null;
-                    incomeTab.location.assign(payload.redirect_url);
+                    const url = new URL(payload.redirect_url, window.location.origin);
+                    url.searchParams.set('from_summary', '1');
+                    incomeTab.location.assign(url.toString());
                     window.location.assign(payload.return_url);
                 } else window.location.assign(payload.redirect_url);
                 completed = true;

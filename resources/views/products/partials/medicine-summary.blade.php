@@ -29,7 +29,7 @@
                                    aria-label="{{ $action }} {{ $commercial->commercial_name ?? $product?->name }}">{{ $action }}</a>
                                 @can('purchases.create')
                                     @if($commercial->ready && $product->active && $purchase?->is_active && $purchase->presentation_id)
-                                        <a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="{{ route('purchases.create', ['product_id' => $product->id, 'presentation_id' => $purchase->presentation_id]) }}">Ingresar inventario</a>
+                                        <a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="{{ route('purchases.create', ['product_id' => $product->id, 'presentation_id' => $purchase->presentation_id, 'from_summary' => 1]) }}">Ingresar inventario</a>
                                     @endif
                                 @endcan
                             </div>

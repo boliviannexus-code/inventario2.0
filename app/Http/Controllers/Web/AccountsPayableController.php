@@ -54,13 +54,13 @@ class AccountsPayableController extends Controller
     {
         abort_unless($request->user()->can('accounts-payable.pay'), 403);
         $this->authorizePurchase($purchase);
-        $data = $request->validate(['payment_condition' => 'required|in:cash,credit', 'payment_due_date' => 'nullable|required_if:payment_condition,credit|date_format:Y-m-d']);
+        $data = $request->validate(['payment_condition' => 'required|in:cash,credit']);
         DB::transaction(function () use ($purchase, $data) {
             $purchase = Purchase::lockForUpdate()->findOrFail($purchase->id);
             if ($purchase->status !== 'completed' || $purchase->entry_type !== 'purchase' || $purchase->payment_condition !== null) {
                 throw ValidationException::withMessages(['payment_condition' => 'Esta compra ya fue clasificada o no está disponible.']);
             }
-            $purchase->update(['payment_condition' => $data['payment_condition'], 'payment_due_date' => $data['payment_condition'] === 'credit' ? $data['payment_due_date'] : null]);
+            $purchase->update(['payment_condition' => $data['payment_condition']]);
         });
         return back()->with('success', 'Condición registrada. Agrega los pagos conocidos con sus fechas reales.');
     }

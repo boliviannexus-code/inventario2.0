@@ -93,10 +93,9 @@ class AccountsPayableTest extends TestCase
 
     public function test_due_date_permissions_and_company_isolation(): void
     {
-        $this->post(route('purchases.store'), $this->entry + ['payment_condition' => 'credit'])->assertSessionHasErrors('payment_due_date');
-        $this->assertDatabaseCount('purchases', 0);
-        $this->post(route('purchases.store'), $this->entry + ['payment_condition' => 'credit', 'payment_due_date' => today()->toDateString()])->assertSessionHasNoErrors();
+        $this->post(route('purchases.store'), $this->entry + ['payment_condition' => 'credit'])->assertSessionHasNoErrors();
         $purchase = Purchase::sole();
+        $this->assertNull($purchase->payment_due_date);
         $other = User::factory()->for(Company::factory()->create())->create();
         $other->givePermissionTo('accounts-payable.view');
         $this->actingAs($other)->get(route('accounts-payable.show', $purchase))->assertForbidden();

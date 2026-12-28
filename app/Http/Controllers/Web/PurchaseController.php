@@ -175,11 +175,14 @@ class PurchaseController extends Controller
         ]);
     }
 
-    public function store(StorePurchaseRequest $request): RedirectResponse
+    public function store(StorePurchaseRequest $request): RedirectResponse|View
     {
         $purchase = $this->purchases->create($request->validated(), (int) $request->user()->id);
 
         session(['entry_warehouse' => $purchase->warehouse_id]);
+        if ($purchase->status === 'completed' && $request->boolean('from_summary')) {
+            return view('purchases.confirmed-close', ['purchase' => $purchase]);
+        }
         if ($purchase->status === 'completed' && ! $request->user()->can('purchases.view')) {
             return redirect()->route('purchases.create')->with('success', 'Ingreso confirmado '.$purchase->reference);
         }

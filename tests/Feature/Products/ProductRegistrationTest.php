@@ -252,7 +252,7 @@ class ProductRegistrationTest extends TestCase
         $this->assertSame(1, $summaryXpath->query('//*[@data-summary-form]')->length);
         $this->assertSame(2, $summaryXpath->query('//*[@data-summary-form]//*[@data-summary-commercial]')->length);
         $purchase = $first->packs()->where('is_default_purchase', true)->sole();
-        $this->assertSame(1, $summaryXpath->query('//a[normalize-space()="Ingresar inventario" and @target="_blank" and @href="'.route('purchases.create', ['product_id' => $first->product_id, 'presentation_id' => $purchase->presentation_id]).'"]')->length);
+        $this->assertSame(1, $summaryXpath->query('//a[normalize-space()="Ingresar inventario" and @target="_blank" and @href="'.route('purchases.create', ['product_id' => $first->product_id, 'presentation_id' => $purchase->presentation_id, 'from_summary' => 1]).'"]')->length);
         $this->get(route('products.edit', [$first->product_id, 'step' => 3]))->assertOk()
             ->assertSee($url)->assertSee('Variantes comerciales de esta formulación')->assertSee('Bagó')
             ->assertSee('data-commercial-dialog', false)->assertSee('data-commercial-current>Editar', false)

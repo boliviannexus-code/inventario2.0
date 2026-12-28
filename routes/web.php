@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AdminDataTableController;
 use App\Http\Controllers\Web\AccountsPayableController;
+use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AuditController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BranchController;
@@ -39,6 +40,9 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('account/name', [AccountController::class, 'updateName'])->name('account.name.update');
+    Route::put('account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,1')->name('account.password.update');
     Route::get('account/cash-pin', [CashPinController::class, 'edit'])->name('account.cash-pin.edit');
     Route::put('account/cash-pin', [CashPinController::class, 'update'])->middleware('throttle:10,1')->name('account.cash-pin.update');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
